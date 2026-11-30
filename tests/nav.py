@@ -20,13 +20,13 @@ from playwright.sync_api import sync_playwright
 RAIZ = Path(__file__).resolve().parent.parent
 PAGINAS = ['/', '/seguros/flotas', '/seguros/transporte', '/seguros/transporte/importaciones-exportaciones',
            '/seguros/transporte/certificado', '/seguros/transporte/poliza-anual', '/seguros/incendio',
-           '/seguros/colectivos-de-salud', '/seguro-auto', '/seguro-auto/promocion', '/seguro-mascotas',
+           '/seguros/colectivos-de-salud', '/seguro-auto', '/seguro-auto/promocion',
            '/desgravamen-rechazado', '/cotizar-pyme', '/consultas-y-reclamos', '/politica-privacidad',
            '/seguros/transporte/preguntas-frecuentes', '/seguro-auto/preguntas-frecuentes']
 # Páginas que deben estar en el menú Seguros (escritorio y celular)
 EN_MENU = ['/seguros/flotas', '/seguros/transporte', '/seguros/transporte/importaciones-exportaciones',
            '/seguros/transporte/certificado', '/seguros/transporte/poliza-anual', '/seguros/incendio',
-           '/seguros/colectivos-de-salud', '/seguro-auto', '/seguro-mascotas', '/desgravamen-rechazado']
+           '/seguros/colectivos-de-salud', '/seguro-auto', '/desgravamen-rechazado']
 ANCHOS = {1440: 900, 1024: 768, 390: 844}
 CONSENT = "localStorage.setItem('mercurial_cookie_consent', JSON.stringify({estado:'rechazado',fecha:'2026-11-19'}))"
 # Ninguna petición sale a formularios: se cortan los POST de la API por si algo se enviara por error

@@ -22,7 +22,6 @@ FOTOS = {
     'fotos/sanhattan-torres.jpg': (640, 1024, 1600),
     'fotos/auto-promo.jpg': (640, 1024, 1600),
     'fotos/desgravamen-pareja.jpg': (640, 1024, 1600),
-    'mascota.jpeg': (480, 800, 1120),
 }
 RESPALDO = 1024  # ancho del JPG para navegadores sin AVIF/WebP (mascota: 800)
 

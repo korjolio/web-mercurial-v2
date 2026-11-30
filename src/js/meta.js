@@ -9,7 +9,7 @@
  *
  * - ViewContent: al cargar una landing de producto (o al aceptar las cookies estando en ella).
  * - Contact: clic en WhatsApp o correo.
- * - CustomizeProduct / Lead: los disparan mascotas.html, sitio.js y cotizar-pyme.js.
+ * - Lead: lo disparan sitio.js y cotizar-pyme.js.
  *   El Lead del servidor sale de /api/contacto y /api/cotizaciones/pyme (con datos del formulario),
  *   no de /api/meta/evento.
  */
@@ -53,8 +53,6 @@
   var PRODUCTOS = {
     '/seguro-auto': 'Seguro de Auto',
     '/seguro-auto/promocion': 'Seguro de Auto',
-    '/seguro-mascotas': 'Seguro Mascotas',
-    '/mascotas': 'Seguro Mascotas',
     '/cotizar-pyme': 'Seguro Pyme'
   };
   var producto = PRODUCTOS[window.location.pathname.replace(/\.html$/, '').replace(/\/+$/, '')];

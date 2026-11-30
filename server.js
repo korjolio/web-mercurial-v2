@@ -62,7 +62,6 @@ const RUTA_LIMPIA = {
     'desgravamen.html': '/desgravamen-rechazado',
     'consultas.html': '/consultas-y-reclamos',
     'privacidad.html': '/politica-privacidad',
-    'mascotas.html': '/seguro-mascotas',
     'seguro-auto.html': '/seguro-auto',
     'seguro-auto-promo.html': '/seguro-auto/promocion',
     'cotizar-pyme.html': '/cotizar-pyme',
@@ -108,6 +107,8 @@ app.use(express.static(__dirname, { setHeaders: cabecerasCache })); // Servir ar
 const conQuery = (req, destino) => destino + (req.originalUrl.includes('?') ? req.originalUrl.slice(req.originalUrl.indexOf('?')) : '');
 app.get(['/condominio', '/condominio.html'], (req, res) => res.redirect(301, conQuery(req, '/')));
 app.get(['/transporte', '/transporte.html'], (req, res) => res.redirect(301, conQuery(req, '/seguros/transporte')));
+// Seguro de mascotas: retirado del sitio el 30-11-2026 (no hay página de personas, va a la portada).
+app.get(['/seguro-mascotas', '/mascotas', '/mascotas.html'], (req, res) => res.redirect(301, conQuery(req, '/')));
 
 // --- Páginas de cada seguro (sitio nuevo, octubre 2026) ---
 app.get('/seguros/flotas', (req, res) => res.sendFile('seguro-flotas.html', { root: __dirname }));
@@ -136,9 +137,6 @@ app.get('/consultas-y-reclamos', (req, res) => res.sendFile('consultas.html', { 
 
 // --- Ruta limpia para Política de Privacidad (requerida por Meta for Developers / WhatsApp Business API) ---
 app.get('/politica-privacidad', (req, res) => res.sendFile('privacidad.html', { root: __dirname }));
-
-// --- Landing Seguro de Mascotas (convenio BCI Seguros "Mascotas S20", cotizador embebido) ---
-app.get('/seguro-mascotas', (req, res) => res.sendFile('mascotas.html', { root: __dirname }));
 
 // --- Seguro de auto para personas: página de producto (indexable) y convenio del mes (noindex, cambia cada mes) ---
 app.get('/seguro-auto', (req, res) => res.sendFile('seguro-auto.html', { root: __dirname }));

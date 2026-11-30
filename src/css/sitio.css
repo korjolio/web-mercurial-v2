@@ -1,4 +1,4 @@
-/* Componentes de las páginas con el diseño nuevo (portada, seguros, landings, legales, mascotas).
+/* Componentes de las páginas con el diseño nuevo (portada, seguros, landings, legales).
    Requiere marco.css. */
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html { -webkit-font-smoothing: antialiased; } /* scroll-padding: marco.css (depende de la cabecera fija) */

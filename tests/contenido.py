@@ -54,7 +54,6 @@ PAGINAS = [
     ('/seguros/colectivos-de-salud', 'colectivos-salud', 1, 'barra', False),
     ('/seguro-auto', 'seguro-auto', 1, 'auto', False),
     ('/seguro-auto/promocion', 'promocion', 1, 'auto', True),
-    ('/seguro-mascotas', 'mascotas', 0, None, False),
     ('/desgravamen-rechazado', 'desgravamen', 1, 'desgravamen', False),
     ('/cotizar-pyme', 'cotizar-pyme', 1, 'pyme', True),
     ('/consultas-y-reclamos', 'consultas', 1, 'consulta', False),
