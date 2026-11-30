@@ -32,6 +32,8 @@
     .legal-pag .indice li { margin: 0; }
     .legal-pag .indice a { display: inline-block; padding: 6px 0; }
   </style>
+  <!-- Atribución de leads (UTM, clics de anuncios, referencia; ver src/js/atribucion.js): antes de sitio.js -->
+  <script src="/src/js/atribucion.js?v=1"></script>
 </head>
 
 <body class="mc-marco">
@@ -122,7 +124,7 @@
   <main id="contenido" tabindex="-1" class="wrap legal-pag">
     <a href="/" class="back-link">&larr; Volver al inicio</a>
     <h1>Política de privacidad de datos</h1>
-    <p>Última actualización: 19 de noviembre de 2026</p>
+    <p>Última actualización: 30 de noviembre de 2026</p>
     <nav class="indice" aria-label="Contenido de la política">
       <ol>
         <li><a href="#s1">1. Introducción y marco legal</a></li>
@@ -205,8 +207,9 @@
         <li><strong>Píxel de OpenAI</strong> (OpenAI): medición de visitas provenientes de anuncios en ChatGPT.</li>
       </ul>
       <p>Para estos fines se registran datos técnicos como la dirección IP, el navegador y dispositivo utilizados, las
-        páginas visitadas y los identificadores guardados en cookies. Cuando usted envía el formulario Seguro Pyme, y solo si aceptó
-        las cookies, además enviamos a Meta su email, teléfono, nombre, apellido y comuna, previamente
+        páginas visitadas y los identificadores guardados en cookies. Cuando usted envía un formulario de cotización o de consulta
+        (incluido el formulario Seguro Pyme), y solo si aceptó las cookies, además enviamos a Meta su email, teléfono, nombre y
+        apellido (y la comuna, en el formulario Seguro Pyme), previamente
         transformados mediante una función criptográfica irreversible (hash SHA-256), con el único fin de medir la
         efectividad de nuestros anuncios en Facebook e Instagram. Meta trata esta información conforme a su propia
         política de privacidad.</p>
@@ -215,6 +218,11 @@
         apellido transformados con la misma función criptográfica irreversible (hash SHA-256), la dirección IP, el
         navegador utilizado y, si llegó desde un anuncio de Meta, el identificador de ese clic. Lo hacemos con el único
         fin de medir la efectividad de nuestros anuncios, y se lo informamos en el mismo formulario antes de enviarlo.</p>
+      <p>Además, el sitio guarda en su propio navegador, durante 90 días, por qué enlace o sitio llegó usted: los
+        parámetros de campaña del enlace, el sitio desde el que llegó, la primera página que visitó y, si llegó desde un
+        anuncio, el identificador de ese clic. Esa información no se envía a nadie por sí sola: nos llega junto con un
+        formulario que usted envíe, o como una referencia breve en el mensaje de WhatsApp o correo que escriba desde el
+        sitio, para saber qué campaña o canal originó su solicitud.</p>
       <p>Salvo ese envío de los formularios de Seguro de Auto y de Seguro de Carga, estas herramientas solo se activan si usted las acepta en el aviso de cookies que aparece al visitar el sitio.
         Puede cambiar su elección cuando quiera desde <a href="#cookies" id="configurar-cookies">Configurar
           cookies</a>. También puede bloquear o eliminar las cookies desde la configuración de su navegador, y
@@ -264,7 +272,7 @@
   </div></footer>
   <script src="/src/vendor/gsap.min.js"></script>
   <script src="/src/vendor/ScrollTrigger.min.js"></script>
-  <script src="/src/js/sitio.js?v=20261120"></script>
+  <script src="/src/js/sitio.js?v=20261130"></script>
 </body>
 
 </html>

@@ -9,8 +9,8 @@
  *
  * - ViewContent: al cargar una landing de producto (o al aceptar las cookies estando en ella).
  * - Contact: clic en WhatsApp o correo.
- * - CustomizeProduct / Lead: los disparan mascotas.html, lead-form.js y cotizar-pyme.js.
- *   El Lead del servidor sale de /api/leads y /api/cotizaciones/pyme (con datos del formulario),
+ * - CustomizeProduct / Lead: los disparan mascotas.html, sitio.js y cotizar-pyme.js.
+ *   El Lead del servidor sale de /api/contacto y /api/cotizaciones/pyme (con datos del formulario),
  *   no de /api/meta/evento.
  */
 (function () {

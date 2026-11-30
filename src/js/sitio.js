@@ -12,32 +12,11 @@
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const ms = n => parseFloat(getComputedStyle(document.documentElement).getPropertyValue(n)) || 0;
 
-  /* Enlace marcado (UTM): se recuerda durante la visita (sessionStorage, sin identificar a nadie) para que
-     el correo del formulario diga por qué enlace llegó la persona, aunque cambie de página antes de enviar.
-     El servidor filtra los valores (server.js, enlaceMarcado). */
-  const UTM = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content'];
-  const enlaceMarcado = (() => {
-    const q = new URLSearchParams(location.search), e = {};
-    UTM.forEach(k => { const v = q.get(k); if (v) e[k] = v.slice(0, 60); });
-    try {
-      if (Object.keys(e).length) sessionStorage.setItem('mercurial_enlace', JSON.stringify(e));
-      else Object.assign(e, JSON.parse(sessionStorage.getItem('mercurial_enlace') || '{}'));
-    } catch (err) { /* sin almacenamiento solo vale la página de llegada */ }
-    return e;
-  })();
-
-  /* Clic de anuncio de Meta (?fbclid=): se recuerda durante la visita con la hora de llegada, para que el
-     Lead del seguro de auto se atribuya al anuncio aunque no haya cookie _fbc. El servidor valida el formato
-     (server.js, metaFbcDesdeClic). */
-  const clicMeta = (() => {
-    const v = new URLSearchParams(location.search).get('fbclid');
-    const c = v && /^[A-Za-z0-9_-]{10,500}$/.test(v) ? { fbclid: v, t: Date.now() } : null;
-    try {
-      if (c) sessionStorage.setItem('mercurial_fbclid', JSON.stringify(c));
-      else return JSON.parse(sessionStorage.getItem('mercurial_fbclid') || 'null');
-    } catch (err) { /* sin almacenamiento solo vale la página de llegada */ }
-    return c;
-  })();
+  /* Atribución (de dónde llegó el visitante): src/js/atribucion.js, cargado antes en el <head>. Guarda primer y
+     último toque (UTM, gclid/gbraid/wbraid/fbclid, sitio de referencia y página de llegada) y los formularios los
+     mandan en `atribucion`; el servidor los valida y normaliza (server.js, leerAtribucion). */
+  const atrib = window.mercurialAtribucion;
+  const idEnvioNuevo = () => (window.crypto && crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random().toString(16).slice(2));
 
   /* Con el menú abierto (desplegable o panel móvil) el aviso de cookies se esconde para no taparlo (marco.css). */
   const navAbierta = (quien, v) => {
@@ -188,6 +167,11 @@
     const m = $('.t-error-msg', c); if (m) m.textContent = '';
   };
 
+  // Nombre del Lead en Meta; el servidor usa el mismo (server.js, nombreLeadMeta). Nada que sugiera datos de salud (el
+  // conjunto de datos de Meta queda restringido): desgravamen va como «Seguro personas» y colectivos sin «de salud».
+  const nombreLeadMeta = d => ({ auto: 'Seguro de Auto', carga: 'Seguro de Carga', certificado: 'Seguro de Carga', consulta: 'Consulta',
+    desgravamen: 'Seguro personas' })[d.tipo] || ('Seguro ' + (d.seguro === 'Colectivo de salud' ? 'Colectivos' : d.seguro || 'empresas'));
+
   $$('form[data-envio]').forEach(form => {
     const caja = form.parentElement;
     const enviar = $('button[type="submit"]', form);
@@ -245,13 +229,17 @@
       const datos = Object.fromEntries(new FormData(form).entries());
       datos.tipo = datos.tipo || form.dataset.envio;
       datos.pagina = location.origin + location.pathname;
-      UTM.forEach(k => { if (typeof enlaceMarcado[k] === 'string') datos[k] = enlaceMarcado[k]; });
-      // Seguro de auto y de carga: el Lead va a Meta con el mismo id desde el navegador y desde el servidor.
-      // Sin consentimiento de cookies newEventId() no devuelve nada y no se mide.
-      const midoMeta = datos.tipo === 'auto' || datos.tipo === 'carga' || datos.tipo === 'certificado';
-      const idMeta = midoMeta && window.mercurialMeta ? window.mercurialMeta.newEventId() : undefined;
+      if (atrib) datos.atribucion = atrib.paraEnvio();
+      // Id de envío: el mismo en cada reintento de este formulario (el servidor no duplica el lead ni el Lead de Meta);
+      // se renueva solo después de un envío exitoso.
+      if (!form.dataset.envioId) form.dataset.envioId = idEnvioNuevo();
+      datos.envio_id = form.dataset.envioId;
+      // Lead de Meta para toda cotización y consulta (los reclamos no son leads), con el id de envío como event_id
+      // en el navegador y en el servidor. Sin consentimiento de cookies newEventId() no devuelve nada: no hay píxel y
+      // el servidor solo manda el Lead de auto y carga (como antes, avisado en esos formularios).
+      const midoMeta = datos.tipo !== 'reclamo';
+      const idMeta = midoMeta && window.mercurialMeta && window.mercurialMeta.newEventId() ? datos.envio_id : undefined;
       if (idMeta) datos.meta_event_id = idMeta;
-      if (midoMeta && clicMeta && typeof clicMeta.fbclid === 'string') { datos.fbclid = clicMeta.fbclid; datos.fbclid_t = clicMeta.t; }
       enviar.disabled = true; textoSuave(etiqueta, 'Enviando…');
       if (estado) estado.textContent = 'Enviando.';
 
@@ -286,7 +274,8 @@
       // Desgravamen se mide solo como "personas": el tipo de caso sugiere datos de salud y no va a la analítica.
       const tipoMedido = datos.tipo === 'desgravamen' ? 'personas' : datos.tipo;
       window.dataLayer.push({ event: 'formulario_enviado', form_tipo: tipoMedido, form_seguro: datos.seguro || '' });
-      if (idMeta) window.mercurialMeta.trackBrowser('Lead', { content_name: datos.tipo === 'auto' ? 'Seguro de Auto' : 'Seguro de Carga' }, idMeta);
+      if (idMeta) window.mercurialMeta.trackBrowser('Lead', { content_name: nombreLeadMeta(datos) }, idMeta);
+      delete form.dataset.envioId;
       if (estado) estado.textContent = '';
       if (form.dataset.envio === 'cotizacion' && caja.classList.contains('caja')) {
         caja.classList.add('enviado'); const okMsg = $('.ok', caja); okMsg.hidden = false; okMsg.focus();
@@ -298,7 +287,8 @@
         // para que la conversación llegue identificada a Chatwoot (el cliente escribe primero: ventana de 24 h).
         const wa = datos.tipo === 'auto' && $('a.wa-cotizacion', exito);
         if (wa) {
-          const ref = ['utm_source', 'utm_content'].map(k => enlaceMarcado[k]).filter(v => /^[A-Za-z0-9_-]{1,60}$/.test(v || '')).join('/');
+          const u = atrib ? atrib.ultimo() : {};
+          const ref = ['utm_source', 'utm_content'].map(k => String(u[k] || '').replace(/[^A-Za-z0-9_-]+/g, '-').slice(0, 60)).filter(Boolean).join('/');
           const txt = `Hola Mercurial, soy ${String(datos.nombre || '').trim().slice(0, 80)}. Ya dejé mis datos en el sitio y quiero recibir la cotización de mi seguro de auto`
             + (datos.ref === 'PROMO-AUTO' ? ' con la promoción del mes' : '')
             + (datos.auto_nuevo === 'si'

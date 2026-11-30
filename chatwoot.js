@@ -20,7 +20,8 @@ function crearChatwoot(env = process.env) {
     const dryRun = env.CHATWOOT_DRY_RUN === '1';
     const configurado = Boolean(url && cuenta && token && inbox);
 
-    // lead: { nombre, telefono (E.164), correo, rut, comuna, patente, origen, campana, procedencia, etiquetaOrigen, enlace }
+    // lead: { nombre, telefono (E.164), correo, rut, comuna, patente, origen, campana, procedencia, etiquetaOrigen,
+    //         atribucion: [líneas de atribucion.lineasCorreo: enlace marcado, último y primer toque, clics] }
     function armar(lead) {
         const contacto = {
             name: lead.nombre,
@@ -44,7 +45,7 @@ function crearChatwoot(env = process.env) {
             `Teléfono: ${lead.telefono}`,
             `Correo: ${lead.correo}`,
             `Procedencia: ${lead.procedencia}`,
-            `Enlace marcado: ${lead.enlace || 'sin marcar (directo)'}`
+            ...(lead.atribucion && lead.atribucion.length ? lead.atribucion : ['Enlace marcado: sin marcar (directo)'])
         ].join('\n');
         const etiquetas = [...new Set(['auto', 'nuevo', etiqueta(lead.etiquetaOrigen)].filter(Boolean))];
         return { contacto, mensaje, etiquetas };
