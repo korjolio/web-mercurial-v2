@@ -33,7 +33,6 @@ PAGINAS = {
     'preguntas-frecuentes-transporte.html': ('/seguros/transporte/preguntas-frecuentes', '/seguros/transporte/certificado#formulario', 'Hola Mercurial, tengo una pregunta sobre el seguro de transporte.', True),
     'preguntas-frecuentes-auto.html': ('/seguro-auto/preguntas-frecuentes', '/seguro-auto#cotizar', 'Hola Mercurial, tengo una pregunta sobre el seguro de auto.', True),
     'seguro-auto-promo.html': ('/seguro-auto/promocion', '#cotizar', 'Hola Mercurial, quiero cotizar mi seguro de auto con la promoción de noviembre.', True),
-    'mascotas.html': ('/seguro-mascotas', '#cotizador', 'Hola Mercurial, quiero cotizar un seguro para mi mascota.', True),
     'desgravamen.html': ('/desgravamen-rechazado', '#evaluacion', 'Hola Mercurial, quiero ayuda con mi seguro de desgravamen.', True),
     'cotizar-pyme.html': ('/cotizar-pyme', '#pymeForm', 'Hola Mercurial, quiero cotizar un seguro para mi pyme.', True),
     'consultas.html': ('/consultas-y-reclamos', None, 'Hola Mercurial, tengo una consulta.', True),
@@ -56,7 +55,6 @@ EMPRESAS = [
 ]
 PERSONAS = [
     ('/seguro-auto', 'auto', 'Seguro de auto', 'Cobertura completa, pérdida total o RC', []),
-    ('/seguro-mascotas', 'huella', 'Seguro de mascotas', 'Perros y gatos, con BCI Seguros', []),
     ('/desgravamen-rechazado', 'casa', 'Desgravamen hipotecario', 'Alternativas para tu crédito hipotecario', []),
 ]
 # Nombres en el pie (cuando difieren del menú)
@@ -211,7 +209,7 @@ def generar(archivo, s):
     # Enlace de salto: primer elemento enfocable del <body>
     if 'class="saltar"' not in s:
         s = re.sub(r'(<body[^>]*>\n)', lambda m_: m_.group(1) + '  ' + saltar() + '\n', s, count=1)
-    # Destino del salto: <main> (mascotas.html no tiene <main>: su <header class="hero">)
+    # Destino del salto: <main> (o <header class="hero"> en una página sin <main>)
     s = s.replace('<main id="contenido">', '<main id="contenido" tabindex="-1">')  # el salto debe poder recibir el foco
     if 'id="contenido"' not in s:
         if re.search(r'<main\b', s):
