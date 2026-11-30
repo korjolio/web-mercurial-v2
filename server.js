@@ -866,11 +866,13 @@ app.post('/api/cotizaciones/pyme', async (req, res) => {
         return res.status(429).json({ success: false, message: 'Recibimos varios envíos seguidos. Espera unos minutos o escríbenos por WhatsApp.' });
     }
 
-    const payload = {
-        ...req.body,
-        source: 'web-mercurial',
-        tracking: { ...(req.body.tracking || {}), receivedAt: new Date().toISOString() }
-    };
+    // El esquema del CRM es estricto (zod .strict()): una clave de `tracking` que no conozca (p. ej. metaConsent)
+    // hace que rechace el prospecto con 400. Solo viajan estas claves, recortadas a sus largos máximos.
+    const trackingNavegador = req.body.tracking || {};
+    const tracking = { receivedAt: new Date().toISOString() };
+    [['utm_source', 200], ['utm_medium', 200], ['utm_campaign', 200], ['utm_content', 200], ['utm_term', 200], ['gclid', 200], ['pageUrl', 500]]
+        .forEach(([k, max]) => { if (typeof trackingNavegador[k] === 'string' && trackingNavegador[k]) tracking[k] = trackingNavegador[k].slice(0, max); });
+    const payload = { ...req.body, source: 'web-mercurial', tracking };
 
     try {
         const crmResponse = await axios.post(`${CRM_URL}/api/public/prospects`, payload, {
