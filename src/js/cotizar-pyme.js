@@ -22,14 +22,9 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // --- Tracking (UTM / gclid) ---
-    const params = new URLSearchParams(window.location.search);
-    const tracking = {};
-    ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'gclid'].forEach((k) => {
-        const v = params.get(k);
-        if (v) tracking[k] = v;
-    });
-    tracking.pageUrl = window.location.href.split('#')[0];
+    // --- Atribución: el mismo módulo de todo el sitio (src/js/atribucion.js, primer y último toque guardados 90 días),
+    // así el lead llega marcado aunque la persona haya entrado por otra página. server.js arma el `tracking` del CRM.
+    const tracking = { pageUrl: window.location.origin + window.location.pathname };
 
     // --- Utilidades ---
     const norm = (s) => (s || '').toString().normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
@@ -361,7 +356,8 @@ document.addEventListener('DOMContentLoaded', () => {
             security: { fire: checks('seg_incendio'), theft: checks('seg_robo') },
             comments: val('comentarios') || undefined,
             // metaConsent: el servidor solo manda el Lead a Meta si el visitante aceptó las cookies.
-            tracking: { ...tracking, metaConsent: !!(window.mercurialConsent && window.mercurialConsent.aceptado()) }
+            tracking: { ...tracking, metaConsent: !!(window.mercurialConsent && window.mercurialConsent.aceptado()) },
+            atribucion: window.mercurialAtribucion ? window.mercurialAtribucion.paraEnvio() : undefined
         };
         if (personType === 'juridica') payload.holder.businessName = val('razon_social');
         else {

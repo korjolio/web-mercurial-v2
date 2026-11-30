@@ -25,7 +25,7 @@ app.use((err, req, res, next) => {
 // Bloquear acceso público a archivos internos del servidor antes de servir estáticos.
 // express.static(__dirname) sirve TODO el directorio por defecto (incluído él mismo), así
 // que cualquier archivo que no sea un asset público debe listarse acá explícitamente.
-const BLOCKED_STATIC_FILES = new Set(['server.js', 'package.json', 'package-lock.json', 'claude.md', 'product.md', 'skills-lock.json', 'chatwoot.js', 'motor.js']);
+const BLOCKED_STATIC_FILES = new Set(['server.js', 'package.json', 'package-lock.json', 'claude.md', 'product.md', 'skills-lock.json', 'chatwoot.js', 'motor.js', 'atribucion.js']);
 app.use((req, res, next) => {
     let requestedPath;
     try {
@@ -104,8 +104,10 @@ function cabecerasCache(res, filePath) {
 app.use(express.static(__dirname, { setHeaders: cabecerasCache })); // Servir archivos estáticos (index.html, etc.)
 
 // --- Antiguas landings de Google Ads (eliminadas el 09-11-2026): redirigen para no romper links viejos ---
-app.get(['/condominio', '/condominio.html'], (req, res) => res.redirect(301, '/'));
-app.get(['/transporte', '/transporte.html'], (req, res) => res.redirect(301, '/seguros/transporte'));
+// Conservan la query string: los links viejos de anuncios traen UTM y gclid que el sitio necesita para marcar el lead.
+const conQuery = (req, destino) => destino + (req.originalUrl.includes('?') ? req.originalUrl.slice(req.originalUrl.indexOf('?')) : '');
+app.get(['/condominio', '/condominio.html'], (req, res) => res.redirect(301, conQuery(req, '/')));
+app.get(['/transporte', '/transporte.html'], (req, res) => res.redirect(301, conQuery(req, '/seguros/transporte')));
 
 // --- Páginas de cada seguro (sitio nuevo, octubre 2026) ---
 app.get('/seguros/flotas', (req, res) => res.sendFile('seguro-flotas.html', { root: __dirname }));
@@ -217,7 +219,7 @@ async function enviarEventoMeta(req, { eventName, eventId, eventSourceUrl, userD
 const META_EVENTOS_NAVEGADOR = new Set(['ViewContent', 'Contact', 'CustomizeProduct']);
 const metaEventIdValido = (v) => typeof v === 'string' && /^[A-Za-z0-9-]{8,80}$/.test(v);
 
-// fbc a partir del fbclid con que llegó el visitante (sitio.js lo guarda en la visita), para atribuir el
+// fbc a partir del fbclid con que llegó el visitante (src/js/atribucion.js lo guarda 90 días), para atribuir el
 // Lead al anuncio aunque no haya cookie _fbc. Formato de Meta: fb.1.<ms del clic>.<fbclid>.
 // La hora de llegada solo se acepta si es de los últimos 90 días; si no, se usa la actual.
 function metaFbcDesdeClic(fbclid, llegada) {
@@ -458,24 +460,9 @@ function contactoPermitido(ip) {
     return true;
 }
 
-// Solo origen y ruta de mercurial.cl: sin query string. Los UTM van aparte y filtrados (enlaceMarcado).
-function paginaLimpia(v) {
-    try {
-        const u = new URL(String(v));
-        return /(^|\.)mercurial\.cl$|^localhost$/.test(u.hostname) ? (u.origin + u.pathname).slice(0, 200) : '';
-    } catch (e) { return ''; }
-}
-
-// Enlace marcado (UTM) con el que llegó el visitante, para saber en el correo de qué campaña o persona viene.
-// Cada valor admite solo letras, números, guion y guion bajo (hasta 60): así no entra texto libre ni enlaces.
-const UTM_CORREO = [['utm_source', 'fuente'], ['utm_medium', 'medio'], ['utm_campaign', 'campaña'], ['utm_content', 'contenido']];
-const utmValido = (b, k) => (typeof b[k] === 'string' && /^[A-Za-z0-9_-]{1,60}$/.test(b[k]) ? b[k] : '');
-function enlaceMarcado(b) {
-    return UTM_CORREO
-        .filter(([k]) => utmValido(b, k))
-        .map(([k, nombre]) => `${nombre} ${b[k]}`)
-        .join(' · ');
-}
+// Atribución (UTM, clics de anuncios, referencia, llegada): validación y textos en atribucion.js.
+const atribucion = require('./atribucion');
+const { paginaLimpia } = atribucion;
 
 function validarContacto(b) {
     const errors = [];
@@ -555,22 +542,61 @@ function avisarTelegramRespaldo(asunto, lineas) {
         .catch(e => console.error('[Telegram] No se pudo avisar el respaldo:', e.response?.status || e.code || e.message));
 }
 
+const respuesta = (status, body) => ({ status, body });
+
+// Nombre del Lead en Meta; el navegador usa el mismo (src/js/sitio.js). Nada que sugiera datos de salud: el
+// conjunto de datos de Meta restringe eventos con categorías sensibles (ver CLAUDE.md).
+function nombreLeadMeta(b) {
+    const fijos = { auto: 'Seguro de Auto', carga: 'Seguro de Carga', certificado: 'Seguro de Carga', consulta: 'Consulta', desgravamen: 'Seguro personas' };
+    return fijos[b.tipo] || `Seguro ${b.seguro === 'Colectivo de salud' ? 'Colectivos' : b.seguro || 'empresas'}`;
+}
+
+// Id de envío (envio_id, src/js/sitio.js): un reintento del mismo formulario (corte de red a los 15 s, doble clic)
+// no duplica el correo, el lead en Chatwoot ni el Lead de Meta. Mientras el primero sigue en curso, el reintento
+// espera su resultado; si terminó bien, responde lo mismo; si falló, se procesa de nuevo. Se recuerda 30 minutos.
+const ENVIOS_VIGENCIA = 30 * 60 * 1000;
+const envios = new Map();
+const envioIdValido = v => typeof v === 'string' && /^[A-Za-z0-9-]{8,80}$/.test(v);
+
 app.post('/api/contacto', async (req, res) => {
     const b = req.body || {};
+    const id = envioIdValido(b.envio_id) ? b.envio_id : null;
+    const ahora = Date.now();
+    if (envios.size > 2000) for (const [k, v] of envios) if (ahora - v.t > ENVIOS_VIGENCIA) envios.delete(k);
+    const previo = id && envios.get(id);
+    if (previo && ahora - previo.t < ENVIOS_VIGENCIA) {
+        const r = await previo.resultado;
+        if (r.status === 200) {
+            console.log(`[Contacto] Reintento del envío ${id}: ya estaba recibido, no se duplica.`);
+            return res.status(200).json(r.body);
+        }
+    }
+    const at = atribucion.leerAtribucion(b);
+    const resultado = procesarContacto(req, b, at).catch(err => {
+        console.error('[Contacto] Error inesperado:', err.message);
+        return respuesta(500, { success: false, message: 'No pudimos procesar la solicitud.' });
+    });
+    if (id) envios.set(id, { t: ahora, resultado });
+    const r = await resultado;
+    if (id && r.status !== 200) envios.delete(id);
+    return res.status(r.status).json(r.body);
+});
+
+async function procesarContacto(req, b, at) {
     // Campo trampa: los humanos no lo ven; si viene con algo, se responde éxito sin enviar.
-    if (typeof b.sitio_web === 'string' && b.sitio_web.trim()) return res.status(200).json({ success: true });
+    if (typeof b.sitio_web === 'string' && b.sitio_web.trim()) return respuesta(200, { success: true });
     if (!mailer) {
-        return res.status(503).json({ success: false, message: 'El formulario no está disponible en este momento. Escríbenos por WhatsApp.' });
+        return respuesta(503, { success: false, message: 'El formulario no está disponible en este momento. Escríbenos por WhatsApp.' });
     }
     if (!contactoPermitido(ipCliente(req))) {
-        return res.status(429).json({ success: false, message: 'Recibimos varios envíos seguidos. Espera unos minutos o escríbenos por WhatsApp.' });
+        return respuesta(429, { success: false, message: 'Recibimos varios envíos seguidos. Espera unos minutos o escríbenos por WhatsApp.' });
     }
     const errors = validarContacto(b);
     if (errors.length) {
-        return res.status(400).json({ success: false, message: 'Hay datos incompletos o inválidos. Revisa el formulario.', fields: errors });
+        return respuesta(400, { success: false, message: 'Hay datos incompletos o inválidos. Revisa el formulario.', fields: errors });
     }
     if (b.tipo === 'desgravamen' && fueraDeAlcanceDesgravamen(b)) {
-        return res.status(422).json({ success: false, message: 'Esta alternativa es para compras o refinanciamientos con el seguro de desgravamen rechazado, en los bancos indicados y con un crédito desde UF 2.000.' });
+        return respuesta(422, { success: false, message: 'Esta alternativa es para compras o refinanciamientos con el seguro de desgravamen rechazado, en los bancos indicados y con un crédito desde UF 2.000.' });
     }
 
     const tipo = TIPOS_CONTACTO[b.tipo];
@@ -627,10 +653,11 @@ app.post('/api/contacto', async (req, res) => {
         b.capital && `Monto del crédito a asegurar: ${b.capital}${b.capital.startsWith('No lo sé') ? ' (revisión humana)' : ''}`,
         b.mensaje && `\nMensaje:\n${limpio(b.mensaje)}`,
         `\nEnviado desde: ${paginaLimpia(b.pagina) || 'mercurial.cl'}`,
-        enlaceMarcado(b) && `Enlace marcado: ${enlaceMarcado(b)}`,
+        ...atribucion.lineasCorreo(at),
         `Fecha: ${new Date().toLocaleString('es-CL', { timeZone: 'America/Santiago' })}`
     ].filter(Boolean);
 
+    const origenMotor = atribucion.camposMotor(at);
     try {
         // Auto con el motor activo: el lead va al motor y el correo sobra. Si el motor no lo deja en
         // Chatwoot (caído, lento o Chatwoot falló), sale el correo de siempre, marcado como respaldo.
@@ -654,7 +681,8 @@ app.post('/api/contacto', async (req, res) => {
                     ...(b.tipo === 'certificado' ? {
                         valor_mercaderia: `US$${numCl(valorUsd(b.valor_mercaderia))}`, medio: b.medio, embalaje: b.embalaje,
                         transbordo: b.transbordo, cotizacion: textoCotizacionCarga(cotCarga)
-                    } : {})
+                    } : {}),
+                    ...origenMotor.datos
                 },
                 // Con precio: la plantilla de WhatsApp lleva la cotización (si Meta aún no la aprueba, el motor manda la de bienvenida).
                 ...(cotCarga && cotCarga.ok ? {
@@ -663,10 +691,7 @@ app.post('/api/contacto', async (req, res) => {
                         cotCarga.primaClp ? `$${numCl(cotCarga.primaClp)}` : `US$${numCl(cotCarga.prima, 2)}`,
                         `US$${numCl(cotCarga.prima, 2)}, ${ivaTxt(cotCarga)}`]
                 } : {}),
-                fuente: utmValido(b, 'utm_source'),
-                medio: utmValido(b, 'utm_medium'),
-                campana: utmValido(b, 'utm_campaign'),
-                contenido: utmValido(b, 'utm_content'),
+                ...origenMotor.arriba,
                 procedencia: procedenciaCarga,
                 pagina: paginaLimpia(b.pagina)
             });
@@ -678,13 +703,13 @@ app.post('/api/contacto', async (req, res) => {
                 telefono: limpio(b.telefono),
                 correo: limpio(b.correo).toLowerCase(),
                 rut: rutConFormato(b.rut),
-                datos: b.auto_nuevo === 'si'
-                    ? { auto: 'Nuevo 0 km (sin patente)', marca: limpio(b.marca), modelo: limpio(b.modelo), anio: String(b.anio).trim(), comuna: comunaOficial(b.comuna) }
-                    : { patente: patenteLimpia(b.patente), comuna: comunaOficial(b.comuna) },
-                fuente: utmValido(b, 'utm_source'),
-                medio: utmValido(b, 'utm_medium'),
-                campana: utmValido(b, 'utm_campaign'),
-                contenido: utmValido(b, 'utm_content'),
+                datos: {
+                    ...(b.auto_nuevo === 'si'
+                        ? { auto: 'Nuevo 0 km (sin patente)', marca: limpio(b.marca), modelo: limpio(b.modelo), anio: String(b.anio).trim(), comuna: comunaOficial(b.comuna) }
+                        : { patente: patenteLimpia(b.patente), comuna: comunaOficial(b.comuna) }),
+                    ...origenMotor.datos
+                },
+                ...origenMotor.arriba,
                 procedencia: b.ref === 'PROMO-AUTO' ? 'Promoción del mes (/seguro-auto/promocion)' : 'Página de seguro de auto',
                 pagina: paginaLimpia(b.pagina)
             });
@@ -701,11 +726,8 @@ app.post('/api/contacto', async (req, res) => {
                     tipo, seguro: b.seguro || '', empresa: limpio(b.empresa), banco: limpio(b.banco),
                     situacion: b.situacion || '', rechazo: b.rechazo || '', capital: b.capital || '',
                     mensaje: limpio(b.mensaje).slice(0, 1000)
-                }).filter(([, v]) => v)),
-                fuente: utmValido(b, 'utm_source'),
-                medio: utmValido(b, 'utm_medium'),
-                campana: utmValido(b, 'utm_campaign'),
-                contenido: utmValido(b, 'utm_content'),
+                }).filter(([, v]) => v).concat(Object.entries(origenMotor.datos))),
+                ...origenMotor.arriba,
                 procedencia: `Formulario web (${tipo}${b.seguro ? ' ' + b.seguro : ''})`,
                 pagina: paginaLimpia(b.pagina)
             });
@@ -744,37 +766,42 @@ app.post('/api/contacto', async (req, res) => {
                 rut: rutConFormato(b.rut),
                 comuna: comunaOficial(b.comuna),
                 patente: b.auto_nuevo === 'si' ? `NUEVO 0 km: ${autoNuevoTxt(b)}` : patenteLimpia(b.patente),
-                origen: [utmValido(b, 'utm_source'), utmValido(b, 'utm_content')].filter(Boolean).join('/') || 'directo',
-                campana: utmValido(b, 'utm_campaign'),
+                origen: [origenMotor.arriba.fuente, origenMotor.arriba.contenido].filter(Boolean).join('/') || 'directo',
+                campana: origenMotor.arriba.campana,
                 procedencia: b.ref === 'PROMO-AUTO' ? 'Promoción del mes (/seguro-auto/promocion)' : 'Página de seguro de auto',
-                etiquetaOrigen: utmValido(b, 'utm_source') || 'directo',
-                enlace: enlaceMarcado(b)
+                etiquetaOrigen: origenMotor.arriba.fuente || 'directo',
+                atribucion: atribucion.lineasCorreo(at)
             });
         }
-        // Lead de auto y de carga hacia Meta (API de conversiones), SIEMPRE, con o sin cookies: el formulario
-        // lo avisa bajo el botón y la política de privacidad lo explica (decisión de Pepa, nov 2026; carga desde el 19-nov).
-        // Con cookies el navegador manda el píxel con el mismo meta_event_id y Meta deduplica; sin él,
-        // el id se genera aquí y solo cuenta el servidor.
-        if (b.tipo === 'auto' || esCarga) {
+        // Lead hacia Meta (API de conversiones) para toda cotización y consulta; los reclamos no son leads.
+        // - Auto y carga: SIEMPRE, con o sin cookies: el formulario lo avisa bajo el botón y la política de privacidad
+        //   lo explica (decisión de Pepa, nov 2026; carga desde el 19-nov).
+        // - El resto (cotizaciones de cada ramo, consultas, desgravamen): solo con consentimiento de cookies, que el
+        //   navegador indica mandando meta_event_id (sin consentimiento newEventId() no devuelve nada).
+        // El event_id es el id de envío (el mismo en el píxel y en cada reintento): Meta deduplica.
+        const siempreMeta = b.tipo === 'auto' || esCarga;
+        const conConsentimiento = metaEventIdValido(b.meta_event_id);
+        if (b.tipo !== 'reclamo' && (siempreMeta || conConsentimiento)) {
             const partes = limpio(b.nombre).split(/\s+/);
+            const clic = atribucion.clicMeta(at);
             enviarEventoMeta(req, {
                 eventName: 'Lead',
-                eventId: metaEventIdValido(b.meta_event_id) ? b.meta_event_id : crypto.randomUUID(),
+                eventId: conConsentimiento ? b.meta_event_id : metaEventIdValido(b.envio_id) ? b.envio_id : crypto.randomUUID(),
                 eventSourceUrl: paginaLimpia(b.pagina) || undefined,
                 userData: {
                     email: limpio(b.correo), phone: limpio(b.telefono), firstName: partes[0], lastName: partes.slice(1).join(' '),
-                    fbc: metaFbcDesdeClic(b.fbclid, b.fbclid_t)
+                    fbc: metaFbcDesdeClic(clic.fbclid, clic.t)
                 },
-                customData: { content_name: esCarga ? 'Seguro de Carga' : 'Seguro de Auto' }
+                customData: { content_name: nombreLeadMeta(b) }
             });
         }
-        return res.status(200).json({ success: true });
+        return respuesta(200, { success: true });
     } catch (error) {
         // Sin datos personales en el log: solo el tipo y el código del error.
         console.error(`[Contacto] No se pudo enviar (${b.tipo}):`, error.code || error.responseCode || 'ERROR_SMTP');
-        return res.status(502).json({ success: false, message: 'No pudimos enviar tu mensaje en este momento. Intenta de nuevo o escríbenos por WhatsApp.' });
+        return respuesta(502, { success: false, message: 'No pudimos enviar tu mensaje en este momento. Intenta de nuevo o escríbenos por WhatsApp.' });
     }
-});
+}
 
 // --- Endpoint: Formulario Seguro Pyme -> CRM propio (app.mercurial.cl, repo korjolio/studio) ---
 // La web valida y reenvía al endpoint público del CRM con una clave compartida que nunca llega al
@@ -866,13 +893,15 @@ app.post('/api/cotizaciones/pyme', async (req, res) => {
         return res.status(429).json({ success: false, message: 'Recibimos varios envíos seguidos. Espera unos minutos o escríbenos por WhatsApp.' });
     }
 
-    // El esquema del CRM es estricto (zod .strict()): una clave de `tracking` que no conozca (p. ej. metaConsent)
-    // hace que rechace el prospecto con 400. Solo viajan estas claves, recortadas a sus largos máximos.
-    const trackingNavegador = req.body.tracking || {};
-    const tracking = { receivedAt: new Date().toISOString() };
-    [['utm_source', 200], ['utm_medium', 200], ['utm_campaign', 200], ['utm_content', 200], ['utm_term', 200], ['gclid', 200], ['pageUrl', 500]]
-        .forEach(([k, max]) => { if (typeof trackingNavegador[k] === 'string' && trackingNavegador[k]) tracking[k] = trackingNavegador[k].slice(0, max); });
-    const payload = { ...req.body, source: 'web-mercurial', tracking };
+    // El esquema del CRM es estricto (rechaza claves que no conoce): `atribucion` y `tracking.metaConsent` no viajan,
+    // y `tracking` se arma con las claves que acepta (atribucion.trackingCrm).
+    const { atribucion: _a, tracking: trackingNavegador, ...resto } = req.body;
+    const at = atribucion.leerAtribucion(req.body);
+    const payload = {
+        ...resto,
+        source: 'web-mercurial',
+        tracking: atribucion.trackingCrm(at, paginaLimpia(trackingNavegador?.pageUrl) || undefined, new Date().toISOString())
+    };
 
     try {
         const crmResponse = await axios.post(`${CRM_URL}/api/public/prospects`, payload, {
@@ -886,7 +915,10 @@ app.post('/api/cotizaciones/pyme', async (req, res) => {
             eventName: 'Lead',
             eventId: idempotencyKey,
             eventSourceUrl: typeof tracking?.pageUrl === 'string' ? tracking.pageUrl.slice(0, 500) : undefined,
-            userData: { email: contact.email, phone: contact.phone, firstName: contact.firstName, lastName: contact.lastName, city: location.comuna },
+            userData: {
+                email: contact.email, phone: contact.phone, firstName: contact.firstName, lastName: contact.lastName, city: location.comuna,
+                fbc: metaFbcDesdeClic(atribucion.clicMeta(at).fbclid, atribucion.clicMeta(at).t)
+            },
             customData: { content_name: 'Seguro Pyme' }
         });
         return res.status(200).json({ success: true, message: 'Antecedentes recibidos', prospectId: crmResponse.data?.prospectId || null });
