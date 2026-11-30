@@ -11,7 +11,7 @@ npm start          # http://localhost:3001
 
 El formulario `/cotizar-pyme` necesita `CRM_URL` (p. ej. `https://app.mercurial.cl`) y `CRM_API_KEY` (misma clave que `PUBLIC_PROSPECTS_API_KEY` en el CRM). Sin ellas, `/api/cotizaciones/pyme` responde 503 y la página muestra el error con alternativa WhatsApp. Para probar en local sin CRM, levantar un servidor falso que acepte `POST /api/public/prospects`.
 
-`npm run frontend` (puerto 3000) sirve archivos estáticos con `npx serve`, **pero ahí no existen las rutas limpias** (`/seguro-mascotas`, `/cotizar-pyme`, …). Para probar el sitio real, usar siempre `npm start`.
+`npm run frontend` (puerto 3000) sirve archivos estáticos con `npx serve`, **pero ahí no existen las rutas limpias** (`/seguro-auto`, `/cotizar-pyme`, …). Para probar el sitio real, usar siempre `npm start`.
 
 ## Deploy
 
@@ -36,7 +36,7 @@ Después conviene `git pull` en el checkout principal del Mac para que no quede 
 | `/seguros/transporte/importaciones-exportaciones` | `seguro-carga-comex.html` | Seguro de carga internacional (certificado por embarque, póliza flotante Zurich). Indexable (en `sitemap.xml`). Formulario `data-envio="carga"` → `/api/contacto` → correo. **No publicar la tasa** (decisión de socios, 09-11-2026). Coberturas según cotización Zurich 06-11-2026. |
 | `/condominio`, `/transporte` | — | Antiguas landings de Google Ads, **eliminadas el 09-11-2026** (no tenían contenido). Redirigen 301 a `/` y `/seguros/transporte`. |
 | `/desgravamen-rechazado` | `desgravamen.html` | Página de producto: seguro de desgravamen rechazado (personas). **Indexable** (en `sitemap.xml`, desde el 09-11-2026). También recibe el tráfico de la campaña de Meta. |
-| `/seguro-mascotas` | `mascotas.html` | Landing de producto. **Indexable** (está en `sitemap.xml`). Sin formulario propio. |
+| `/seguro-mascotas` | — | Seguro de mascotas (convenio BCI) **retirado del sitio el 30-11-2026** (pedido de Pepa): sin página, menú, pie ni sitemap. `/seguro-mascotas`, `/mascotas` y `/mascotas.html` redirigen 301 a `/` (no hay página de personas), conservando la query string. |
 | `/cotizar-pyme` | `cotizar-pyme.html` | Formulario de antecedentes para Seguro Pyme (multiriesgo). `noindex`. El lead va al **CRM propio**. Estilos propios en `src/css/cotizar-pyme.css`. |
 | `/consultas-y-reclamos` | `consultas.html` | Formulario de consultas y reclamos → correo. Indexable (en `sitemap.xml`). `/#consultas` redirige aquí. |
 | `/politica-privacidad` | `privacidad.html` | Requerida por Meta/WhatsApp Business API. |
@@ -58,31 +58,22 @@ Después conviene `git pull` en el checkout principal del Mac para que no quede 
 
 Logos (versión 2026): `src/img/logo/`; cabecera con `mercurial-horizontal-color.svg` y pie con `mercurial-horizontal-blanco.svg`. Logos de aseguradoras de la portada: `src/img/companias/`.
 
-Estilos del sitio nuevo: `src/css/marco.css` (tokens, cabecera de dos niveles, panel móvil, pie; lo cargan todas las páginas) + `src/css/sitio.css` (componentes de página). Albert Sans, azul marino `#0d2340` y azul Mercurial `#1a7ca4`. `src/js/sitio.js` maneja menú, panel móvil, formularios y movimiento (GSAP en `src/vendor/`, respeta `prefers-reduced-motion`). `styles.css` queda solo para el cuerpo de `/cotizar-pyme`; `mascotas.html` lleva su CSS inline con la paleta nueva. Fotos de Wikimedia Commons en `src/img/fotos/` (CC BY / CC BY-SA): **los créditos del pie son obligatorios**.
+Estilos del sitio nuevo: `src/css/marco.css` (tokens, cabecera de dos niveles, panel móvil, pie; lo cargan todas las páginas) + `src/css/sitio.css` (componentes de página). Albert Sans, azul marino `#0d2340` y azul Mercurial `#1a7ca4`. `src/js/sitio.js` maneja menú, panel móvil, formularios y movimiento (GSAP en `src/vendor/`, respeta `prefers-reduced-motion`). `styles.css` queda solo para el cuerpo de `/cotizar-pyme`; Fotos de Wikimedia Commons en `src/img/fotos/` (CC BY / CC BY-SA): **los créditos del pie son obligatorios**.
 
 ## Captura de leads
 
 **WhatsApp de atención: +56 9 3931 9546** (`wa.me/56939319546`), atendido en Chatwoot (https://chat.mercurial.cl; Railway, proyecto `chatwoot`, cuenta 2). Todos los botones de WhatsApp del sitio, `llms.txt`, `ai.txt` y el perfil de Instagram usan ese número.
 
-Tres caminos, según la página:
+Dos caminos, según la página:
 
 1. **Portada, páginas de seguro, consultas y reclamos y desgravamen**: `<form data-envio="cotizacion|consulta">` → `src/js/sitio.js` → `POST /api/contacto` → correo a `contacto@mercurial.cl` por el SMTP de Google Workspace (`SMTP_USER`, `SMTP_PASS` con contraseña de aplicación; `MAIL_TO` opcional). **Excepción:** los contactos de seguro de auto (`tipo: "auto"`) van a `MAIL_TO_AUTO` (por defecto `ppbugueno@mercurial.cl`, desde el 12-11-2026). Sin SMTP responde 503 y la página ofrece WhatsApp.
    - **Todos los ramos → Chatwoot (desde el 24-11-2026):** las cotizaciones del formulario genérico (portada, flotas, transporte, incendio, colectivos, condominio, otro), las consultas y desgravamen también van al motor de leads (`motor.js`) con `producto` por ramo (`PRODUCTO_RAMO` en `server.js`; consulta → `consulta`, desgravamen → `desgravamen`). El correo a `MAIL_TO` sale siempre: «· ya está en Chatwoot» si el motor lo dejó allí, «[RESPALDO: no llegó a Chatwoot]» si no, y en ese caso además avisa a Telegram si existen `TELEGRAM_BOT_TOKEN` y `TELEGRAM_CHAT_ID`. Los reclamos siguen solo por correo. Motivo: lead de transporte del 23-11-2026 que quedó solo en el correo.
    - **Auto → Chatwoot** (`chatwoot.js`): después de que sale el correo de auto, `server.js` crea o actualiza el contacto en Chatwoot (busca por teléfono E.164 y luego por correo) con los atributos `patente`, `rut`, `comuna`, `origen` (utm_source/utm_content o «directo»), `campana` (utm_campaign) y `procedencia`, y abre una conversación en el inbox API **«Formulario web»** (no en el de WhatsApp: escribir primero exige plantilla de Meta) con un mensaje entrante de resumen y las etiquetas `auto`, `nuevo` y la del utm_source (o `directo`). Chatwoot es donde se siguen los leads de auto; el correo a `MAIL_TO_AUTO` queda como respaldo. Variables: `CHATWOOT_URL`, `CHATWOOT_ACCOUNT_ID`, `CHATWOOT_API_TOKEN` (token de un agente, solo en `.env`/Railway) y `CHATWOOT_INBOX_ID`; si falta alguna, se salta Chatwoot. Se llama sin `await`, con un plazo total de 5 s: si Chatwoot falla o tarda, queda `[Chatwoot] No se pudo registrar…` en el log y el formulario igual responde OK. `CHATWOOT_DRY_RUN=1` imprime lo que mandaría sin llamar a Chatwoot (solo local). Los atributos personalizados de contacto y las etiquetas deben existir en Chatwoot. `MAIL_DRY_RUN=1` arma el correo sin enviarlo (solo local). Campo trampa `sitio_web` y límite de 5 envíos por IP cada 10 min. HubSpot se retiró; el paso siguiente es mandar estas consultas al CRM (`product: "consulta"`). WhatsApp de leads: Chatwoot "Mercurial WABA", +56 9 3931 9546.
-2. **Mascotas**: el lead queda registrado en BCI Seguros al completar el paso 1 del cotizador de BCI (se abre en pestaña nueva); se consulta en la bandeja de trabajo de `sau.bciseguros.cl` (convenio "Mascotas S20", corredor Mercurial).
-3. **Pyme (`/cotizar-pyme`)**: `src/js/cotizar-pyme.js` → `POST /api/cotizaciones/pyme` (server.js valida contra `src/data/pyme-catalogos.js`, `comunas.json` y `ans-pyme-actividades.json`) → `POST {CRM_URL}/api/public/prospects` con header `x-api-key` e `Idempotency-Key` → prospecto en etapa "Nuevo" del CRM (`app.mercurial.cl`, repo `korjolio/studio`) con ramo "Multiriesgo Pyme", el resumen del riesgo en Notas y el JSON completo en `rawData`. **El esquema del CRM es estricto** (zod `.strict()`): una clave que no conozca → 400 y el lead se pierde. Por eso `server.js` arma `tracking` solo con `utm_source/medium/campaign/content/term`, `gclid`, `pageUrl` y `receivedAt` (`atribucion.trackingCrm`) y no reenvía `atribucion` ni `tracking.metaConsent` (hasta el 30-11-2026 sí reenviaba `metaConsent` y el CRM rechazaba todo envío). Para guardar gbraid/wbraid/fbclid, referencia y llegada hay que ampliar primero `pymeTrackingSchema` en el CRM. Las listas del formulario son las exactas del cotizador "Seguro de Pymes" de ANS; la referencia está en `docs/referencia/ans-pyme-campos.md`. **No inventar opciones**: si el portal cambia, actualizar catálogo en la web y en el CRM a la vez.
+2. **Pyme (`/cotizar-pyme`)**: `src/js/cotizar-pyme.js` → `POST /api/cotizaciones/pyme` (server.js valida contra `src/data/pyme-catalogos.js`, `comunas.json` y `ans-pyme-actividades.json`) → `POST {CRM_URL}/api/public/prospects` con header `x-api-key` e `Idempotency-Key` → prospecto en etapa "Nuevo" del CRM (`app.mercurial.cl`, repo `korjolio/studio`) con ramo "Multiriesgo Pyme", el resumen del riesgo en Notas y el JSON completo en `rawData`. **El esquema del CRM es estricto** (zod `.strict()`): una clave que no conozca → 400 y el lead se pierde. Por eso `server.js` arma `tracking` solo con `utm_source/medium/campaign/content/term`, `gclid`, `pageUrl` y `receivedAt` (`atribucion.trackingCrm`) y no reenvía `atribucion` ni `tracking.metaConsent` (hasta el 30-11-2026 sí reenviaba `metaConsent` y el CRM rechazaba todo envío). Para guardar gbraid/wbraid/fbclid, referencia y llegada hay que ampliar primero `pymeTrackingSchema` en el CRM. Las listas del formulario son las exactas del cotizador "Seguro de Pymes" de ANS; la referencia está en `docs/referencia/ans-pyme-campos.md`. **No inventar opciones**: si el portal cambia, actualizar catálogo en la web y en el CRM a la vez.
 
 ## Analítica
 
 Todas las páginas cargan Google Tag Manager `GTM-K4SL5KSF` (snippet en `<head>` + `<noscript>`). Pageviews, fuente y UTMs se registran solos.
-
-Eventos propios que emite `mascotas.html` al `dataLayer`:
-
-- `cotizador_visto` — el visitante llegó a la sección del cotizador.
-- `cotizador_interaccion` — abrió el cotizador de BCI (clic en un botón `data-bci`).
-- `mascotas_cta_click` (con atributo `cta`) — clic en un CTA.
-
-**Pendiente**: crear los triggers en GTM y marcarlos como conversión en GA4 (los eventos se emiten, pero no hay tags configurados).
 
 `cotizar-pyme.html` emite `cotizacion_pyme_submit` (con `form_cluster: 'pyme'`) al enviar con éxito.
 
@@ -101,7 +92,7 @@ Eventos propios que emite `mascotas.html` al `dataLayer`:
 
 ### Meta (píxel + API de conversiones)
 
-`src/js/meta.js` (navegador) + `enviarEventoMeta` en `server.js` (servidor) mandan cada evento dos veces con el mismo `event_id` para que Meta deduplique. Conjunto de datos `1129934969998097` ("API de Eventos mercurial.cl"). Variables: `META_CAPI_TOKEN` (sin ella solo queda el navegador), `META_TEST_EVENT_CODE` (solo para pruebas, nunca en Railway). Eventos: `ViewContent` (landings), `Contact` (WhatsApp/correo), `CustomizeProduct` (cotizador de mascotas), `Lead` (formularios).
+`src/js/meta.js` (navegador) + `enviarEventoMeta` en `server.js` (servidor) mandan cada evento dos veces con el mismo `event_id` para que Meta deduplique. Conjunto de datos `1129934969998097` ("API de Eventos mercurial.cl"). Variables: `META_CAPI_TOKEN` (sin ella solo queda el navegador), `META_TEST_EVENT_CODE` (solo para pruebas, nunca en Railway). Eventos: `ViewContent` (landings), `Contact` (WhatsApp/correo), `Lead` (formularios).
 
 **Lead (desde el 30-11-2026): toda cotización y consulta** de `/api/contacto` (los reclamos no). Auto y carga lo mandan siempre desde el servidor, con o sin cookies (avisado en esos formularios y en la política de privacidad); el resto, solo con consentimiento (el navegador manda `meta_event_id`). El `event_id` es el id de envío del formulario (`envio_id`), el mismo en el píxel, el servidor y cada reintento. `fbc` sale de la cookie `_fbc` o del último `fbclid` guardado por `atribucion.js`. `content_name` sin nada que sugiera salud: desgravamen va como «Seguro personas» y colectivos como «Seguro Colectivos» (`nombreLeadMeta`, igual en `sitio.js` y `server.js`).
 
@@ -109,19 +100,13 @@ Eventos propios que emite `mascotas.html` al `dataLayer`:
 
 Los logs de Railway registran cada envío exitoso (`[Meta] <evento> recibido por Meta`) y cada fallo (`[Meta] No se pudo enviar`). Además, un Signals Gateway (`signals.birch.click`) ya reenvía los eventos del píxel por servidor.
 
-Convención de campañas: cada persona identifica sus links con `utm_campaign`. Alejandro usa sus iniciales, p. ej. `mercurial.cl/seguro-mascotas?utm_campaign=as`.
+Convención de campañas: cada persona identifica sus links con `utm_campaign`. Alejandro usa sus iniciales, p. ej. `mercurial.cl/seguro-auto?utm_campaign=as`.
 
 **Atribución de leads (desde el 30-11-2026)**: `src/js/atribucion.js` va en el `<head>` de todas las páginas (antes de `sitio.js` y `cotizar-pyme.js`). Lee `utm_source/medium/campaign/content/term`, `gclid`, `gbraid`, `wbraid`, `fbclid`, el sitio de referencia externo (solo el dominio) y la página de llegada; sin `utm_source` deduce la fuente (gclid → google/cpc, google.* → google/organic, instagram → instagram/social, fbclid sin referencia → facebook/social, otro dominio → dominio/referral) y marca el toque como `deducido`. Guarda **primer y último toque** en `localStorage` (`mercurial_atribucion`), cada uno vigente 90 días; el último solo lo reemplaza una visita de igual o mayor nivel (con parámetros > con referencia externa > directa), así que una visita directa nunca pisa una campaña. Todos los formularios mandan `atribucion: { ultimo, primero }`; `atribucion.js` de la raíz (servidor) los valida y **normaliza** (tildes fuera, espacios y signos → guion, máx. 60) en vez de descartarlos, y deja `[Atribución] Normalizado/Descartado …` en el log. Llegan al correo («Enlace marcado: …», «Origen (último toque): … llegó a … desde … clic de anuncio …», «Primer toque: …», `gclid:`/`fbclid:`), al motor (`fuente/medio/campana/contenido` arriba y el resto en `datos.origen_*`, `gclid`, `fbclid`…), a Chatwoot directo (mensaje) y al CRM (ver Pyme). **WhatsApp y correo**: al hacer clic en cualquier enlace `wa.me` o `mailto:` simple, `atribucion.js` agrega al texto o asunto `(ref: fuente/campaña · /ruta)`, p. ej. `(ref: meta/auto_nov · /seguro-auto)` o `(ref: directo · /)`; no toca enlaces que ya traen `(ref: …)` (DH-META de desgravamen, botón de gracias de auto, que sigue con `(ref: utm_source/utm_content)`). **Id de envío**: `sitio.js` manda `envio_id`, el mismo en cada reintento del formulario; `server.js` lo recuerda 30 min y un reintento no duplica correo, lead ni Lead de Meta. `/condominio` y `/transporte` redirigen conservando la query string. Pruebas: `npm test`.
 
-## Landing de mascotas: el cotizador de BCI (se abre en pestaña nueva)
+## Seguro de mascotas (retirado el 30-11-2026)
 
-Hasta el 19-11-2026 `mascotas.html` embebía el cotizador de BCI (`cotizadormascotas.bciseguros.cl`) en un iframe. En navegadores que bloquean cookies de terceros (Safari por defecto, y Chromium en pruebas) BCI respondía «Id desconocido» dentro del iframe, mientras el mismo enlace abierto directo funciona y muestra «Corredor: MERCURIAL CORREDORES DE SEGUROS LTDA». Desde entonces el botón del hero y el de la sección `#cotizador` abren ese enlace en una pestaña nueva (`target="_blank" rel="noopener"`, atributo `data-bci`). **No volver a embeberlo** sin probarlo antes en Safari de iPhone.
-
-Medición: `cotizador_visto` al ver la sección; `cotizador_interaccion` + `CustomizeProduct` (Meta) al abrir el cotizador; `mascotas_cta_click` en cada botón con `data-track`.
-
-**Un cotizador propio con precios no es viable** sin integración oficial de BCI: su API (`apicotizadormascotas.bciseguros.cl`) exige token Bearer, está protegida por reCAPTCHA con sitekey ligada a su dominio, y no expone tarifas sin crear el lead. Los PDFs del convenio traen coberturas, no tarifas. Camino correcto si se retoma: pedir la integración oficial a BCI.
-
-Los datos de planes y coberturas de la landing provienen de los PDFs oficiales del convenio (Esencial / Pro / Infinite; perros y gatos de 6 meses a 10 años; una mascota por póliza). **No inventar cifras**: si falta un dato, contrastarlo contra esos documentos.
+Hasta el 30-11-2026 el sitio tenía `/seguro-mascotas` (convenio BCI "Mascotas S20", planes Esencial / Pro / Infinite) con el cotizador de BCI abierto en pestaña nueva; el lead quedaba en `sau.bciseguros.cl`. Se quitó del sitio a pedido de Pepa. Si se retoma: **no embeber el cotizador de BCI en un iframe** (en Safari responde «Id desconocido» por las cookies de terceros) y no intentar un cotizador propio con precios (la API de BCI exige token y reCAPTCHA ligado a su dominio): pedir la integración oficial a BCI. La página borrada está en el historial de git (`git log -- mascotas.html`); `src/img/mascota.jpeg` queda porque la usa el post `06-mascotas-familia` de `instagram/`.
 
 ## Cómo trabajar en este repo
 

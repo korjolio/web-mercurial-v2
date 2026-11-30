@@ -36,7 +36,7 @@ from playwright.async_api import async_playwright
 PAGES = [
     '/', '/seguros/flotas', '/seguros/transporte', '/seguros/transporte/importaciones-exportaciones',
     '/seguros/transporte/certificado', '/seguros/transporte/poliza-anual', '/seguros/incendio',
-    '/seguros/colectivos-de-salud', '/seguro-auto', '/seguro-auto/promocion', '/seguro-mascotas',
+    '/seguros/colectivos-de-salud', '/seguro-auto', '/seguro-auto/promocion',
     '/desgravamen-rechazado', '/cotizar-pyme', '/consultas-y-reclamos', '/politica-privacidad',
 ]
 MAX_FOTO = 200 * 1024

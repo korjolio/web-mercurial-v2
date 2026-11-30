@@ -6,7 +6,7 @@
  * - Los píxeles de Meta (meta.js) y OpenAI (openai.js) no se cargan hasta que el visitante acepta.
  * - La elección queda en localStorage. window.mercurialConsent.open() vuelve a mostrar el banner
  *   (enlace "Configurar cookies" de la política de privacidad).
- * El banner trae su propio CSS para verse igual en las páginas con styles.css y en mascotas.html.
+ * El banner trae su propio CSS para verse igual en las páginas con styles.css y en las del diseño nuevo.
  * No toma el foco al aparecer: no debe mover el scroll de quien está leyendo.
  * Es una franja fija abajo, no modal, de menos del 15% de la pantalla (≈ 112 px en un iPhone de 390 px, 64 px en
  * escritorio). Mientras está abierto, la página reserva su alto abajo (padding y scroll-padding) para que no tape el
