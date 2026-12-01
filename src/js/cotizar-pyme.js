@@ -404,6 +404,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
             // El servidor usa el Idempotency-Key como event_id del Lead en la API de conversiones.
             if (window.mercurialMeta) window.mercurialMeta.trackBrowser('Lead', { content_name: 'Seguro Pyme' }, idempotencyKey);
+            // ChatGPT Ads: lead_created con el mismo id (solo con consentimiento; openai.js lo verifica).
+            if (window.mercurialOpenAI) window.mercurialOpenAI.lead(idempotencyKey);
             idempotencyKey = newKey();
             form.reset();
             applyPersona();

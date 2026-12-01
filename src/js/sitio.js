@@ -275,6 +275,9 @@
       const tipoMedido = datos.tipo === 'desgravamen' ? 'personas' : datos.tipo;
       window.dataLayer.push({ event: 'formulario_enviado', form_tipo: tipoMedido, form_seguro: datos.seguro || '' });
       if (idMeta) window.mercurialMeta.trackBrowser('Lead', { content_name: nombreLeadMeta(datos) }, idMeta);
+      // ChatGPT Ads (lead_created): los mismos envíos que el Lead de Meta, menos desgravamen (datos de salud).
+      // Solo con consentimiento (openai.js lo verifica) y con el id de envío como event_id.
+      if (midoMeta && datos.tipo !== 'desgravamen' && window.mercurialOpenAI) window.mercurialOpenAI.lead(datos.envio_id);
       delete form.dataset.envioId;
       if (estado) estado.textContent = '';
       if (form.dataset.envio === 'cotizacion' && caja.classList.contains('caja')) {
