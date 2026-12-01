@@ -88,7 +88,7 @@ Todas las páginas cargan Google Tag Manager `GTM-K4SL5KSF` (snippet en `<head>`
 
 ### OpenAI (píxel de anuncios en ChatGPT)
 
-`src/js/openai.js`, cargado después de `meta.js` en las mismas páginas. Píxel `CZHRJYHEQCciDYpmcFB2K4`. Igual que Meta, solo se carga si el visitante acepta las cookies. Solo hace `init` (sin eventos propios por ahora). `debug` va en `false` en producción; se activa en localhost o con `?oaiq_debug=1` en la URL.
+`src/js/openai.js`, cargado después de `meta.js` en las mismas páginas. Píxel `CZHRJYHEQCciDYpmcFB2K4`. Igual que Meta, solo se carga si el visitante acepta las cookies. Además de `init`, manda la conversión estándar `lead_created` (`window.mercurialOpenAI.lead(envio_id)`, desde el 01-12-2026) tras cada envío exitoso de los mismos formularios que mandan el Lead a Meta (toda cotización y consulta de `sitio.js`, más pyme), **salvo desgravamen** (datos de salud); los reclamos tampoco. Solo con consentimiento (sin él no hay píxel y no se manda nada, también para auto y carga). El `event_id` es el `envio_id` (en pyme, el `Idempotency-Key`), así OpenAI deduplica reintentos. Formato según https://developers.openai.com/ads/measurement-pixel. `debug` va en `false` en producción; se activa en localhost o con `?oaiq_debug=1` en la URL.
 
 ### Meta (píxel + API de conversiones)
 
