@@ -63,7 +63,7 @@ Estilos del sitio nuevo: `src/css/marco.css` (tokens, cabecera de dos niveles, p
 
 ## Captura de leads
 
-**WhatsApp de atención: +56 9 3931 9546** (`wa.me/56939319546`), atendido en Chatwoot (https://chat.mercurial.cl; Railway, proyecto `chatwoot`, cuenta 2). Todos los botones de WhatsApp del sitio, `llms.txt`, `ai.txt` y el perfil de Instagram usan ese número.
+**WhatsApp de atención: +56 9 3931 9546** (`wa.me/56939319546`), atendido en Chatwoot (https://chat.mercurial.cl; Railway, proyecto `chatwoot`, cuenta 2). Todos los botones de WhatsApp del sitio, `llms.txt`, `ai.txt` y el perfil de Instagram usan ese número. **El canal digital es solo formularios y WhatsApp (decisión de Pepa, 01-12-2026)**: `contacto@mercurial.cl` no se muestra en el sitio (ni pie, ni JSON-LD, ni `llms.txt`/`ai.txt`), porque esos correos no los procesa nadie; sigue siendo la casilla interna que recibe los formularios y los respaldos. `reclamos@mercurial.cl` (canal CMF) sí se muestra.
 
 Dos caminos, según la página:
 

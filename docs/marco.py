@@ -172,7 +172,7 @@ def pie(ruta, texto_wa, horario, creditos):
         f'      <div><h2 class="pie-tit">Empresas</h2>{lista_pie(EMPRESAS, ruta, [("/cotizar-pyme", "Enviar antecedentes pyme")])}'
         f'<h2 class="pie-tit">Personas</h2>{lista_pie(PERSONAS, ruta)}</div>\n'
         f'      <div><h2 class="pie-tit">Contacto</h2><ul><li><a href="{wa(texto_wa)}" target="_blank" rel="noopener">WhatsApp {WA_VISIBLE}</a></li>'
-        f'<li><a href="mailto:contacto@mercurial.cl">contacto@mercurial.cl</a></li><li><a href="/consultas-y-reclamos"{cur("/consultas-y-reclamos", ruta)}>Consultas y reclamos</a></li>'
+        f'<li><a href="/consultas-y-reclamos"{cur("/consultas-y-reclamos", ruta)}>Consultas y reclamos</a></li>'
         f'<li><a href="/seguros/transporte/preguntas-frecuentes"{cur("/seguros/transporte/preguntas-frecuentes", ruta)}>Preguntas frecuentes: transporte</a></li>'
         f'<li><a href="/seguro-auto/preguntas-frecuentes"{cur("/seguro-auto/preguntas-frecuentes", ruta)}>Preguntas frecuentes: auto</a></li></ul></div>\n'
         '      <div><h2 class="pie-tit">Información regulatoria</h2><ul><li>Registro CMF N° 8929</li><li>RUT 76.826.322-1</li><li>Reclamos según la Circular CMF N° 2131</li>'
