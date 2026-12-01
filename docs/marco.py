@@ -32,7 +32,6 @@ PAGINAS = {
     'seguro-auto.html': ('/seguro-auto', '#cotizar', 'Hola Mercurial, quiero cotizar mi seguro de auto.', True),
     'preguntas-frecuentes-transporte.html': ('/seguros/transporte/preguntas-frecuentes', '/seguros/transporte/certificado#formulario', 'Hola Mercurial, tengo una pregunta sobre el seguro de transporte.', True),
     'preguntas-frecuentes-auto.html': ('/seguro-auto/preguntas-frecuentes', '/seguro-auto#cotizar', 'Hola Mercurial, tengo una pregunta sobre el seguro de auto.', True),
-    'seguro-auto-promo.html': ('/seguro-auto/promocion', '#cotizar', 'Hola Mercurial, quiero cotizar mi seguro de auto con la promoción de noviembre.', True),
     'desgravamen.html': ('/desgravamen-rechazado', '#evaluacion', 'Hola Mercurial, quiero ayuda con mi seguro de desgravamen.', True),
     'cotizar-pyme.html': ('/cotizar-pyme', '#pymeForm', 'Hola Mercurial, quiero cotizar un seguro para mi pyme.', True),
     'consultas.html': ('/consultas-y-reclamos', None, 'Hola Mercurial, tengo una consulta.', True),

@@ -63,7 +63,6 @@ const RUTA_LIMPIA = {
     'consultas.html': '/consultas-y-reclamos',
     'privacidad.html': '/politica-privacidad',
     'seguro-auto.html': '/seguro-auto',
-    'seguro-auto-promo.html': '/seguro-auto/promocion',
     'cotizar-pyme.html': '/cotizar-pyme',
 };
 app.use((req, res, next) => {
@@ -138,9 +137,11 @@ app.get('/consultas-y-reclamos', (req, res) => res.sendFile('consultas.html', { 
 // --- Ruta limpia para Política de Privacidad (requerida por Meta for Developers / WhatsApp Business API) ---
 app.get('/politica-privacidad', (req, res) => res.sendFile('privacidad.html', { root: __dirname }));
 
-// --- Seguro de auto para personas: página de producto (indexable) y convenio del mes (noindex, cambia cada mes) ---
+// --- Seguro de auto para personas: página de producto (indexable) ---
 app.get('/seguro-auto', (req, res) => res.sendFile('seguro-auto.html', { root: __dirname }));
-app.get('/seguro-auto/promocion', (req, res) => res.sendFile('seguro-auto-promo.html', { root: __dirname }));
+// Promoción de noviembre 2026 (2 cuotas gratis): venció el 30-11-2026 y la página se retiró el 01-12-2026.
+// Los links viejos (anuncios, WhatsApp) van a la página de producto conservando la query string.
+app.get(['/seguro-auto/promocion', '/seguro-auto-promo.html'], (req, res) => res.redirect(301, conQuery(req, '/seguro-auto')));
 
 // --- Formulario Seguro Pyme (antecedentes para cotizar; el lead va al CRM propio app.mercurial.cl) ---
 app.get('/cotizar-pyme', (req, res) => res.sendFile('cotizar-pyme.html', { root: __dirname }));
