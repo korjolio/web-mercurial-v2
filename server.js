@@ -25,7 +25,7 @@ app.use((err, req, res, next) => {
 // Bloquear acceso público a archivos internos del servidor antes de servir estáticos.
 // express.static(__dirname) sirve TODO el directorio por defecto (incluído él mismo), así
 // que cualquier archivo que no sea un asset público debe listarse acá explícitamente.
-const BLOCKED_STATIC_FILES = new Set(['server.js', 'package.json', 'package-lock.json', 'claude.md', 'product.md', 'skills-lock.json', 'chatwoot.js', 'motor.js', 'atribucion.js']);
+const BLOCKED_STATIC_FILES = new Set(['server.js', 'package.json', 'package-lock.json', 'claude.md', 'product.md', 'skills-lock.json', 'chatwoot.js', 'motor.js', 'atribucion.js', 'deskcomm-pyme.js']);
 app.use((req, res, next) => {
     let requestedPath;
     try {
@@ -811,6 +811,9 @@ const CRM_API_KEY = process.env.CRM_API_KEY;
 const PYME_CATALOGOS = require('./src/data/pyme-catalogos.js');
 const PYME_COMUNAS = new Set(require('./src/data/comunas.json').map(c => c.comuna));
 const PYME_ACTIVIDADES = new Set(require('./src/data/ans-pyme-actividades.json'));
+// Escritura doble al CRM piloto DeskcommCRM (opcional: sin FORM_PYME_WEBHOOK_URL/SECRET no se envía).
+const deskcommPyme = require('./deskcomm-pyme.js');
+const pilotoPyme = deskcommPyme.crearDeskcommPyme();
 
 if (!CRM_URL || !CRM_API_KEY) {
     console.warn('[AVISO] CRM_URL/CRM_API_KEY no definidas: /api/cotizaciones/pyme responderá 503.');
@@ -920,7 +923,15 @@ app.post('/api/cotizaciones/pyme', async (req, res) => {
             },
             customData: { content_name: 'Seguro Pyme' }
         });
-        return res.status(200).json({ success: true, message: 'Antecedentes recibidos', prospectId: crmResponse.data?.prospectId || null });
+        res.status(200).json({ success: true, message: 'Antecedentes recibidos', prospectId: crmResponse.data?.prospectId || null });
+        // Después de responder y solo si el CRM propio aceptó: copia al piloto DeskcommCRM, sin esperarla.
+        // Nunca lanza ni cambia la respuesta; si falla deja `[Pyme→Deskcomm] <status>` en el log.
+        if (pilotoPyme.configurado) {
+            pilotoPyme.enviar(deskcommPyme.aplanar(req.body, {
+                externalId: idempotencyKey, tracking: payload.tracking, fbclid: atribucion.clicMeta(at).fbclid
+            }));
+        }
+        return;
     } catch (error) {
         const status = error.response?.status;
         const detail = error.response?.data || error.message;
