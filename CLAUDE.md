@@ -39,7 +39,7 @@ Después conviene `git pull` en el checkout principal del Mac para que no quede 
 | `/seguro-mascotas` | — | Seguro de mascotas (convenio BCI) **retirado del sitio el 30-11-2026** (pedido de Pepa): sin página, menú, pie ni sitemap. `/seguro-mascotas`, `/mascotas` y `/mascotas.html` redirigen 301 a `/` (no hay página de personas), conservando la query string. |
 | `/seguro-auto/promocion` | — | Promoción de noviembre 2026 (hasta 40% + «2 cuotas gratis, 6 y 9»), **vencida el 30-11-2026 y retirada el 01-12-2026**. `/seguro-auto/promocion` y `/seguro-auto-promo.html` redirigen 301 a `/seguro-auto` conservando la query string. El «hasta 40% de descuento en Full Cobertura» sigue en la portada y en `/seguro-auto` como beneficio permanente, sin fecha (pendiente de confirmar redacción por Pepa). |
 | `/cotizar-pyme` | `cotizar-pyme.html` | Formulario de antecedentes para Seguro Pyme (multiriesgo). `noindex`. El lead va al **CRM propio**. Estilos propios en `src/css/cotizar-pyme.css`. |
-| `/consultas-y-reclamos` | `consultas.html` | Formulario de consultas y reclamos → correo. Indexable (en `sitemap.xml`). `/#consultas` redirige aquí. |
+| `/consultas-y-reclamos` | `consultas.html` | Formulario de consultas y reclamos → correo. **WhatsApp obligatorio** (celular chileno, mismo criterio que el motor; desde el 02-12-2026). Indexable (en `sitemap.xml`). `/#consultas` redirige aquí. |
 | `/politica-privacidad` | `privacidad.html` | Requerida por Meta/WhatsApp Business API. |
 | — | `terminos.html` | |
 | Cualquier ruta inexistente | `404.html` | `noindex`, responde 404. |
