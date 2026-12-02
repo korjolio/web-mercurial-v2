@@ -469,6 +469,8 @@ function validarContacto(b) {
     const optTxt = (v, max) => v === undefined || v === '' || (typeof v === 'string' && v.length <= max);
     const telOk = v => typeof v === 'string' && v.replace(/\D/g, '').replace(/^56/, '').length === 9;
     const correoOk = v => typeof v === 'string' && v.length <= 120 && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim());
+    // Mismo criterio que el motor de leads (telefono_e164): celular chileno, 9 dígitos que parten con 9, con o sin 56.
+    const celOk = v => typeof v === 'string' && /^9\d{8}$/.test(v.replace(/\D/g, '').replace(/^56(?=\d{9}$)/, ''));
 
     if (!b || typeof b !== 'object' || !TIPOS_CONTACTO[b.tipo]) return ['tipo'];
     if (b.tipo === 'cotizacion') {
@@ -525,7 +527,8 @@ function validarContacto(b) {
     } else {
         if (!txt(b.nombre, 120)) errors.push('nombre');
         if (!correoOk(b.correo)) errors.push('correo');
-        if (b.telefono && !telOk(b.telefono)) errors.push('telefono');
+        // WhatsApp obligatorio (02-12-2026): las consultas van al motor, que rechaza (422) un lead sin celular válido.
+        if (!celOk(b.telefono)) errors.push('telefono');
         if (!txt(b.mensaje, 3000)) errors.push('mensaje');
     }
     if (!optTxt(b.mensaje, 3000)) errors.push('mensaje');
