@@ -64,7 +64,7 @@ Respuestas completas, ordenadas por tema (las páginas de producto muestran solo
 ## Información de contacto
 
 - **Sitio web**: https://mercurial.cl
-- **Email reclamos**: reclamos@mercurial.cl
+- **Email reclamos**: contacto@mercurial.cl
 - **Consultas y reclamos**: https://mercurial.cl/consultas-y-reclamos
 - **WhatsApp**: +56 9 3931 9546
 - **Dirección**: Santiago, Chile

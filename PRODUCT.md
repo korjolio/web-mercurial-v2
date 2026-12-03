@@ -20,7 +20,7 @@ Corredora de seguros, no aseguradora, inscrita en la CMF (Registro N° 8929, RUT
 ## Operating Context
 - Leads: HubSpot retirado (oct. 2026); portada y páginas de seguro → correo/WhatsApp hasta que el CRM reciba consultas; pyme/incendio → CRM propio (`/cotizar-pyme` → `/api/cotizaciones/pyme`, **intocable**).
 - Medición: GTM `GTM-K4SL5KSF`, píxel de Meta + API de conversiones con deduplicación (`src/js/meta.js`).
-- Contacto: WhatsApp +56 9 3931 9546 (Chatwoot, "Mercurial WABA"); horario L-V 09:00-18:30; correo de reclamos reclamos@mercurial.cl (Circular CMF N° 2131).
+- Contacto: WhatsApp +56 9 3931 9546 (Chatwoot, "Mercurial WABA"); horario L-V 09:00-18:30; correo de reclamos contacto@mercurial.cl (Circular CMF N° 2131).
 - Compromiso de respuesta confirmado: 3 a 5 horas hábiles.
 - Campañas de noviembre 2026 en Instagram/Ads (`instagram/`) con disclaimer de desgravamen: "Cobertura sujeta a evaluación y aceptación de la aseguradora. El banco debe aceptar la póliza."
 
