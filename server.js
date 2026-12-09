@@ -62,6 +62,7 @@ const RUTA_LIMPIA = {
     'desgravamen.html': '/desgravamen-rechazado',
     'consultas.html': '/consultas-y-reclamos',
     'privacidad.html': '/politica-privacidad',
+    'terminos.html': '/terminos',
     'seguro-auto.html': '/seguro-auto',
     'cotizar-pyme.html': '/cotizar-pyme',
 };
@@ -136,6 +137,10 @@ app.get('/consultas-y-reclamos', (req, res) => res.sendFile('consultas.html', { 
 
 // --- Ruta limpia para Política de Privacidad (requerida por Meta for Developers / WhatsApp Business API) ---
 app.get('/politica-privacidad', (req, res) => res.sendFile('privacidad.html', { root: __dirname }));
+app.get('/privacidad', (req, res) => res.redirect(301, conQuery(req, '/politica-privacidad')));
+
+// --- Términos y condiciones ---
+app.get('/terminos', (req, res) => res.sendFile('terminos.html', { root: __dirname }));
 
 // --- Seguro de auto para personas: página de producto (indexable) ---
 app.get('/seguro-auto', (req, res) => res.sendFile('seguro-auto.html', { root: __dirname }));
