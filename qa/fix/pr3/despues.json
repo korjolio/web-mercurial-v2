@@ -1,0 +1,89 @@
+{
+  "consola": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "desborde": {
+    "comex-desktop": 0,
+    "comex-movil": 0
+  },
+  "B2-desktop": [],
+  "B8-desktop": {
+    "meta": "Seguro de auto con cobertura completa, pérdida total o responsabilidad civil. Déjanos tu patente y te enviamos alternativas de deducible y taller.",
+    "paso1": "Con tu nombre, tu RUT, tu comuna, un celular y un correo. Toma menos de un minuto."
+  },
+  "B15a-desktop": [
+    "Seguro de desgravamenAlternativas para tu crédito hipotecario",
+    "Seguro de desgravamen",
+    "Seguro de desgravamen"
+  ],
+  "B9-desktop": {
+    "foco": "auto_nuevo",
+    "altoSwitch": 26
+  },
+  "B1-desktop": "El formulario no está disponible en este momento. Intenta de nuevo o escríbenos por WhatsApp; no perdiste lo que escribiste.",
+  "B11-desktop": {
+    "/": "Hola Mercurial, quiero cotizar un seguro.",
+    "/seguros/flotas": "Hola Mercurial, quiero cotizar un seguro para la flota de mi empresa.",
+    "/seguros/transporte": "Hola Mercurial, quiero cotizar un seguro de transporte de carga.",
+    "/seguros/incendio": "Hola Mercurial, quiero cotizar un seguro de incendio.",
+    "/seguros/colectivos-de-salud": "Hola Mercurial, quiero cotizar un seguro colectivo de salud."
+  },
+  "B12-titulo/": "Mercurial Corredores de Seguros | Seguros para empresas",
+  "B12-titulo/seguros/flotas": "Seguro de flotas para empresas | Mercurial",
+  "B12-titulo/seguros/transporte": "Seguro de transporte de carga | Mercurial",
+  "B12-titulo/seguros/incendio": "Seguro de incendio para empresas y pymes | Mercurial",
+  "B12-titulo/seguros/colectivos-de-salud": "Seguro colectivo de salud para empresas | Mercurial",
+  "B16-desktop": 112,
+  "B13-desktop": {
+    "gtm": true
+  },
+  "B7-desktop": 7,
+  "M11-enter-desktop": {
+    "errorDeEnvio": false,
+    "comuna": "Providencia"
+  },
+  "M11-aria-desktop": {
+    "activedescendant": "comuna_list_op1",
+    "opcion": "San Bernardo"
+  },
+  "B2-movil": [],
+  "B8-movil": {
+    "meta": "Seguro de auto con cobertura completa, pérdida total o responsabilidad civil. Déjanos tu patente y te enviamos alternativas de deducible y taller.",
+    "paso1": "Con tu nombre, tu RUT, tu comuna, un celular y un correo. Toma menos de un minuto."
+  },
+  "B15a-movil": [
+    "Seguro de desgravamenAlternativas para tu crédito hipotecario",
+    "Seguro de desgravamen",
+    "Seguro de desgravamen"
+  ],
+  "B9-movil": {
+    "foco": "auto_nuevo",
+    "altoSwitch": 44
+  },
+  "B1-movil": "El formulario no está disponible en este momento. Intenta de nuevo o escríbenos por WhatsApp; no perdiste lo que escribiste.",
+  "B11-movil": {
+    "/": "Hola Mercurial, quiero cotizar un seguro.",
+    "/seguros/flotas": "Hola Mercurial, quiero cotizar un seguro para la flota de mi empresa.",
+    "/seguros/transporte": "Hola Mercurial, quiero cotizar un seguro de transporte de carga.",
+    "/seguros/incendio": "Hola Mercurial, quiero cotizar un seguro de incendio.",
+    "/seguros/colectivos-de-salud": "Hola Mercurial, quiero cotizar un seguro colectivo de salud."
+  },
+  "B16-movil": 112,
+  "B13-movil": {
+    "gtm": true
+  },
+  "B7-movil": 7,
+  "M11-enter-movil": {
+    "errorDeEnvio": false,
+    "comuna": "Providencia"
+  },
+  "M11-aria-movil": {
+    "activedescendant": "comuna_list_op1",
+    "opcion": "San Bernardo"
+  },
+  "B12-B13 /terminos/": "301 → /terminos",
+  "B12-B13 /Consultas-y-Reclamos": "301 → /consultas-y-reclamos",
+  "B12-B13 /SEGUROS/Flotas?utm_source=qa": "301 → /seguros/flotas?utm_source=qa",
+  "B12-B13 /apple-touch-icon.png": "200"
+}
