@@ -1,0 +1,158 @@
+[
+  {
+    "etapa": "despues",
+    "pagina": "/",
+    "vista": "desktop",
+    "boton": "Quiero que me contacten",
+    "apoyo": "Te escribimos por WhatsApp para comparar alternativas de distintas compañías de seguros",
+    "desborde": false,
+    "error": "No pudimos enviar tu mensaje. Intenta de nuevo o escríbenos por WhatsApp.",
+    "exito": "Listo. Te escribiremos por WhatsApp al número que nos dejaste.",
+    "erroresConsola": [
+      "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    ]
+  },
+  {
+    "etapa": "despues",
+    "pagina": "/seguros/flotas",
+    "vista": "desktop",
+    "boton": "Quiero que me contacten",
+    "apoyo": "Te escribimos por WhatsApp para comparar alternativas de distintas compañías de seguros",
+    "desborde": false,
+    "error": "No pudimos enviar tu mensaje. Intenta de nuevo o escríbenos por WhatsApp.",
+    "exito": "Listo. Te escribiremos por WhatsApp al número que nos dejaste.",
+    "erroresConsola": [
+      "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    ]
+  },
+  {
+    "etapa": "despues",
+    "pagina": "/seguros/transporte",
+    "vista": "desktop",
+    "boton": "Quiero que me contacten",
+    "apoyo": "Te escribimos por WhatsApp para comparar alternativas de distintas compañías de seguros",
+    "desborde": false,
+    "error": "No pudimos enviar tu mensaje. Intenta de nuevo o escríbenos por WhatsApp.",
+    "exito": "Listo. Te escribiremos por WhatsApp al número que nos dejaste.",
+    "erroresConsola": [
+      "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    ]
+  },
+  {
+    "etapa": "despues",
+    "pagina": "/seguros/incendio",
+    "vista": "desktop",
+    "boton": "Quiero que me contacten",
+    "apoyo": "Te escribimos por WhatsApp para comparar alternativas de distintas compañías de seguros",
+    "desborde": false,
+    "error": "No pudimos enviar tu mensaje. Intenta de nuevo o escríbenos por WhatsApp.",
+    "exito": "Listo. Te escribiremos por WhatsApp al número que nos dejaste.",
+    "erroresConsola": [
+      "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    ]
+  },
+  {
+    "etapa": "despues",
+    "pagina": "/seguros/colectivos-de-salud",
+    "vista": "desktop",
+    "boton": "Quiero que me contacten",
+    "apoyo": "Te escribimos por WhatsApp para comparar alternativas de distintas compañías de seguros",
+    "desborde": false,
+    "error": "No pudimos enviar tu mensaje. Intenta de nuevo o escríbenos por WhatsApp.",
+    "exito": "Listo. Te escribiremos por WhatsApp al número que nos dejaste.",
+    "erroresConsola": [
+      "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    ]
+  },
+  {
+    "etapa": "despues",
+    "pagina": "/seguros/responsabilidad-civil",
+    "vista": "desktop",
+    "boton": "Quiero que me contacten",
+    "apoyo": "Te escribimos por WhatsApp para comparar alternativas de distintas compañías de seguros",
+    "desborde": false,
+    "error": "No pudimos enviar tu mensaje. Intenta de nuevo o escríbenos por WhatsApp.",
+    "exito": "Listo. Te escribiremos por WhatsApp al número que nos dejaste.",
+    "erroresConsola": [
+      "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    ]
+  },
+  {
+    "etapa": "despues",
+    "pagina": "/",
+    "vista": "movil",
+    "boton": "Quiero que me contacten",
+    "apoyo": "Te escribimos por WhatsApp para comparar alternativas de distintas compañías de seguros",
+    "desborde": false,
+    "error": "No pudimos enviar tu mensaje. Intenta de nuevo o escríbenos por WhatsApp.",
+    "exito": "Listo. Te escribiremos por WhatsApp al número que nos dejaste.",
+    "erroresConsola": [
+      "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    ]
+  },
+  {
+    "etapa": "despues",
+    "pagina": "/seguros/flotas",
+    "vista": "movil",
+    "boton": "Quiero que me contacten",
+    "apoyo": "Te escribimos por WhatsApp para comparar alternativas de distintas compañías de seguros",
+    "desborde": false,
+    "error": "No pudimos enviar tu mensaje. Intenta de nuevo o escríbenos por WhatsApp.",
+    "exito": "Listo. Te escribiremos por WhatsApp al número que nos dejaste.",
+    "erroresConsola": [
+      "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    ]
+  },
+  {
+    "etapa": "despues",
+    "pagina": "/seguros/transporte",
+    "vista": "movil",
+    "boton": "Quiero que me contacten",
+    "apoyo": "Te escribimos por WhatsApp para comparar alternativas de distintas compañías de seguros",
+    "desborde": false,
+    "error": "No pudimos enviar tu mensaje. Intenta de nuevo o escríbenos por WhatsApp.",
+    "exito": "Listo. Te escribiremos por WhatsApp al número que nos dejaste.",
+    "erroresConsola": [
+      "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    ]
+  },
+  {
+    "etapa": "despues",
+    "pagina": "/seguros/incendio",
+    "vista": "movil",
+    "boton": "Quiero que me contacten",
+    "apoyo": "Te escribimos por WhatsApp para comparar alternativas de distintas compañías de seguros",
+    "desborde": false,
+    "error": "No pudimos enviar tu mensaje. Intenta de nuevo o escríbenos por WhatsApp.",
+    "exito": "Listo. Te escribiremos por WhatsApp al número que nos dejaste.",
+    "erroresConsola": [
+      "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    ]
+  },
+  {
+    "etapa": "despues",
+    "pagina": "/seguros/colectivos-de-salud",
+    "vista": "movil",
+    "boton": "Quiero que me contacten",
+    "apoyo": "Te escribimos por WhatsApp para comparar alternativas de distintas compañías de seguros",
+    "desborde": false,
+    "error": "No pudimos enviar tu mensaje. Intenta de nuevo o escríbenos por WhatsApp.",
+    "exito": "Listo. Te escribiremos por WhatsApp al número que nos dejaste.",
+    "erroresConsola": [
+      "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    ]
+  },
+  {
+    "etapa": "despues",
+    "pagina": "/seguros/responsabilidad-civil",
+    "vista": "movil",
+    "boton": "Quiero que me contacten",
+    "apoyo": "Te escribimos por WhatsApp para comparar alternativas de distintas compañías de seguros",
+    "desborde": false,
+    "error": "No pudimos enviar tu mensaje. Intenta de nuevo o escríbenos por WhatsApp.",
+    "exito": "Listo. Te escribiremos por WhatsApp al número que nos dejaste.",
+    "erroresConsola": [
+      "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+    ]
+  }
+]
