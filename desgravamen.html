@@ -142,7 +142,7 @@
   }
   </script>
   <!-- Atribución de leads (UTM, clics de anuncios, referencia; ver src/js/atribucion.js): antes de sitio.js -->
-  <script src="/src/js/atribucion.js?v=1"></script>
+  <script src="/src/js/atribucion.js?v=2"></script>
 </head>
 
 <body class="mc-marco">
@@ -289,11 +289,11 @@
       </div>
       <div class="tarjeta-form">
         <form class="form" data-envio="desgravamen" novalidate>
-          <div class="campo"><label for="d-sit">¿Para qué necesitas el seguro de desgravamen?</label><select class="t-input" id="d-sit" name="situacion" required><option value="">Elige una opción</option><option>Compra con crédito hipotecario nuevo</option><option>Refinanciamiento o portabilidad</option><option>Cambiar solo el seguro, sin refinanciar</option><option>Cobrar o reclamar un seguro</option></select></div>
-          <div class="dos"><div class="campo"><label for="d-rech">¿La compañía de seguros del banco rechazó tu seguro de desgravamen?</label><select class="t-input" id="d-rech" name="rechazo" required><option value="">Elige una opción</option><option>Sí, me lo rechazaron</option><option>Todavía no lo solicito</option><option>No, me lo aprobaron</option></select></div><div class="campo"><label for="d-cap">Monto del crédito a asegurar</label><select class="t-input" id="d-cap" name="capital" required><option value="">Elige una opción</option><option>Desde UF 2.000</option><option>Menos de UF 2.000</option><option>No lo sé, necesito orientación</option></select><small class="ayuda">Si refinancias, el monto del crédito nuevo (no el valor de la vivienda).</small></div></div>
-          <div class="campo t-input-wrap"><label for="d-banco">Banco donde quedará el crédito</label><select class="t-input" id="d-banco" name="banco" required><option value="">Elige un banco</option><option>Santander</option><option>Banco de Chile</option><option>Itaú</option><option>BancoEstado</option><option>Banco Internacional</option><option>Consorcio</option><option>Otro</option></select><small class="ayuda">Si refinancias, puede ser tu mismo banco.</small><span class="t-error-msg"></span></div>
+          <div class="campo t-input-wrap"><label for="d-sit">¿Para qué necesitas el seguro de desgravamen?</label><select class="t-input" id="d-sit" name="situacion" required data-msg="Elige para qué necesitas el seguro."><option value="">Elige una opción</option><option>Compra con crédito hipotecario nuevo</option><option>Refinanciamiento o portabilidad</option><option>Cambiar solo el seguro, sin refinanciar</option><option>Cobrar o reclamar un seguro</option></select><span class="t-error-msg"></span></div>
+          <div class="dos"><div class="campo t-input-wrap"><label for="d-rech">¿La compañía de seguros del banco rechazó tu seguro de desgravamen?</label><select class="t-input" id="d-rech" name="rechazo" required data-msg="Elige una opción."><option value="">Elige una opción</option><option>Sí, me lo rechazaron</option><option>Todavía no lo solicito</option><option>No, me lo aprobaron</option></select><span class="t-error-msg"></span></div><div class="campo t-input-wrap"><label for="d-cap">Monto del crédito a asegurar</label><select class="t-input" id="d-cap" name="capital" required data-msg="Elige el monto del crédito."><option value="">Elige una opción</option><option>Desde UF 2.000</option><option>Menos de UF 2.000</option><option>No lo sé, necesito orientación</option></select><small class="ayuda">Si refinancias, el monto del crédito nuevo (no el valor de la vivienda).</small><span class="t-error-msg"></span></div></div>
+          <div class="campo t-input-wrap"><label for="d-banco">Banco donde quedará el crédito</label><select class="t-input" id="d-banco" name="banco" required data-msg="Elige el banco."><option value="">Elige un banco</option><option>Santander</option><option>Banco de Chile</option><option>Itaú</option><option>BancoEstado</option><option>Banco Internacional</option><option>Consorcio</option><option>Otro</option></select><small class="ayuda">Si refinancias, puede ser tu mismo banco.</small><span class="t-error-msg"></span></div>
           <p class="fuera" role="status" hidden></p>
-          <div class="dos"><div class="campo t-input-wrap"><label for="d-nombre">Nombre y apellido</label><input class="t-input" id="d-nombre" name="nombre" autocomplete="name" maxlength="120" required aria-describedby="de-nombre" data-msg="Escribe tu nombre."><span class="t-error-msg" id="de-nombre"></span></div><div class="campo t-input-wrap"><label for="d-tel">Teléfono</label><input class="t-input" id="d-tel" name="telefono" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="+56 9 1234 5678" required aria-describedby="de-tel" data-tipo="tel" data-msg="Revisa el teléfono: son 9 dígitos, por ejemplo +56 9 1234 5678."><span class="t-error-msg" id="de-tel"></span></div></div>
+          <div class="dos"><div class="campo t-input-wrap"><label for="d-nombre">Nombre y apellido</label><input class="t-input" id="d-nombre" name="nombre" autocomplete="name" maxlength="120" required aria-describedby="de-nombre" data-msg="Escribe tu nombre."><span class="t-error-msg" id="de-nombre"></span></div><div class="campo t-input-wrap"><label for="d-tel">Celular</label><input class="t-input" id="d-tel" name="telefono" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="+56 9 1234 5678" required aria-describedby="de-tel" data-tipo="tel" data-msg="Revisa el celular: 9 dígitos que empiezan con 9, por ejemplo +56 9 1234 5678."><span class="t-error-msg" id="de-tel"></span></div></div>
           <div class="campo t-input-wrap"><label for="d-correo">Correo <small>(opcional)</small></label><input class="t-input" id="d-correo" name="correo" type="email" autocomplete="email" maxlength="120" aria-describedby="de-correo" data-msg="Revisa el correo: no es válido."><span class="t-error-msg" id="de-correo"></span></div>
           <div class="trampa" aria-hidden="true"><label for="d-sitio">No llenar</label><input id="d-sitio" name="sitio_web" tabindex="-1" autocomplete="off"></div>
           <p class="aviso" role="alert" hidden><svg class="ico" aria-hidden="true"><use href="#alerta"/></svg><span><span class="aviso-txt">No pudimos enviar tus datos.</span> Intenta de nuevo o <a href="https://wa.me/56939319546" target="_blank" rel="noopener">escríbenos por WhatsApp</a>; no perdiste lo que escribiste.</span></p>
@@ -304,6 +304,7 @@
           <span class="t-success-check" aria-hidden="true"><svg viewBox="0 0 24 24" class="ico" style="stroke-width:2.6"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
           <h3 tabindex="-1">Recibimos tus datos.</h3>
           <p>Te contactaremos lo antes posible para conversar tu caso.</p>
+          <a class="btn btn-borde wa-cotizacion" href="https://wa.me/56939319546?text=Hola%20Mercurial%2C%20ya%20dej%C3%A9%20mis%20datos%20en%20el%20sitio%20por%20el%20seguro%20de%20desgravamen." target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#wa"/></svg>Escríbenos por WhatsApp</a>
         </div>
         <p class="sr estado" role="status"></p>
       </div>
@@ -346,24 +347,25 @@
     const nota = f.querySelector('.fuera'), boton = f.querySelector('button[type="submit"]');
     const motivo = () => {
       const v = n => f.elements[n].value;
-      if (['Cambiar solo el seguro, sin refinanciar', 'Cobrar o reclamar un seguro'].includes(v('situacion'))) return 'Revisa los requisitos de esta alternativa. Si necesitas orientación sobre tu solicitud, escríbenos por WhatsApp.';
+      if (['Cambiar solo el seguro, sin refinanciar', 'Cobrar o reclamar un seguro'].includes(v('situacion'))) return 'Revisa los requisitos de esta alternativa.';
       if (v('rechazo') && v('rechazo') !== 'Sí, me lo rechazaron') return 'Esta alternativa es para quienes ya tienen el seguro de desgravamen rechazado por la compañía de seguros del banco.';
       if (v('banco') === 'Otro') return 'Por ahora trabajamos con créditos en Santander, Banco de Chile, Itaú, BancoEstado, Banco Internacional y Consorcio.';
       if (v('capital') === 'Menos de UF 2.000') return 'Esta alternativa es para créditos desde UF 2.000.';
       return '';
     };
-    const revisar = () => { const m = motivo(); nota.textContent = m; nota.hidden = !m; boton.disabled = !!m; return m; };
+    // La nota ofrece WhatsApp con un enlace real (/wa/desgravamen marca la conversación con DH-META en Chatwoot).
+    const revisar = () => {
+      const m = motivo();
+      nota.textContent = m ? m + ' ' : '';
+      if (m) { const a = document.createElement('a'); a.href = '/wa/desgravamen'; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'escríbenos por WhatsApp'; nota.append('Si necesitas orientación, ', a, '.'); }
+      nota.hidden = !m; boton.disabled = !!m; return m;
+    };
     f.addEventListener('change', revisar);
-    f.addEventListener('submit', e => {
-      const faltan = ['situacion', 'rechazo', 'banco', 'capital'].filter(n => !f.elements[n].value);
-      if (revisar() || faltan.length) {
-        e.preventDefault(); e.stopImmediatePropagation();
-        if (faltan.length) { nota.textContent = 'Completa todas las preguntas del formulario.'; nota.hidden = false; f.elements[faltan[0]].focus(); }
-      }
-    }, true);
+    // Solo frena los casos fuera de alcance; los campos vacíos los marca sitio.js (todos en la misma ronda).
+    f.addEventListener('submit', e => { if (revisar()) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
   })();
   </script>
-  <script src="/src/js/sitio.js?v=20261215"></script>
+  <script src="/src/js/sitio.js?v=20261216"></script>
 </body>
 
 </html>

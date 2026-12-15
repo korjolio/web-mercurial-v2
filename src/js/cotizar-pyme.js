@@ -138,7 +138,10 @@ document.addEventListener('DOMContentLoaded', () => {
         const render = () => {
             const q = norm(input.value);
             const all = getItems();
-            let matches = q ? all.filter((it) => it.search.includes(q)) : all.slice(0, 12);
+            // Orden por relevancia antes de cortar a 12: igual al nombre → empieza con → el nombre lo contiene → solo
+            // calza la región. Así «santiago» o «valparaíso» muestran primero esa comuna y no las de su región.
+            const rango = (it) => { const l = norm(it.label); return l === q ? 0 : l.startsWith(q) ? 1 : l.includes(q) ? 2 : 3; };
+            let matches = q ? all.filter((it) => it.search.includes(q)).map((it, i) => [rango(it), i, it]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map((x) => x[2]) : all.slice(0, 12);
             matches = matches.slice(0, 12);
             items = matches.slice();
             list.innerHTML = '';
@@ -264,6 +267,9 @@ document.addEventListener('DOMContentLoaded', () => {
         focos[(i + (e.shiftKey ? focos.length - 1 : 1)) % focos.length].focus();
     });
 
+    // Al corregir un campo, su error en rojo se borra de inmediato (antes quedaba hasta el próximo envío).
+    ['input', 'change'].forEach((ev) => form.addEventListener(ev, (e) => { if (e.target.closest && fieldOf(e.target)) clearError(e.target); }));
+
     // --- Lectura de valores ---
     const val = (id) => (document.getElementById(id).value || '').trim();
     // Montos en UF: en Chile el punto separa miles («15.000»), así que se quitan puntos y espacios y se exige un
@@ -305,8 +311,9 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
         if (val('rut') && !validRut(val('rut'))) fail(rutInput);
-        const tel = val('c_telefono').replace(/[^\d]/g, '');
-        if (val('c_telefono') && tel.length < 8) fail(document.getElementById('c_telefono'), 'Ingresa un celular válido (al menos 8 dígitos).');
+        // Celular chileno, mismo criterio que server.js (celOk) y el motor de leads: 9 dígitos que empiezan con 9.
+        const tel = val('c_telefono').replace(/\D/g, '').replace(/^56(?=\d{9}$)/, '');
+        if (val('c_telefono') && !/^9\d{8}$/.test(tel)) fail(document.getElementById('c_telefono'), 'Revisa el celular: 9 dígitos que empiezan con 9, por ejemplo +56 9 1234 5678.');
         if (!comboComuna.getSelected()) fail(comboComuna.input);
         if (!comboActividad.getSelected()) fail(comboActividad.input);
 

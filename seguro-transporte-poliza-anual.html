@@ -76,7 +76,7 @@
   </style>
   <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "InsuranceAgency", "@id": "https://mercurial.cl/#organization", "name": "Mercurial Corredores de Seguros Ltda.", "url": "https://mercurial.cl", "telephone": "+56939319546", "address": {"@type": "PostalAddress", "addressLocality": "Santiago", "addressCountry": "CL"}, "identifier": {"@type": "PropertyValue", "name": "Registro CMF", "value": "8929"}}, {"@type": "Service", "name": "Póliza anual de transporte de carga", "serviceType": "Seguro de transporte de carga para empresas", "url": "https://mercurial.cl/seguros/transporte/poliza-anual", "provider": {"@id": "https://mercurial.cl/#organization"}, "areaServed": "CL", "description": "Evaluación y cotización de pólizas anuales de transporte a nombre de la empresa: flotante con límite máximo de responsabilidad por embarque o Stock Throughput (STP), para importación, exportación y transporte nacional."}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "¿En qué se diferencia del certificado por embarque?", "acceptedAnswer": {"@type": "Answer", "text": "El certificado por embarque se compra viaje a viaje dentro del programa de Mercurial, sin contrato. La póliza anual queda a nombre de tu empresa, con condiciones pensadas para tu operación, y conviene cuando mueves carga todo el año o necesitas asegurar mercaderías que el programa por embarque no cubre."}}, {"@type": "Question", "name": "¿Qué información necesitan para cotizar?", "acceptedAnswer": {"@type": "Answer", "text": "Para empezar, lo del formulario: qué mueves, cuántos embarques al año y su valor típico. Después te pedimos el detalle que pida la compañía, como el monto anual estimado, los trayectos, los embalajes y, si aplica, dónde almacenas la mercadería."}}, {"@type": "Question", "name": "¿Cuánto demora la propuesta?", "acceptedAnswer": {"@type": "Answer", "text": "Depende de la compañía y de la información de tu operación. Te avisamos el plazo apenas recibimos tus datos."}}, {"@type": "Question", "name": "¿Pueden asegurar mercaderías como electrónica?", "acceptedAnswer": {"@type": "Answer", "text": "Sí se pueden evaluar en una póliza anual, aunque el programa por embarque las excluya. La aceptación y las condiciones las define la compañía de seguros."}}]}]}</script>
   <!-- Atribución de leads (UTM, clics de anuncios, referencia; ver src/js/atribucion.js): antes de sitio.js -->
-  <script src="/src/js/atribucion.js?v=1"></script>
+  <script src="/src/js/atribucion.js?v=2"></script>
 </head>
 
 <body class="mc-marco">
@@ -241,7 +241,7 @@
           </div>
           <div class="dos">
             <div class="campo t-input-wrap"><label for="c-correo">Correo <small>(opcional)</small></label><input class="t-input" id="c-correo" name="correo" type="email" autocomplete="email" maxlength="120" data-msg="Revisa el correo: no es válido."><span class="t-error-msg"></span></div>
-            <div class="campo t-input-wrap"><label for="c-tel">Teléfono</label><input class="t-input" id="c-tel" name="telefono" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="+56 9 1234 5678" required data-tipo="tel" data-msg="Revisa el teléfono: son 9 dígitos, por ejemplo +56 9 1234 5678."><span class="t-error-msg"></span></div>
+            <div class="campo t-input-wrap"><label for="c-tel">Celular</label><input class="t-input" id="c-tel" name="telefono" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="+56 9 1234 5678" required data-tipo="tel" data-msg="Revisa el celular: 9 dígitos que empiezan con 9, por ejemplo +56 9 1234 5678."><span class="t-error-msg"></span></div>
           </div>
           <fieldset class="campo">
             <legend>Tu operación</legend>
@@ -266,6 +266,7 @@
           <span class="t-success-check" aria-hidden="true"><svg viewBox="0 0 24 24" class="ico" style="stroke-width:2.6"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
           <h3 tabindex="-1">Recibimos tus datos.</h3>
           <p>Te contactamos para revisar tu operación y te avisamos el plazo de la propuesta. Si tienes tu póliza actual, puedes mandárnosla por WhatsApp.</p>
+          <a class="btn btn-borde wa-cotizacion" href="https://wa.me/56939319546?text=Hola%20Mercurial%2C%20ya%20dej%C3%A9%20mis%20datos%20por%20la%20p%C3%B3liza%20anual%20de%20transporte.%20Les%20env%C3%ADo%20mi%20p%C3%B3liza%20actual." target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#wa"/></svg>Enviar mi póliza por WhatsApp</a>
         </div>
         <p class="sr estado" role="status"></p>
       </div>
@@ -300,27 +301,7 @@
 
   <script src="/src/vendor/gsap.min.js"></script>
   <script src="/src/vendor/ScrollTrigger.min.js"></script>
-  <script src="/src/js/sitio.js?v=20261215"></script>
-<script>
-  // «Tu operación» son opciones visibles (name="operacion"); aquí solo se valida «¿Cómo aseguras hoy?».
-  (function () {
-    var aseg = document.getElementById('c-aseg');
-    var f = aseg && aseg.form;
-    // «¿Cómo aseguras hoy?» es obligatorio: si falta, se marca antes de que sitio.js envíe.
-    var aseg = document.getElementById('c-aseg');
-    if (f && aseg) {
-      var caja = aseg.closest('.t-input-wrap'), msg = caja.querySelector('.t-error-msg');
-      document.addEventListener('submit', function (e) {
-        if (e.target !== f || aseg.value) return;
-        e.preventDefault(); e.stopPropagation();
-        caja.classList.add('is-error'); msg.textContent = aseg.dataset.msg;
-        var vis = caja.querySelector('.sel-btn') || aseg; vis.focus();
-        vis.classList.remove('is-shaking'); void vis.offsetWidth; vis.classList.add('is-shaking');
-      }, true);
-      aseg.addEventListener('change', function () { caja.classList.remove('is-error'); msg.textContent = ''; });
-    }
-  })();
-</script>
+  <script src="/src/js/sitio.js?v=20261216"></script>
 </body>
 
 </html>

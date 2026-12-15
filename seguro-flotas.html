@@ -142,7 +142,7 @@
 }
   </script>
   <!-- Atribución de leads (UTM, clics de anuncios, referencia; ver src/js/atribucion.js): antes de sitio.js -->
-  <script src="/src/js/atribucion.js?v=1"></script>
+  <script src="/src/js/atribucion.js?v=2"></script>
 </head>
 
 <body class="mc-marco">
@@ -253,7 +253,7 @@
         <form class="linea" data-envio="cotizacion" data-errores="b-err" novalidate>
           <input type="hidden" name="seguro" value="Flotas">
           <div class="celda"><label for="b-empresa">Empresa</label><input id="b-empresa" name="empresa" placeholder="Nombre de la empresa" autocomplete="organization" maxlength="160" aria-describedby="b-err" required></div>
-          <div class="celda"><label for="b-tel">Teléfono</label><input id="b-tel" name="telefono" type="tel" inputmode="tel" placeholder="+56 9 1234 5678" autocomplete="tel" maxlength="20" aria-describedby="b-err" required></div>
+          <div class="celda"><label for="b-tel">Celular</label><input id="b-tel" name="telefono" type="tel" inputmode="tel" placeholder="+56 9 1234 5678" autocomplete="tel" maxlength="20" aria-describedby="b-err" required data-tipo="tel" data-msg="Revisa el celular: 9 dígitos que empiezan con 9, por ejemplo +56 9 1234 5678."></div>
           <div class="trampa" aria-hidden="true"><label for="b-sitio">No llenar</label><input id="b-sitio" name="sitio_web" tabindex="-1" autocomplete="off"></div>
           <button class="btn btn-azul" type="submit"><span class="letra">Solicitar una llamada</span> <svg class="ico" aria-hidden="true"><use href="#der"/></svg></button>
         </form>
@@ -272,9 +272,9 @@
     <section class="sec" id="preguntas"><div class="wrap">
       <div class="cabeza"><h2 class="grande">Preguntas <b>frecuentes</b></h2></div>
       <div class="preguntas">
-        <details class="pregunta"><summary>¿Desde cuántos vehículos es una flota?</summary><div class="resp"><p>Desde 5 vehículos armamos una póliza colectiva para toda la flota. Si tienes menos, cotizamos una póliza independiente para cada vehículo.</p></div></details>
-        <details class="pregunta"><summary>¿Qué necesito para cotizar?</summary><div class="resp"><p>Para autos y camionetas: patente, marca, modelo y año de cada vehículo. Para camiones y otros vehículos pesados: patente, marca, modelo, año, monto asegurado y el equipamiento, si lo tiene. Si prefieres, déjanos tu teléfono y te pedimos el listado en la llamada.</p></div></details>
-        <details class="pregunta"><summary>¿El seguro de flota cubre la carga que llevan los camiones?</summary><div class="resp"><p>No. Son seguros distintos: el seguro de flota protege los vehículos y el <a href="/seguros/transporte">seguro de transporte</a> protege la mercadería que llevan. Según tu operación puedes necesitar uno o ambos; lo vemos en la primera llamada.</p></div></details>
+        <details class="pregunta"><summary>¿Desde cuántos vehículos es una flota?<svg class="ico" aria-hidden="true"><use href="#chev"/></svg></summary><div class="resp"><p>Desde 5 vehículos armamos una póliza colectiva para toda la flota. Si tienes menos, cotizamos una póliza independiente para cada vehículo.</p></div></details>
+        <details class="pregunta"><summary>¿Qué necesito para cotizar?<svg class="ico" aria-hidden="true"><use href="#chev"/></svg></summary><div class="resp"><p>Para autos y camionetas: patente, marca, modelo y año de cada vehículo. Para camiones y otros vehículos pesados: patente, marca, modelo, año, monto asegurado y el equipamiento, si lo tiene. Si prefieres, déjanos tu teléfono y te pedimos el listado en la llamada.</p></div></details>
+        <details class="pregunta"><summary>¿El seguro de flota cubre la carga que llevan los camiones?<svg class="ico" aria-hidden="true"><use href="#chev"/></svg></summary><div class="resp"><p>No. Son seguros distintos: el seguro de flota protege los vehículos y el <a href="/seguros/transporte">seguro de transporte</a> protege la mercadería que llevan. Según tu operación puedes necesitar uno o ambos; lo vemos en la primera llamada.</p></div></details>
       </div>
     </div></section>
 
@@ -309,7 +309,7 @@
 
   <script src="/src/vendor/gsap.min.js"></script>
   <script src="/src/vendor/ScrollTrigger.min.js"></script>
-  <script src="/src/js/sitio.js?v=20261215"></script>
+  <script src="/src/js/sitio.js?v=20261216"></script>
 </body>
 
 </html>

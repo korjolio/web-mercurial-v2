@@ -1,0 +1,163 @@
+{
+  "consola": [],
+  "desborde": {
+    "portada-desktop": 0,
+    "auto-desktop": 0,
+    "desgravamen-desktop": 0,
+    "poliza-desktop": 0,
+    "portada-movil": 0,
+    "auto-movil": 0,
+    "desgravamen-movil": 0,
+    "poliza-movil": 0
+  },
+  "A3-barra-desktop": {
+    "llegoAlServidor": false,
+    "error": "Revisa los campos marcados: celular. Revisa el celular: 9 dígitos que empiezan con 9, por ejemplo +56 9 1234 5678."
+  },
+  "A6-desktop": {
+    "error": "El formulario no está disponible en este momento. Abrir WhatsApp",
+    "enlace": "https://wa.me/56939319546?text=Hola%20Mercurial%2C%20quiero%20cotizar%20un%20seguro%20de%20flotas%20para%20Prueba%20SpA."
+  },
+  "A3-auto-desktop": {
+    "llegoAlServidor": false,
+    "exito": false,
+    "mensaje": "Revisa el celular: 9 dígitos que empiezan con 9, por ejemplo +56 9 1234 5678."
+  },
+  "A4-desktop": {
+    "panelAlto": 576,
+    "imgArriba": 0,
+    "imgAbajo": 0,
+    "imgAlto": 576
+  },
+  "A3-certificado-desktop": {
+    "marcado": true
+  },
+  "M2-desgravamen-desktop": {
+    "marcados": 6,
+    "nota": ""
+  },
+  "M1-desktop": {
+    "nota": "Revisa los requisitos de esta alternativa. Si necesitas orientación, escríbenos por WhatsApp.",
+    "enlace": "/wa/desgravamen"
+  },
+  "M4-desgravamen-desktop": {
+    "exito": true,
+    "boton": "Escríbenos por WhatsApp"
+  },
+  "M2-poliza-desktop": {
+    "marcados": 4
+  },
+  "M4-poliza-desktop": {
+    "exito": true,
+    "boton": "Enviar mi póliza por WhatsApp"
+  },
+  "A5-santiago-desktop": [
+    "Santiago",
+    "Alhué",
+    "Buin",
+    "Calera de Tango"
+  ],
+  "A5-valparaíso-desktop": [
+    "Valparaíso",
+    "Algarrobo",
+    "Cabildo",
+    "Calle Larga"
+  ],
+  "A3-pyme-desktop": {
+    "marcado": true,
+    "mensaje": "Revisa el celular: 9 dígitos que empiezan con 9, por ejemplo +56 9 1234 5678."
+  },
+  "M3-desktop": {
+    "errorSigue": false
+  },
+  "M6-desktop": [
+    {
+      "event": "whatsapp_contact",
+      "contact_method": "whatsapp",
+      "conversion_type": "contact",
+      "page_path": "/seguros/flotas"
+    }
+  ],
+  "M8-flotas-desktop": "3/3",
+  "M8-colectivos-desktop": "5/5",
+  "M7-desktop": [
+    "¿Ya eres cliente y tienes una duda sobre tu póliza, o quieres presentar un reclamo? Escríbenos y te respondemos por WhatsApp o al correo que nos dejaste.",
+    "Al enviar, aceptas que te respondamos por WhatsApp o al correo que nos dejaste",
+    "Te respondemos por WhatsApp o al correo que nos dejaste."
+  ],
+  "A3-barra-movil": {
+    "llegoAlServidor": false,
+    "error": "Revisa los campos marcados: celular. Revisa el celular: 9 dígitos que empiezan con 9, por ejemplo +56 9 1234 5678."
+  },
+  "A6-movil": {
+    "error": "El formulario no está disponible en este momento. Abrir WhatsApp",
+    "enlace": "https://wa.me/56939319546?text=Hola%20Mercurial%2C%20quiero%20cotizar%20un%20seguro%20de%20flotas%20para%20Prueba%20SpA."
+  },
+  "A3-auto-movil": {
+    "llegoAlServidor": false,
+    "exito": false,
+    "mensaje": "Revisa el celular: 9 dígitos que empiezan con 9, por ejemplo +56 9 1234 5678."
+  },
+  "A4-movil": {
+    "panelAlto": 602,
+    "imgArriba": 302,
+    "imgAbajo": 0,
+    "imgAlto": 300
+  },
+  "A3-certificado-movil": {
+    "marcado": true
+  },
+  "M2-desgravamen-movil": {
+    "marcados": 6,
+    "nota": ""
+  },
+  "M1-movil": {
+    "nota": "Revisa los requisitos de esta alternativa. Si necesitas orientación, escríbenos por WhatsApp.",
+    "enlace": "/wa/desgravamen"
+  },
+  "M4-desgravamen-movil": {
+    "exito": true,
+    "boton": "Escríbenos por WhatsApp"
+  },
+  "M2-poliza-movil": {
+    "marcados": 4
+  },
+  "M4-poliza-movil": {
+    "exito": true,
+    "boton": "Enviar mi póliza por WhatsApp"
+  },
+  "A5-santiago-movil": [
+    "Santiago",
+    "Alhué",
+    "Buin",
+    "Calera de Tango"
+  ],
+  "A5-valparaíso-movil": [
+    "Valparaíso",
+    "Algarrobo",
+    "Cabildo",
+    "Calle Larga"
+  ],
+  "A3-pyme-movil": {
+    "marcado": true,
+    "mensaje": "Revisa el celular: 9 dígitos que empiezan con 9, por ejemplo +56 9 1234 5678."
+  },
+  "M3-movil": {
+    "errorSigue": false
+  },
+  "M6-movil": [
+    {
+      "event": "whatsapp_contact",
+      "contact_method": "whatsapp",
+      "conversion_type": "contact",
+      "page_path": "/seguros/flotas"
+    }
+  ],
+  "M8-flotas-movil": "3/3",
+  "M8-colectivos-movil": "5/5",
+  "M7-movil": [
+    "¿Ya eres cliente y tienes una duda sobre tu póliza, o quieres presentar un reclamo? Escríbenos y te respondemos por WhatsApp o al correo que nos dejaste.",
+    "Al enviar, aceptas que te respondamos por WhatsApp o al correo que nos dejaste",
+    "Te respondemos por WhatsApp o al correo que nos dejaste."
+  ]
+}

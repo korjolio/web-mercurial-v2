@@ -92,7 +92,9 @@
   .cob li { font-size: 16px; }
 }
 @media (max-width: 560px) {
-  .panel.foto-auto > img, .panel.foto-auto > picture > img { object-position: 24% 72% !important; }
+  /* inset: el 0 de la regla de 1100 px pisaba el «abajo» de .foto-abajo (sitio.css): la foto quedaba arriba, tapada por
+     el degradado, y abajo un bloque azul vacío de 300 px. */
+  .panel.foto-auto > img, .panel.foto-auto > picture > img { inset: auto 0 0 0; object-position: 24% 72% !important; }
   .panel.foto-auto::before { background: linear-gradient(180deg, var(--navy) 0%, var(--navy) calc(100% - 300px), rgba(13,35,64,.55) calc(100% - 250px), rgba(13,35,64,0) calc(100% - 140px)); }
 }
 

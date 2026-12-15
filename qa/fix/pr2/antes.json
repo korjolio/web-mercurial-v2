@@ -1,0 +1,149 @@
+{
+  "consola": [],
+  "desborde": {
+    "portada-desktop": 0,
+    "auto-desktop": 0,
+    "desgravamen-desktop": 0,
+    "poliza-desktop": 0,
+    "portada-movil": 0,
+    "auto-movil": 0,
+    "desgravamen-movil": 0,
+    "poliza-movil": 0
+  },
+  "A3-barra-desktop": {
+    "llegoAlServidor": true,
+    "error": ""
+  },
+  "A6-desktop": {
+    "error": "El formulario no está disponible en este momento.",
+    "enlace": null
+  },
+  "A3-auto-desktop": {
+    "llegoAlServidor": true,
+    "exito": true,
+    "mensaje": ""
+  },
+  "A4-desktop": {
+    "panelAlto": 576,
+    "imgArriba": 0,
+    "imgAbajo": 0,
+    "imgAlto": 576
+  },
+  "A3-certificado-desktop": {
+    "marcado": false
+  },
+  "M2-desgravamen-desktop": {
+    "marcados": 0,
+    "nota": "Completa todas las preguntas del formulario."
+  },
+  "M1-desktop": {
+    "nota": "Revisa los requisitos de esta alternativa. Si necesitas orientación sobre tu solicitud, escríbenos por WhatsApp.",
+    "enlace": null
+  },
+  "M4-desgravamen-desktop": {
+    "exito": true,
+    "boton": null
+  },
+  "M2-poliza-desktop": {
+    "marcados": 1
+  },
+  "M4-poliza-desktop": {
+    "exito": true,
+    "boton": null
+  },
+  "A5-santiago-desktop": [
+    "Alhué",
+    "Buin",
+    "Calera de Tango",
+    "Cerrillos"
+  ],
+  "A5-valparaíso-desktop": [
+    "Algarrobo",
+    "Cabildo",
+    "Calle Larga",
+    "Cartagena"
+  ],
+  "A3-pyme-desktop": {
+    "marcado": false,
+    "mensaje": "Ingresa un celular de contacto."
+  },
+  "M3-desktop": {
+    "errorSigue": true
+  },
+  "M6-desktop": [],
+  "M8-flotas-desktop": "0/3",
+  "M8-colectivos-desktop": "0/5",
+  "M7-desktop": [
+    "¿Ya eres cliente y tienes una duda sobre tu póliza, o quieres presentar un reclamo? Escríbenos y te respondemos por correo.",
+    "Al enviar, aceptas que te respondamos por WhatsApp al número que indiques",
+    "Te respondemos al correo que nos dejaste."
+  ],
+  "A3-barra-movil": {
+    "llegoAlServidor": true,
+    "error": ""
+  },
+  "A6-movil": {
+    "error": "El formulario no está disponible en este momento.",
+    "enlace": null
+  },
+  "A3-auto-movil": {
+    "llegoAlServidor": true,
+    "exito": true,
+    "mensaje": ""
+  },
+  "A4-movil": {
+    "panelAlto": 602,
+    "imgArriba": 0,
+    "imgAbajo": 302,
+    "imgAlto": 300
+  },
+  "A3-certificado-movil": {
+    "marcado": false
+  },
+  "M2-desgravamen-movil": {
+    "marcados": 0,
+    "nota": "Completa todas las preguntas del formulario."
+  },
+  "M1-movil": {
+    "nota": "Revisa los requisitos de esta alternativa. Si necesitas orientación sobre tu solicitud, escríbenos por WhatsApp.",
+    "enlace": null
+  },
+  "M4-desgravamen-movil": {
+    "exito": true,
+    "boton": null
+  },
+  "M2-poliza-movil": {
+    "marcados": 1
+  },
+  "M4-poliza-movil": {
+    "exito": true,
+    "boton": null
+  },
+  "A5-santiago-movil": [
+    "Alhué",
+    "Buin",
+    "Calera de Tango",
+    "Cerrillos"
+  ],
+  "A5-valparaíso-movil": [
+    "Algarrobo",
+    "Cabildo",
+    "Calle Larga",
+    "Cartagena"
+  ],
+  "A3-pyme-movil": {
+    "marcado": false,
+    "mensaje": "Ingresa un celular de contacto."
+  },
+  "M3-movil": {
+    "errorSigue": true
+  },
+  "M6-movil": [],
+  "M8-flotas-movil": "0/3",
+  "M8-colectivos-movil": "0/5",
+  "M7-movil": [
+    "¿Ya eres cliente y tienes una duda sobre tu póliza, o quieres presentar un reclamo? Escríbenos y te respondemos por correo.",
+    "Al enviar, aceptas que te respondamos por WhatsApp al número que indiques",
+    "Te respondemos al correo que nos dejaste."
+  ]
+}
