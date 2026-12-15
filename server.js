@@ -37,8 +37,9 @@ app.use((req, res, next) => {
     const isBlockedFile = BLOCKED_STATIC_FILES.has(lowerPath);
     // De instagram/ solo se exponen los JPG exportados por mes: la Content Publishing API los descarga por URL
     const isInstagramMedia = /^instagram\/\d{4}-\d{2}\/[a-z0-9-]+\.jpg$/.test(requestedPath);
+    // qa/ guarda capturas y scripts de QA (no son parte del sitio).
     const isNodeModules = lowerPath.startsWith('node_modules/') || lowerPath.startsWith('docs/') || lowerPath.startsWith('tests/')
-        || lowerPath.startsWith('tests/')
+        || lowerPath.startsWith('qa/')
         || (lowerPath.startsWith('instagram/') && !isInstagramMedia);
     const isDotfile = requestedPath.split('/').some(segment => segment.startsWith('.'));
     if (isBlockedFile || isNodeModules || isDotfile) {
@@ -281,6 +282,10 @@ const mailer = MAIL_DRY_RUN
 
 if (!mailer) {
     console.warn('[AVISO] SMTP_USER/SMTP_PASS no definidas: /api/contacto responderá 503.');
+} else if (MAIL_DRY_RUN) {
+    // Solo en pruebas locales: deja en el log a quién iría y el asunto (sin el cuerpo), para verificar los respaldos.
+    const enviarReal = mailer.sendMail.bind(mailer);
+    mailer.sendMail = opts => { console.log(`[Correo DRY-RUN] → ${opts.to} · ${opts.subject}`); return enviarReal(opts); };
 }
 
 // Leads de seguro de auto → motor de leads (motor.js): los guarda en su base y deja UNA conversación en
@@ -541,10 +546,10 @@ function validarContacto(b) {
 }
 
 // Aviso a Telegram cuando un lead web NO quedó en Chatwoot. Nunca lanza ni demora la respuesta (sin await, 5 s).
-function avisarTelegramRespaldo(asunto, lineas) {
+function avisarTelegramRespaldo(asunto, lineas, titulo = 'Lead web que NO llegó a Chatwoot') {
     const token = process.env.TELEGRAM_BOT_TOKEN, chat = process.env.TELEGRAM_CHAT_ID;
     if (!token || !chat) return;
-    const text = `🚨 <b>Lead web que NO llegó a Chatwoot</b>\n${escHtml(asunto)}\n\n${escHtml(lineas.join('\n'))}`.slice(0, 4000);
+    const text = `🚨 <b>${escHtml(titulo)}</b>\n${escHtml(asunto)}\n\n${escHtml(lineas.join('\n'))}`.slice(0, 4000);
     require('axios').post(`https://api.telegram.org/bot${token}/sendMessage`, { chat_id: chat, text, parse_mode: 'HTML' }, { timeout: 5000 })
         .catch(e => console.error('[Telegram] No se pudo avisar el respaldo:', e.response?.status || e.code || e.message));
 }
@@ -595,15 +600,17 @@ async function procesarContacto(req, b, at) {
     if (!mailer) {
         return respuesta(503, { success: false, message: 'El formulario no está disponible en este momento. Escríbenos por WhatsApp.' });
     }
-    if (!contactoPermitido(ipCliente(req))) {
-        return respuesta(429, { success: false, message: 'Recibimos varios envíos seguidos. Espera unos minutos o escríbenos por WhatsApp.' });
-    }
     const errors = validarContacto(b);
     if (errors.length) {
         return respuesta(400, { success: false, message: 'Hay datos incompletos o inválidos. Revisa el formulario.', fields: errors });
     }
     if (b.tipo === 'desgravamen' && fueraDeAlcanceDesgravamen(b)) {
         return respuesta(422, { success: false, message: 'Esta alternativa es para compras o refinanciamientos con el seguro de desgravamen rechazado, en los bancos indicados y con un crédito desde UF 2.000.' });
+    }
+    // El límite por IP va después de validar: un envío con error no gasta el cupo (antes, 5 errores dejaban fuera
+    // el 6.º envío válido, y con IP compartida en redes móviles el cupo es de varias personas).
+    if (!contactoPermitido(ipCliente(req))) {
+        return respuesta(429, { success: false, message: 'Recibimos varios envíos seguidos. Espera unos minutos o escríbenos por WhatsApp.' });
     }
 
     const tipo = TIPOS_CONTACTO[b.tipo];
@@ -827,6 +834,38 @@ if (!CRM_URL || !CRM_API_KEY) {
     console.warn('[AVISO] CRM_URL/CRM_API_KEY no definidas: /api/cotizaciones/pyme responderá 503.');
 }
 
+// Misma regla de correo que el esquema del CRM (zod 3 .email()): sin tildes, ñ ni «..». Si la web acepta un correo que
+// el CRM rechaza, el CRM responde 400 y el lead queda solo en el respaldo.
+const correoCrmOk = v => /^(?!\.)(?!.*\.\.)([A-Z0-9_'+\-\.]*)[A-Z0-9_+-]@([A-Z0-9][A-Z0-9\-]*\.)+[A-Z]{2,}$/i.test(v);
+
+// Resumen del lead pyme para el correo de respaldo (cuando el CRM no lo recibió).
+function lineasPyme(b, tracking) {
+    const { contact = {}, holder = {}, location = {}, building = {}, amounts = {}, extras = {}, security = {} } = b;
+    const uf = v => (Number.isInteger(v) ? `UF ${numCl(v)}` : '');
+    return [
+        'Tipo: Cotización Seguro Pyme (multiriesgo)',
+        `Contacto: ${contact.firstName} ${contact.lastName}`,
+        `Correo: ${contact.email}`,
+        `Teléfono: ${contact.phone}`,
+        `Contratante: ${holder.personType === 'juridica' ? `${holder.businessName} (empresa)` : [holder.firstName, holder.lastName, holder.secondLastName].filter(Boolean).join(' ')} · RUT ${holder.rut}`,
+        `Ubicación: ${location.address}${location.unit ? ', ' + location.unit : ''}, ${location.comuna} (${location.locationType})`,
+        `Construcción: muros ${building.wallMaterial}, techo ${building.roofMaterial}, ${building.buildingAge}, ${building.floors} piso(s)`,
+        `Actividad: ${building.activity}${building.activityOther ? ': ' + building.activityOther : ''}`,
+        `Cerca del mar: ${building.nearSea ? 'Sí' : 'No'} · Cerca de un río: ${building.nearRiver ? 'Sí' : 'No'}`,
+        ...[['Edificio', 'building'], ['Instalaciones y contenido', 'contents'], ['Mercaderías', 'goods'], ['Equipos electrónicos', 'electronics'], ['Maquinaria', 'machinery']]
+            .filter(([, k]) => uf(amounts[k])).map(([t, k]) => `${t}: ${uf(amounts[k])}`),
+        `Responsabilidad civil: UF ${amounts.liability} · Cristales: UF ${amounts.glass} · Muerte e invalidez: UF ${amounts.accidentalDeath}`,
+        Number.isInteger(amounts.workers) && `Trabajadores: ${amounts.workers}`,
+        `Adicionales: ${Object.entries(extras).filter(([, v]) => v !== undefined && v !== '').map(([k, v]) => `${k}=${v}`).join(', ')}`,
+        security.fire && security.fire.length && `Seguridad incendio: ${security.fire.join('; ')}`,
+        security.theft && security.theft.length && `Seguridad robo: ${security.theft.join('; ')}`,
+        b.comments && `\nComentarios:\n${String(b.comments).trim()}`,
+        `\nEnviado desde: ${tracking.pageUrl || 'mercurial.cl/cotizar-pyme'}`,
+        ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'gclid'].filter(k => tracking[k]).map(k => `${k}: ${tracking[k]}`).join(' · '),
+        `Fecha: ${new Date().toLocaleString('es-CL', { timeZone: 'America/Santiago' })}`
+    ].filter(Boolean);
+}
+
 function validarCotizacionPyme(body) {
     const errors = [];
     const str = (v, max) => typeof v === 'string' && v.trim().length > 0 && v.trim().length <= max;
@@ -841,7 +880,7 @@ function validarCotizacionPyme(body) {
     if (body.product !== 'pyme') errors.push('product');
     if (!str(contact.firstName, 80)) errors.push('contact.firstName');
     if (!str(contact.lastName, 80)) errors.push('contact.lastName');
-    if (!str(contact.email, 120) || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(contact.email)) errors.push('contact.email');
+    if (!str(contact.email, 120) || !correoCrmOk(contact.email.trim())) errors.push('contact.email');
     if (!str(contact.phone, 20) || contact.phone.replace(/\D/g, '').length < 8) errors.push('contact.phone');
 
     if (!inList(holder.personType, PYME_CATALOGOS.tipoPersona)) errors.push('holder.personType');
@@ -913,13 +952,9 @@ app.post('/api/cotizaciones/pyme', async (req, res) => {
         tracking: atribucion.trackingCrm(at, paginaLimpia(trackingNavegador?.pageUrl) || undefined, new Date().toISOString())
     };
 
-    try {
-        const crmResponse = await axios.post(`${CRM_URL}/api/public/prospects`, payload, {
-            headers: { 'Content-Type': 'application/json', 'x-api-key': CRM_API_KEY, 'Idempotency-Key': idempotencyKey },
-            timeout: 10000
-        });
-        // El Idempotency-Key es también el event_id: un reintento del mismo envío no cuenta doble en Meta.
-        // Solo con consentimiento de cookies (tracking.metaConsent lo marca cotizar-pyme.js).
+    // El Idempotency-Key es también el event_id: un reintento del mismo envío no cuenta doble en Meta.
+    // Solo con consentimiento de cookies (tracking.metaConsent lo marca cotizar-pyme.js).
+    const leadMeta = () => {
         const { contact, location, tracking } = req.body;
         if (tracking?.metaConsent === true) enviarEventoMeta(req, {
             eventName: 'Lead',
@@ -931,6 +966,14 @@ app.post('/api/cotizaciones/pyme', async (req, res) => {
             },
             customData: { content_name: 'Seguro Pyme' }
         });
+    };
+
+    try {
+        const crmResponse = await axios.post(`${CRM_URL}/api/public/prospects`, payload, {
+            headers: { 'Content-Type': 'application/json', 'x-api-key': CRM_API_KEY, 'Idempotency-Key': idempotencyKey },
+            timeout: 10000
+        });
+        leadMeta();
         res.status(200).json({ success: true, message: 'Antecedentes recibidos', prospectId: crmResponse.data?.prospectId || null });
         // Después de responder y solo si el CRM propio aceptó: copia al piloto DeskcommCRM, sin esperarla.
         // Nunca lanza ni cambia la respuesta; si falla deja `[Pyme→Deskcomm] <status>` en el log.
@@ -944,6 +987,24 @@ app.post('/api/cotizaciones/pyme', async (req, res) => {
         const status = error.response?.status;
         const detail = error.response?.data || error.message;
         console.error('[Pyme] El CRM rechazó o no respondió:', status, JSON.stringify(detail).slice(0, 500));
+        // Respaldo (como /api/contacto): el lead va por correo a MAIL_TO y se avisa por Telegram, así no se pierde si
+        // el CRM está caído o lo rechaza. Si el correo sale, el visitante ve el envío como recibido.
+        const asunto = `[Web] Cotización Seguro Pyme · ${String(req.body.holder?.businessName || `${req.body.contact.firstName} ${req.body.contact.lastName}`).replace(/[\u0000-\u001f\u007f]+/g, ' ').slice(0, 120)}`;
+        const lineas = lineasPyme(req.body, payload.tracking);
+        avisarTelegramRespaldo(asunto, lineas, 'Lead pyme que NO llegó al CRM');
+        if (mailer) {
+            try {
+                await mailer.sendMail({
+                    from: `"Sitio Mercurial" <${MAIL_FROM}>`, to: MAIL_TO, replyTo: req.body.contact.email,
+                    subject: `[RESPALDO: no llegó al CRM] ${asunto}`,
+                    text: lineas.concat(`\nCRM: ${status || 'sin respuesta'} · Idempotency-Key: ${idempotencyKey}`).join('\n')
+                });
+                leadMeta();
+                return res.status(200).json({ success: true, message: 'Antecedentes recibidos', prospectId: null });
+            } catch (e) {
+                console.error('[Pyme] Tampoco salió el correo de respaldo:', e.code || e.responseCode || 'ERROR_SMTP');
+            }
+        }
         if (status === 400) {
             return res.status(400).json({ success: false, message: 'Hay datos que el sistema no pudo validar. Revisa el formulario o escríbenos por WhatsApp.' });
         }

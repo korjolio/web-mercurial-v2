@@ -150,6 +150,8 @@
     if (inp.dataset.tipo === 'tel' || inp.type === 'tel') return telValido(v);
     if (inp.dataset.tipo === 'rut') return rutValido(v);
     if (inp.dataset.tipo === 'comuna') return !!comunaOficial(v);
+    // Patente: misma regla que el servidor (server.js, patenteOk): 5 o 6 letras y números, con al menos un número.
+    if (inp.dataset.tipo === 'patente') return /^(?=.*\d)[A-Z0-9]{5,6}$/.test(v.toUpperCase().replace(/[^A-Z0-9]/g, ''));
     if (inp.dataset.tipo === 'anio') { const n = Number(v); return /^\d{4}$/.test(v) && n >= 2000 && n <= new Date().getFullYear() + 2; }
     return true;
   };
@@ -273,7 +275,16 @@
       window.dataLayer = window.dataLayer || [];
       // Desgravamen se mide solo como "personas": el tipo de caso sugiere datos de salud y no va a la analítica.
       const tipoMedido = datos.tipo === 'desgravamen' ? 'personas' : datos.tipo;
-      window.dataLayer.push({ event: 'formulario_enviado', form_tipo: tipoMedido, form_seguro: datos.seguro || '' });
+      // GTM dispara la conversión de Google Ads y el form_submission de GA4 con todo `formulario_enviado`: un reclamo
+      // no es un lead, así que empuja su propio evento (no dispara nada). form_type, insurance_type, submission_method,
+      // has_company y has_message son los parámetros que lee la etiqueta de GA4; form_tipo y form_seguro se mantienen.
+      window.dataLayer.push({
+        event: datos.tipo === 'reclamo' ? 'reclamo_enviado' : 'formulario_enviado',
+        form_tipo: tipoMedido, form_seguro: datos.seguro || '',
+        form_type: tipoMedido,
+        insurance_type: datos.tipo === 'desgravamen' ? 'personas' : (datos.seguro || datos.ref || datos.tipo),
+        submission_method: 'formulario', has_company: !!(datos.empresa || '').trim(), has_message: !!(datos.mensaje || '').trim()
+      });
       if (idMeta) window.mercurialMeta.trackBrowser('Lead', { content_name: nombreLeadMeta(datos) }, idMeta);
       // ChatGPT Ads (lead_created): los mismos envíos que el Lead de Meta, menos desgravamen (datos de salud).
       // Solo con consentimiento (openai.js lo verifica) y con el id de envío como event_id.
