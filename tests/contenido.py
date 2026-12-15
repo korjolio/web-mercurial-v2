@@ -9,7 +9,7 @@ Revisa las 15 páginas a 1440 y 390 px:
   - un solo <main>, un solo <h1>, encabezados sin saltos dentro de <main>, todas las <img> con alt;
   - a lo más un formulario por página (y el número esperado);
   - a lo más un botón relleno en la primera pantalla y al menos una acción visible;
-  - noindex donde corresponde (certificado, promoción, cotizar-pyme).
+  - noindex donde corresponde (certificado, promoción, cotizar-incendio).
 Con --enviar, además envía cada formulario con datos ficticios y exige respuesta 200 y mensaje de éxito.
 
 Uso (desde la raíz del repo):
@@ -19,7 +19,7 @@ Uso (desde la raíz del repo):
   ... tests/contenido.py --base http://localhost:3983 --sin-arrancar   # usa un servidor ya levantado
 
 Al arrancar el servidor usa MAIL_DRY_RUN=1, MOTOR_LEADS_DRY_RUN=1, CHATWOOT_DRY_RUN=1 y un CRM falso local para
-/cotizar-pyme. Las solicitudes a terceros (Google, Meta, BCI…) se responden vacías: la prueba no manda nada afuera.
+/cotizar-incendio. Las solicitudes a terceros (Google, Meta, BCI…) se responden vacías: la prueba no manda nada afuera.
 """
 import argparse
 import http.server
@@ -51,10 +51,11 @@ PAGINAS = [
     ('/seguros/transporte/certificado', 'certificado', 1, 'certificado', True),
     ('/seguros/transporte/poliza-anual', 'poliza-anual', 1, 'poliza', False),
     ('/seguros/incendio', 'incendio', 1, 'barra', False),
+    ('/seguros/responsabilidad-civil', 'responsabilidad-civil', 1, 'barra', False),
     ('/seguros/colectivos-de-salud', 'colectivos-salud', 1, 'barra', False),
     ('/seguro-auto', 'seguro-auto', 1, 'auto', False),
     ('/desgravamen-rechazado', 'desgravamen', 1, 'desgravamen', False),
-    ('/cotizar-pyme', 'cotizar-pyme', 1, 'pyme', True),
+    ('/cotizar-incendio', 'cotizar-incendio', 1, 'pyme', True),
     ('/consultas-y-reclamos', 'consultas', 1, 'consulta', False),
     ('/politica-privacidad', 'privacidad', 0, None, False),
 ]

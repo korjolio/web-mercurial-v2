@@ -23,7 +23,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/src/css/marco.css?v=20261120c">
-  <link rel="stylesheet" href="/src/css/sitio.css?v=20261120">
+  <link rel="stylesheet" href="/src/css/sitio.css?v=20261215">
   <!-- Banner de cookies: acá solo sirve para el enlace "Configurar cookies" (esta página no mide nada) -->
   <script src="/src/js/consent.js?v=20261125"></script>
   <style>
@@ -81,6 +81,7 @@
                 <ul class="sub-menu" aria-label="Transporte: más opciones"><li><a href="/seguros/transporte/importaciones-exportaciones">Importaciones y exportaciones</a></li><li><a href="/seguros/transporte/certificado">Certificado por embarque</a></li><li><a href="/seguros/transporte/poliza-anual">Póliza anual</a></li></ul>
               </li>
               <li><a href="/seguros/incendio"><svg class="ico" aria-hidden="true"><use href="#llama"/></svg><div><b>Incendio</b><span>Locales, oficinas, bodegas y plantas</span></div></a></li>
+              <li><a href="/seguros/responsabilidad-civil"><svg class="ico" aria-hidden="true"><use href="#balanza"/></svg><div><b>Responsabilidad civil</b><span>Daños a terceros y defensa judicial</span></div></a></li>
               <li><a href="/seguros/colectivos-de-salud"><svg class="ico" aria-hidden="true"><use href="#salud"/></svg><div><b>Colectivos de salud</b><span>Complemento a la Isapre o Fonasa</span></div></a></li>
             </ul></div>
             <div class="grupo-menu"><p class="tit-menu" id="dm-per">Personas</p><ul aria-labelledby="dm-per">
@@ -103,6 +104,7 @@
         <li><a href="/seguros/flotas"><svg class="ico" aria-hidden="true"><use href="#camion"/></svg>Flotas</a></li>
         <li><a href="/seguros/transporte"><svg class="ico" aria-hidden="true"><use href="#caja"/></svg>Transporte</a><ul class="sub-menu"><li><a href="/seguros/transporte/importaciones-exportaciones">Importaciones y exportaciones</a></li><li><a href="/seguros/transporte/certificado">Certificado por embarque</a></li><li><a href="/seguros/transporte/poliza-anual">Póliza anual</a></li></ul></li>
         <li><a href="/seguros/incendio"><svg class="ico" aria-hidden="true"><use href="#llama"/></svg>Incendio</a></li>
+        <li><a href="/seguros/responsabilidad-civil"><svg class="ico" aria-hidden="true"><use href="#balanza"/></svg>Responsabilidad civil</a></li>
         <li><a href="/seguros/colectivos-de-salud"><svg class="ico" aria-hidden="true"><use href="#salud"/></svg>Colectivos de salud</a></li>
       </ul>
       <p class="sub" id="pm-per">Seguros para personas</p>
@@ -160,7 +162,7 @@
           anual de transporte): nombre, empresa, teléfono, correo y los datos de la carga u operación que usted ingrese,
           como el tipo de operación, la mercadería, el medio de transporte, el embalaje, el valor o el número de embarques
           al año.</li>
-        <li><strong>Formulario de cotización Seguro Pyme:</strong> datos de contacto (nombre, apellido, email y
+        <li><strong>Formulario de cotización de seguro de incendio para pymes</strong> (/cotizar-incendio): datos de contacto (nombre, apellido, email y
           teléfono), datos del titular (RUT y razón social o nombre), dirección y comuna del riesgo, y los antecedentes
           del inmueble, la actividad y los montos a asegurar que usted ingrese.</li>
         <li><strong>Conversaciones por WhatsApp:</strong> su número, el nombre de su perfil y los mensajes y archivos que
@@ -222,7 +224,7 @@
       <h2>6. Almacenamiento, seguridad y conservación</h2>
       <p>Las solicitudes enviadas por los formularios del sitio llegan por correo electrónico a la casilla interna de Mercurial
         y se registran en nuestro sistema de atención de clientes. Las cotizaciones del formulario
-        Seguro Pyme se almacenan en el sistema de gestión de clientes propio de Mercurial, y las conversaciones por
+        de seguro de incendio para pymes se almacenan en el sistema de gestión de clientes propio de Mercurial, y las conversaciones por
         WhatsApp, en nuestro sistema de atención de clientes. Aplicamos medidas técnicas y organizativas, como cifrado en
         tránsito y acceso restringido, para prevenir pérdida, robo o manipulación no autorizada de los datos.</p>
       <p>Conservamos sus datos mientras sean necesarios para atender su solicitud y darle seguimiento. Si contrata un
@@ -247,8 +249,8 @@
       </ul>
       <p>Para estos fines se registran datos técnicos como la dirección IP, el navegador y dispositivo utilizados, las
         páginas visitadas y los identificadores guardados en cookies. Cuando usted envía un formulario de cotización o de consulta
-        (incluido el formulario Seguro Pyme), y solo si aceptó las cookies, además enviamos a Meta su email, teléfono, nombre y
-        apellido (y la comuna, en el formulario Seguro Pyme), previamente
+        (incluido el formulario de seguro de incendio para pymes), y solo si aceptó las cookies, además enviamos a Meta su email, teléfono, nombre y
+        apellido (y la comuna, en el formulario de seguro de incendio para pymes), previamente
         transformados mediante una función criptográfica irreversible (hash SHA-256), con el único fin de medir la
         efectividad de nuestros anuncios en Facebook e Instagram. Meta trata esta información conforme a su propia
         política de privacidad.</p>
@@ -314,7 +316,7 @@
   <footer class="oscuro mc-marco"><div class="wrap">
     <div class="pie">
       <div><img class="logo-pie" src="/src/img/logo/mercurial-horizontal-blanco.svg" alt="Mercurial Corredores de Seguros" width="655" height="190" loading="lazy"><p class="pie-txt">Corredores de seguros para empresas y personas. Santiago, Chile. Lunes a viernes, de 9:00 a 18:30 h.</p></div>
-      <div><h2 class="pie-tit">Empresas</h2><ul><li><a href="/seguros/flotas">Flotas</a></li><li><a href="/seguros/transporte">Transporte</a></li><li><a href="/seguros/transporte/importaciones-exportaciones">Importaciones y exportaciones</a></li><li><a href="/seguros/transporte/certificado">Certificado por embarque</a></li><li><a href="/seguros/transporte/poliza-anual">Póliza anual de transporte</a></li><li><a href="/seguros/incendio">Incendio</a></li><li><a href="/seguros/colectivos-de-salud">Colectivos de salud</a></li><li><a href="/cotizar-pyme">Enviar antecedentes pyme</a></li></ul><h2 class="pie-tit">Personas</h2><ul><li><a href="/seguro-auto">Seguro de auto</a></li><li><a href="/desgravamen-rechazado">Seguro de desgravamen</a></li></ul></div>
+      <div><h2 class="pie-tit">Empresas</h2><ul><li><a href="/seguros/flotas">Flotas</a></li><li><a href="/seguros/transporte">Transporte</a></li><li><a href="/seguros/transporte/importaciones-exportaciones">Importaciones y exportaciones</a></li><li><a href="/seguros/transporte/certificado">Certificado por embarque</a></li><li><a href="/seguros/transporte/poliza-anual">Póliza anual de transporte</a></li><li><a href="/seguros/incendio">Incendio</a></li><li><a href="/seguros/responsabilidad-civil">Responsabilidad civil</a></li><li><a href="/seguros/colectivos-de-salud">Colectivos de salud</a></li><li><a href="/cotizar-incendio">Cotizar seguro de incendio</a></li></ul><h2 class="pie-tit">Personas</h2><ul><li><a href="/seguro-auto">Seguro de auto</a></li><li><a href="/desgravamen-rechazado">Seguro de desgravamen</a></li></ul></div>
       <div><h2 class="pie-tit">Contacto</h2><ul><li><a href="https://wa.me/56939319546?text=Hola%20Mercurial%2C%20quiero%20hablar%20con%20un%20ejecutivo." target="_blank" rel="noopener">WhatsApp +56 9 3931 9546</a></li><li><a href="/consultas-y-reclamos">Consultas y reclamos</a></li><li><a href="/seguros/transporte/preguntas-frecuentes">Preguntas frecuentes: transporte</a></li><li><a href="/seguro-auto/preguntas-frecuentes">Preguntas frecuentes: auto</a></li></ul></div>
       <div><h2 class="pie-tit">Información regulatoria</h2><ul><li>Registro CMF N° 8929</li><li>RUT 76.826.322-1</li><li>Reclamos según la Circular CMF N° 2131</li><li><a href="https://www.cmfchile.cl" target="_blank" rel="noopener">Portal CMF</a></li></ul></div>
     </div>

@@ -1,0 +1,123 @@
+{
+  "fallas": [],
+  "rc-envio-desktop": {
+    "tipo": "cotizacion",
+    "seguro": "Responsabilidad civil",
+    "empresa": "Constructora QA SpA",
+    "envio_id": true,
+    "ultimo": {
+      "t": 1797306884304,
+      "llegada": "http://localhost:3995/seguros/responsabilidad-civil",
+      "utm_source": "google",
+      "utm_medium": "cpc",
+      "utm_campaign": "rc-qa",
+      "gclid": "Cj0KCQiAqa12345"
+    }
+  },
+  "rc-dataLayer-desktop": [
+    {
+      "event": "formulario_enviado",
+      "form_tipo": "cotizacion",
+      "form_seguro": "Responsabilidad civil",
+      "form_type": "cotizacion",
+      "insurance_type": "Responsabilidad civil",
+      "submission_method": "formulario",
+      "has_company": true,
+      "has_message": false
+    }
+  ],
+  "rc-errores-consola-desktop": [],
+  "incendio-url-desktop": "http://localhost:3995/cotizar-incendio?utm_source=meta&utm_medium=cpc&utm_campaign=incendio-qa&fbclid=IwAR0qa123456",
+  "incendio-fuente-desktop": [
+    "\"Albert Sans\", system-ui, -apple-system, sans-serif",
+    "\"Albert Sans\", system-ui, -apple-system, sans-serif",
+    [
+      "Albert Sans",
+      "Albert Sans",
+      "Albert Sans",
+      "Albert Sans"
+    ]
+  ],
+  "incendio-modal-desktop": "Antecedentes recibidos",
+  "incendio-payload-desktop": {
+    "product": "pyme",
+    "pageUrl": "http://localhost:3995/cotizar-incendio",
+    "ultimo": {
+      "t": 1797306928034,
+      "llegada": "http://localhost:3995/cotizar-incendio",
+      "utm_source": "meta",
+      "utm_medium": "cpc",
+      "utm_campaign": "incendio-qa",
+      "fbclid": "IwAR0qa123456"
+    }
+  },
+  "incendio-dataLayer-desktop": [
+    {
+      "event": "cotizacion_pyme_submit",
+      "form_cluster": "pyme",
+      "form_type": "cotizacion",
+      "insurance_type": "Incendio"
+    }
+  ],
+  "incendio-errores-consola-desktop": [],
+  "rc-envio-movil": {
+    "tipo": "cotizacion",
+    "seguro": "Responsabilidad civil",
+    "empresa": "Constructora QA SpA",
+    "envio_id": true,
+    "ultimo": {
+      "t": 1797306935226,
+      "llegada": "http://localhost:3995/seguros/responsabilidad-civil",
+      "utm_source": "google",
+      "utm_medium": "cpc",
+      "utm_campaign": "rc-qa",
+      "gclid": "Cj0KCQiAqa12345"
+    }
+  },
+  "rc-dataLayer-movil": [
+    {
+      "event": "formulario_enviado",
+      "form_tipo": "cotizacion",
+      "form_seguro": "Responsabilidad civil",
+      "form_type": "cotizacion",
+      "insurance_type": "Responsabilidad civil",
+      "submission_method": "formulario",
+      "has_company": true,
+      "has_message": false
+    }
+  ],
+  "rc-errores-consola-movil": [],
+  "incendio-url-movil": "http://localhost:3995/cotizar-incendio?utm_source=meta&utm_medium=cpc&utm_campaign=incendio-qa&fbclid=IwAR0qa123456",
+  "incendio-fuente-movil": [
+    "\"Albert Sans\", system-ui, -apple-system, sans-serif",
+    "\"Albert Sans\", system-ui, -apple-system, sans-serif",
+    [
+      "Albert Sans",
+      "Albert Sans",
+      "Albert Sans",
+      "Albert Sans"
+    ]
+  ],
+  "incendio-modal-movil": "Antecedentes recibidos",
+  "incendio-payload-movil": {
+    "product": "pyme",
+    "pageUrl": "http://localhost:3995/cotizar-incendio",
+    "ultimo": {
+      "t": 1797306979950,
+      "llegada": "http://localhost:3995/cotizar-incendio",
+      "utm_source": "meta",
+      "utm_medium": "cpc",
+      "utm_campaign": "incendio-qa",
+      "fbclid": "IwAR0qa123456"
+    }
+  },
+  "incendio-dataLayer-movil": [
+    {
+      "event": "cotizacion_pyme_submit",
+      "form_cluster": "pyme",
+      "form_type": "cotizacion",
+      "insurance_type": "Incendio"
+    }
+  ],
+  "incendio-errores-consola-movil": []
+}

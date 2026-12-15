@@ -8,15 +8,15 @@ Ubicación: Santiago, Chile
 Regulación: Comisión para el Mercado Financiero (CMF), Inscripción N° 8929
 
 Perfil de la Empresa:
-Mercurial Corredores de Seguros Ltda. es una corredora inscrita en la CMF, Registro N° 8929 (no una compañía de seguros). Cotiza seguros de flotas, transporte de carga, incendio y colectivos de salud para empresas. También recibe consultas por seguro de auto, condominio, seguro pyme y seguro de desgravamen hipotecario, según las condiciones de cada producto.
+Mercurial Corredores de Seguros Ltda. es una corredora inscrita en la CMF, Registro N° 8929 (no una compañía de seguros). Cotiza seguros de flotas, transporte de carga, incendio, responsabilidad civil y colectivos de salud para empresas. También recibe consultas por seguro de auto, condominio y seguro de desgravamen hipotecario, según las condiciones de cada producto.
 
 Servicios Principales:
 1. Gestión de Riesgos Corporativos (Property, Activos Industriales y Perjuicio por Paralización).
 2. Seguros para Logística y Transporte de Carga (Supply Chain, Cláusulas de Custodia y Siniestralidad).
-3. Responsabilidad Civil (Patronal, Extracontractual y Cruzada).
+3. Responsabilidad Civil: general o de empresa, profesional, de productos y patronal (https://mercurial.cl/seguros/responsabilidad-civil).
 4. Salud Colectiva y Beneficios para Empleados (I-Med/Gerty).
 5. Auditoría técnica de pólizas y optimización del costo total de riesgo.
-6. Seguro de condominio (Ley 21.442) y Seguro Pyme multiriesgo.
+6. Seguro de condominio (Ley 21.442) y seguro de incendio para pymes con cotización en línea (https://mercurial.cl/cotizar-incendio).
 7. Para personas: seguro de auto (https://mercurial.cl/seguro-auto) y seguro de desgravamen hipotecario para casos rechazados por motivos de salud.
 
 Diferenciadores Técnicos:
