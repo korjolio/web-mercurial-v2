@@ -11,17 +11,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const formError = document.getElementById('formError');
     if (!form || !CAT) return;
 
-    // --- Navbar: mismo efecto de scroll que las otras landings ---
-    const navbar = document.querySelector('.navbar');
-    if (navbar) {
-        window.addEventListener('scroll', () => {
-            const scrolled = window.scrollY > 50;
-            navbar.style.boxShadow = scrolled ? '0 4px 20px -5px rgba(0,0,0,0.1)' : 'none';
-            navbar.style.backgroundColor = scrolled ? 'rgba(255,255,255,0.98)' : 'rgba(255,255,255,0.95)';
-            navbar.style.height = scrolled ? '75px' : '85px';
-        });
-    }
-
     // --- Atribución: el mismo módulo de todo el sitio (src/js/atribucion.js, primer y último toque guardados 90 días),
     // así el lead llega marcado aunque la persona haya entrado por otra página. server.js arma el `tracking` del CRM.
     const tracking = { pageUrl: window.location.origin + window.location.pathname };
@@ -125,7 +114,7 @@ document.addEventListener('DOMContentLoaded', () => {
         let active = -1;
         let selected = null;
 
-        const close = () => { wrap.classList.remove('open'); input.setAttribute('aria-expanded', 'false'); active = -1; };
+        const close = () => { wrap.classList.remove('open'); input.setAttribute('aria-expanded', 'false'); input.removeAttribute('aria-activedescendant'); active = -1; };
         const open = () => { wrap.classList.add('open'); input.setAttribute('aria-expanded', 'true'); };
         const choose = (item) => {
             selected = item;
@@ -153,6 +142,7 @@ document.addEventListener('DOMContentLoaded', () => {
             matches.forEach((it, idx) => {
                 const li = document.createElement('li');
                 li.setAttribute('role', 'option');
+                li.id = `${listId}_op${idx}`;
                 li.innerHTML = renderItem(it);
                 li.addEventListener('mousedown', (e) => { e.preventDefault(); choose(it); });
                 li.dataset.idx = idx;
@@ -162,16 +152,18 @@ document.addEventListener('DOMContentLoaded', () => {
                 const other = { label: otherLabel, value: otherLabel, search: '', other: true };
                 items.push(other);
                 const li = document.createElement('li');
-                li.className = 'cp-combo-other'; li.setAttribute('role', 'option'); li.textContent = otherLabel;
+                li.className = 'cp-combo-other'; li.setAttribute('role', 'option'); li.id = `${listId}_otra`; li.textContent = otherLabel;
                 li.addEventListener('mousedown', (e) => { e.preventDefault(); choose(other); });
                 list.appendChild(li);
             }
             open();
         };
+        // El lector de pantalla anuncia la opción resaltada (el foco sigue en el campo de texto).
         const highlight = () => {
             list.querySelectorAll('[role="option"]').forEach((li, i) => li.setAttribute('aria-selected', i === active ? 'true' : 'false'));
             const el = list.querySelectorAll('[role="option"]')[active];
-            if (el) el.scrollIntoView({ block: 'nearest' });
+            if (el) { el.scrollIntoView({ block: 'nearest' }); input.setAttribute('aria-activedescendant', el.id); }
+            else input.removeAttribute('aria-activedescendant');
         };
         input.addEventListener('input', () => { selected = null; delete input.dataset.selected; render(); });
         input.addEventListener('focus', render);
@@ -179,7 +171,12 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!wrap.classList.contains('open')) { if (e.key === 'ArrowDown') render(); return; }
             if (e.key === 'ArrowDown') { e.preventDefault(); active = Math.min(active + 1, items.length - 1); highlight(); }
             else if (e.key === 'ArrowUp') { e.preventDefault(); active = Math.max(active - 1, 0); highlight(); }
-            else if (e.key === 'Enter') { if (active >= 0 && items[active]) { e.preventDefault(); choose(items[active]); } }
+            // Con la lista abierta, Enter elige la opción resaltada (o la única que calza) y nunca envía el formulario.
+            else if (e.key === 'Enter') {
+                e.preventDefault();
+                const unica = items.filter((it) => !it.other).length === 1 ? items[0] : null;
+                if (active >= 0 && items[active]) choose(items[active]); else if (unica) choose(unica);
+            }
             else if (e.key === 'Escape') close();
         });
         input.addEventListener('blur', () => {

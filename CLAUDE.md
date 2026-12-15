@@ -33,7 +33,7 @@ Después conviene `git pull` en el checkout principal del Mac para que no quede 
 |---|---|---|
 | `/` | `index.html` | Portada (sitio nuevo, oct. 2026). Indexable. Barra de cotización y formulario de cotización → correo. |
 | `/seguros/flotas`, `/seguros/transporte`, `/seguros/incendio`, `/seguros/colectivos-de-salud` | `seguro-*.html` | Páginas de cada línea. Indexables (en `sitemap.xml`). Flotas y Salud sin coberturas hasta que se confirmen. |
-| `/seguros/transporte/importaciones-exportaciones` | `seguro-carga-comex.html` | Seguro de carga internacional (certificado por embarque, póliza flotante Zurich). Indexable (en `sitemap.xml`). Formulario `data-envio="carga"` → `/api/contacto` → correo. **No publicar la tasa** (decisión de socios, 09-11-2026). Coberturas según cotización Zurich 06-11-2026. |
+| `/seguros/transporte/importaciones-exportaciones` | `seguro-carga-comex.html` | Seguro de carga internacional (certificado por embarque, póliza flotante Zurich). Indexable (en `sitemap.xml`). **Sin formulario propio**: lleva a `/seguros/transporte/certificado` (landing con formulario `data-envio="certificado"`), a `/seguros/transporte/poliza-anual` (formulario `data-envio="carga"`) y a WhatsApp. **No publicar la tasa** (decisión de socios, 09-11-2026). Coberturas según cotización Zurich 06-11-2026. |
 | `/condominio`, `/transporte` | — | Antiguas landings de Google Ads, **eliminadas el 09-11-2026** (no tenían contenido). Redirigen 301 a `/` y `/seguros/transporte`. |
 | `/desgravamen-rechazado` | `desgravamen.html` | Página de producto: seguro de desgravamen rechazado (personas). **Indexable** (en `sitemap.xml`, desde el 09-11-2026). También recibe el tráfico de la campaña de Meta. |
 | `/seguro-mascotas` | — | Seguro de mascotas (convenio BCI) **retirado del sitio el 30-11-2026** (pedido de Pepa): sin página, menú, pie ni sitemap. `/seguro-mascotas`, `/mascotas` y `/mascotas.html` redirigen 301 a `/` (no hay página de personas), conservando la query string. |
@@ -42,7 +42,8 @@ Después conviene `git pull` en el checkout principal del Mac para que no quede 
 | `/consultas-y-reclamos` | `consultas.html` | Formulario de consultas y reclamos → correo. **WhatsApp obligatorio** (celular chileno, mismo criterio que el motor; desde el 02-12-2026). Responde «por WhatsApp o al correo que nos dejaste». Indexable (en `sitemap.xml`). `/#consultas` redirige aquí. |
 | `/politica-privacidad` | `privacidad.html` | Requerida por Meta/WhatsApp Business API. `/privacidad` y `/privacidad.html` redirigen 301 aquí. |
 | `/terminos` | `terminos.html` | Indexable (en `sitemap.xml`). `/terminos.html` redirige 301 aquí. |
-| Cualquier ruta inexistente | `404.html` | `noindex`, responde 404. |
+| Cualquier ruta inexistente | `404.html` | `noindex`, responde 404. Carga `consent.js` y GTM, para medir los enlaces rotos. |
+| Rutas con mayúsculas o barra final | — | 301 a la ruta en minúsculas y sin barra final, conservando la query (`/Consultas-y-Reclamos`, `/terminos/`). Solo rutas sin extensión y fuera de `/api/`. |
 
 `server.js` sirve **todo el directorio** con `express.static(__dirname)`. Cualquier archivo interno que no deba quedar público debe listarse en `BLOCKED_STATIC_FILES` (hoy: `server.js`, `chatwoot.js`, `motor.js`, `atribucion.js`, `deskcomm-pyme.js`, `package.json`, `package-lock.json`, `CLAUDE.md`, `PRODUCT.md`, `.env*`). Los dotfiles, `node_modules/`, `docs/`, `tests/`, `qa/` (capturas y scripts de QA) e `instagram/` ya están bloqueados por el middleware (sin distinguir mayúsculas).
 
@@ -57,7 +58,7 @@ Después conviene `git pull` en el checkout principal del Mac para que no quede 
 - La página de Mercurial se administra desde el portfolio comercial y **no aparece en `/me/accounts`**: el script la pide por ID. Ese mismo usuario administra otras páginas con Instagram (p. ej. Monkey Car Wash); nunca tomar "la primera".
 - La API no programa: hay que correr `pendientes --si` cada día (cron) para seguir el calendario de `captions.md`.
 
-Logos (versión 2026): `src/img/logo/`; cabecera con `mercurial-horizontal-color.svg` y pie con `mercurial-horizontal-blanco.svg`. Logos de aseguradoras de la portada: `src/img/companias/`.
+Logos (versión 2026): `src/img/logo/` (el ícono de iOS también está en la raíz como `apple-touch-icon.png`); cabecera con `mercurial-horizontal-color.svg` y pie con `mercurial-horizontal-blanco.svg`. Logos de aseguradoras de la portada: `src/img/companias/`.
 
 Estilos del sitio nuevo: `src/css/marco.css` (tokens, cabecera de dos niveles, panel móvil, pie; lo cargan todas las páginas) + `src/css/sitio.css` (componentes de página). Albert Sans, azul marino `#0d2340` y azul Mercurial `#1a7ca4`. `src/js/sitio.js` maneja menú, panel móvil, formularios y movimiento (GSAP en `src/vendor/`, respeta `prefers-reduced-motion`). `styles.css` queda solo para el cuerpo de `/cotizar-pyme`; Fotos de Wikimedia Commons en `src/img/fotos/` (CC BY / CC BY-SA): **los créditos del pie son obligatorios**.
 

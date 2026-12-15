@@ -48,6 +48,19 @@ app.use((req, res, next) => {
     next();
 });
 
+// --- Rutas limpias con mayúsculas o barra final (/Consultas-y-Reclamos, /terminos/) → 301 a minúsculas sin barra
+// final, conservando la query: Google veía URL duplicadas con 200. Solo rutas sin extensión (los archivos se sirven
+// tal cual) y fuera de /api/.
+app.use((req, res, next) => {
+    if (req.method !== 'GET' && req.method !== 'HEAD') return next();
+    const p = req.path;
+    if (p === '/' || p.startsWith('/api/') || path.extname(p) || !/^[A-Za-z0-9/_-]+$/.test(p)) return next();
+    const destino = p.toLowerCase().replace(/\/+$/, '') || '/';
+    if (destino === p) return next();
+    const q = req.originalUrl.indexOf('?');
+    res.redirect(301, destino + (q >= 0 ? req.originalUrl.slice(q) : ''));
+});
+
 // --- Los .html que tienen ruta limpia redirigen 301 a ella (evita URL duplicadas en Google); conserva la query ---
 const RUTA_LIMPIA = {
     'index.html': '/',
@@ -263,8 +276,8 @@ const nodemailer = require('nodemailer');
 const MAIL_TO = process.env.MAIL_TO || 'contacto@mercurial.cl';
 // Los contactos de seguro de auto van directo a la casilla de quien los atiende; el resto, a MAIL_TO.
 const MAIL_TO_AUTO = process.env.MAIL_TO_AUTO || 'ppbugueno@mercurial.cl';
-// Reclamos de clientes: casilla de reclamos (Circular CMF N° 2131); confirmado por Pepa el 20-nov-2026.
-const MAIL_TO_RECLAMOS = process.env.MAIL_TO_RECLAMOS || 'reclamos@mercurial.cl';
+// Reclamos de clientes (Circular CMF N° 2131): desde el 03-12-2026 van a contacto@mercurial.cl (reclamos@ se eliminó).
+const MAIL_TO_RECLAMOS = process.env.MAIL_TO_RECLAMOS || 'contacto@mercurial.cl';
 const MAIL_DRY_RUN = process.env.MAIL_DRY_RUN === '1';
 const SMTP_USER = process.env.SMTP_USER;
 const SMTP_PASS = process.env.SMTP_PASS;
@@ -595,11 +608,13 @@ app.post('/api/contacto', async (req, res) => {
     return res.status(r.status).json(r.body);
 });
 
+// Los mensajes de error llevan solo la causa: cada página agrega «Intenta de nuevo o escríbenos por WhatsApp» con
+// el enlace (.aviso en los formularios completos, «Abrir WhatsApp» en las barras y el botón del modal en pyme).
 async function procesarContacto(req, b, at) {
     // Campo trampa: los humanos no lo ven; si viene con algo, se responde éxito sin enviar.
     if (typeof b.sitio_web === 'string' && b.sitio_web.trim()) return respuesta(200, { success: true });
     if (!mailer) {
-        return respuesta(503, { success: false, message: 'El formulario no está disponible en este momento. Escríbenos por WhatsApp.' });
+        return respuesta(503, { success: false, message: 'El formulario no está disponible en este momento.' });
     }
     const errors = validarContacto(b);
     if (errors.length) {
@@ -611,7 +626,7 @@ async function procesarContacto(req, b, at) {
     // El límite por IP va después de validar: un envío con error no gasta el cupo (antes, 5 errores dejaban fuera
     // el 6.º envío válido, y con IP compartida en redes móviles el cupo es de varias personas).
     if (!contactoPermitido(ipCliente(req))) {
-        return respuesta(429, { success: false, message: 'Recibimos varios envíos seguidos. Espera unos minutos o escríbenos por WhatsApp.' });
+        return respuesta(429, { success: false, message: 'Recibimos varios envíos seguidos. Espera unos minutos.' });
     }
 
     const tipo = TIPOS_CONTACTO[b.tipo];
@@ -646,8 +661,6 @@ async function procesarContacto(req, b, at) {
         b.tipo === 'auto' && (b.auto_nuevo === 'si'
             ? `Auto nuevo 0 km (sin patente): ${autoNuevoTxt(b)}`
             : `Patente: ${patenteLimpia(b.patente)}`),
-        // Referencia fija de la página del convenio del mes (lista blanca); cualquier otro valor se ignora.
-        b.tipo === 'auto' && b.ref === 'PROMO-AUTO' && 'Procedencia: página de la promoción del mes (/seguro-auto/promocion)',
         b.banco && `Banco: ${limpio(b.banco)}`,
         b.situacion && `Para qué necesita el seguro: ${b.situacion}`,
         // Referencia fija de la campaña de Meta (lista blanca); cualquier otro valor se ignora.
@@ -725,7 +738,7 @@ async function procesarContacto(req, b, at) {
                     ...origenMotor.datos
                 },
                 ...origenMotor.arriba,
-                procedencia: b.ref === 'PROMO-AUTO' ? 'Promoción del mes (/seguro-auto/promocion)' : 'Página de seguro de auto',
+                procedencia: 'Página de seguro de auto',
                 pagina: paginaLimpia(b.pagina)
             });
             enMotor = r.entregado;
@@ -785,7 +798,7 @@ async function procesarContacto(req, b, at) {
                 patente: b.auto_nuevo === 'si' ? `NUEVO 0 km: ${autoNuevoTxt(b)}` : patenteLimpia(b.patente),
                 origen: [origenMotor.arriba.fuente, origenMotor.arriba.contenido].filter(Boolean).join('/') || 'directo',
                 campana: origenMotor.arriba.campana,
-                procedencia: b.ref === 'PROMO-AUTO' ? 'Promoción del mes (/seguro-auto/promocion)' : 'Página de seguro de auto',
+                procedencia: 'Página de seguro de auto',
                 etiquetaOrigen: origenMotor.arriba.fuente || 'directo',
                 atribucion: atribucion.lineasCorreo(at)
             });
@@ -816,7 +829,7 @@ async function procesarContacto(req, b, at) {
     } catch (error) {
         // Sin datos personales en el log: solo el tipo y el código del error.
         console.error(`[Contacto] No se pudo enviar (${b.tipo}):`, error.code || error.responseCode || 'ERROR_SMTP');
-        return respuesta(502, { success: false, message: 'No pudimos enviar tu mensaje en este momento. Intenta de nuevo o escríbenos por WhatsApp.' });
+        return respuesta(502, { success: false, message: 'No pudimos enviar tu mensaje en este momento.' });
     }
 }
 
@@ -931,7 +944,7 @@ function validarCotizacionPyme(body) {
 
 app.post('/api/cotizaciones/pyme', async (req, res) => {
     if (!CRM_URL || !CRM_API_KEY) {
-        return res.status(503).json({ success: false, message: 'El formulario no está disponible en este momento. Escríbenos por WhatsApp.' });
+        return res.status(503).json({ success: false, message: 'El formulario no está disponible en este momento.' });
     }
     const idempotencyKey = (req.get('Idempotency-Key') || '').trim();
     if (!/^[A-Za-z0-9-]{8,80}$/.test(idempotencyKey)) {
@@ -942,7 +955,7 @@ app.post('/api/cotizaciones/pyme', async (req, res) => {
         return res.status(400).json({ success: false, message: 'Hay datos incompletos o inválidos. Revisa el formulario.', fields: errors });
     }
     if (!pymePermitido(ipCliente(req))) {
-        return res.status(429).json({ success: false, message: 'Recibimos varios envíos seguidos. Espera unos minutos o escríbenos por WhatsApp.' });
+        return res.status(429).json({ success: false, message: 'Recibimos varios envíos seguidos. Espera unos minutos.' });
     }
 
     // El esquema del CRM es estricto (rechaza claves que no conoce): `atribucion` y `tracking.metaConsent` no viajan,
@@ -1009,10 +1022,10 @@ app.post('/api/cotizaciones/pyme', async (req, res) => {
             }
         }
         if (status === 400) {
-            return res.status(400).json({ success: false, message: 'Hay datos que el sistema no pudo validar. Revisa el formulario o escríbenos por WhatsApp.' });
+            return res.status(400).json({ success: false, message: 'Hay datos que el sistema no pudo validar. Revisa el formulario.' });
         }
         // 401/403/404/5xx del CRM o timeout: es un problema nuestro, no del cliente.
-        return res.status(502).json({ success: false, message: 'No pudimos registrar tus antecedentes en este momento. Intenta de nuevo o escríbenos por WhatsApp.' });
+        return res.status(502).json({ success: false, message: 'No pudimos registrar tus antecedentes en este momento.' });
     }
 });
 

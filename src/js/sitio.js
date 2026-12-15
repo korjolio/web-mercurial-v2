@@ -217,7 +217,10 @@
         extras.forEach(i => { i.required = nuevo; i.disabled = !nuevo; limpiar(i); });
         if (enfocar) (nuevo ? extras[0] : pat).focus();
       };
-      swNuevo.addEventListener('change', () => aplicar(true));
+      // El foco pasa al campo siguiente solo con clic o toque; con teclado (Espacio) queda en el interruptor.
+      let conPuntero = false;
+      swNuevo.closest('label').addEventListener('pointerdown', () => { conPuntero = true; });
+      swNuevo.addEventListener('change', () => { aplicar(conPuntero); conPuntero = false; });
       aplicar(false);
     }
     if (grupo) grupo.addEventListener('change', () => { grupo.classList.remove('is-error'); $('.t-error-msg', grupo).textContent = ''; });
@@ -264,7 +267,7 @@
         const j = await r.json().catch(() => ({}));
         ok = r.ok && j.success; mensaje = j.message || ''; camposServidor = Array.isArray(j.fields) ? j.fields : [];
       } catch (err) {
-        mensaje = err.name === 'AbortError' ? 'No pudimos confirmar el envío. Intenta de nuevo o escríbenos por WhatsApp.' : '';
+        mensaje = err.name === 'AbortError' ? 'No pudimos confirmar el envío.' : '';
       } finally { clearTimeout(reloj); }
       // Errores por campo que devuelve el servidor: se marcan en el control correspondiente.
       enviar.disabled = false;
@@ -276,16 +279,17 @@
       enviar.disabled = false;
       if (!ok) {
         textoSuave(etiqueta, textoBoton);
-        const txt = mensaje || 'No pudimos enviar tu mensaje. Intenta de nuevo o escríbenos por WhatsApp.';
+        // Solo la causa: el .aviso agrega «Intenta de nuevo o escríbenos por WhatsApp» y las barras, «Abrir WhatsApp».
+        const txt = mensaje || 'No pudimos enviar tu mensaje.';
         if (aviso) { $('.aviso-txt', aviso).textContent = txt; aviso.hidden = false; }
         if (errBarra) {
           // Barras «Solicitar una llamada»: sin .aviso, así que el error ofrece WhatsApp con un enlace real, con el
           // seguro elegido en el texto (atribucion.js le agrega la referencia de campaña al hacer clic).
-          errBarra.textContent = txt + ' ';
+          errBarra.textContent = txt + ' Intenta de nuevo o ';
           const a = document.createElement('a');
           a.href = WA + '?text=' + encodeURIComponent(`Hola Mercurial, quiero cotizar un seguro de ${String(datos.seguro || 'empresa').toLowerCase()}${datos.empresa ? ' para ' + String(datos.empresa).trim().slice(0, 80) : ''}.`);
-          a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Abrir WhatsApp';
-          errBarra.append(a);
+          a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'escríbenos por WhatsApp';
+          errBarra.append(a, '.');
         }
         if (estado) estado.textContent = '';
         return;
@@ -322,7 +326,6 @@
           const u = atrib ? atrib.ultimo() : {};
           const ref = ['utm_source', 'utm_content'].map(k => String(u[k] || '').replace(/[^A-Za-z0-9_-]+/g, '-').slice(0, 60)).filter(Boolean).join('/');
           const txt = `Hola Mercurial, soy ${String(datos.nombre || '').trim().slice(0, 80)}. Ya dejé mis datos en el sitio y quiero recibir la cotización de mi seguro de auto`
-            + (datos.ref === 'PROMO-AUTO' ? ' con la promoción del mes' : '')
             + (datos.auto_nuevo === 'si'
               ? `. Aún no tengo la patente: ${[datos.marca, datos.modelo, datos.anio].map(v => String(v || '').trim()).join(' ').slice(0, 100)}.`
               : `. Patente: ${String(datos.patente || '').toUpperCase().replace(/[^A-Z0-9]/g, '')}.`) + (ref ? ` (ref: ${ref})` : '');
@@ -465,10 +468,11 @@
     const { mover, angosto } = ctx.conditions;
     if (!mover) return;
     if ($('.panel')) {
-      const entrada = gsap.timeline({ defaults: { ease: 'power3.out' } })
-        .from('.panel > img', { scale: 1.08, duration: 1.4, ease: 'power2.out' }, 0)
-        .from('.panel .txt > *', { y: 18, autoAlpha: 0, duration: 0.7, stagger: 0.07 }, 0.1)
-        .from('.barra .caja', { y: 24, duration: 0.7 }, 0.3);
+      const entrada = gsap.timeline({ defaults: { ease: 'power3.out' } });
+      const foto = $$('.panel > img, .panel > picture > img'), txt = $$('.panel .txt > *'), caja = $('.barra .caja');
+      if (foto.length) entrada.from(foto, { scale: 1.08, duration: 1.4, ease: 'power2.out' }, 0);
+      if (txt.length) entrada.from(txt, { y: 18, autoAlpha: 0, duration: 0.7, stagger: 0.07 }, 0.1);
+      if (caja) entrada.from(caja, { y: 24, duration: 0.7 }, 0.3);
       ScrollTrigger.create({ trigger: '.panel', start: 'top bottom', end: 'bottom top', onEnterBack: () => entrada.restart() });
     }
     const revelar = $$('.rapido, .tarjeta, .dato, .paso, .cabeza > *, .contacto .lado > *, .bloque, .pregunta');

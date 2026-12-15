@@ -1,0 +1,103 @@
+{
+  "consola": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "desborde": {
+    "comex-desktop": 0,
+    "comex-movil": 0
+  },
+  "B2-desktop": [
+    "GSAP target .panel > img not found. https://gsap.com",
+    "GSAP target  not found. https://gsap.com",
+    "GSAP target .panel > img not found. https://gsap.com",
+    "GSAP target  not found. https://gsap.com",
+    "GSAP target .barra .caja not found. https://gsap.com",
+    "GSAP target  not found. https://gsap.com"
+  ],
+  "B8-desktop": {
+    "meta": "Seguro de auto con cobertura completa, pérdida total o responsabilidad civil. Elige deducible y taller, y déjanos tu patente para cotizar.",
+    "paso1": "Con tu nombre, tu RUT, tu comuna y un teléfono. Toma menos de un minuto."
+  },
+  "B15a-desktop": [
+    "Desgravamen hipotecarioAlternativas para tu crédito hipotecario",
+    "Desgravamen hipotecario",
+    "Desgravamen hipotecario"
+  ],
+  "B9-desktop": {
+    "foco": "marca",
+    "altoSwitch": 26
+  },
+  "B1-desktop": "El formulario no está disponible en este momento. Escríbenos por WhatsApp. Intenta de nuevo o escríbenos por WhatsApp; no perdiste lo que escribiste.",
+  "B11-desktop": {
+    "/": "(sin texto)",
+    "/seguros/flotas": "(sin texto)",
+    "/seguros/transporte": "(sin texto)",
+    "/seguros/incendio": "(sin texto)",
+    "/seguros/colectivos-de-salud": "(sin texto)"
+  },
+  "B12-titulo/": "Mercurial Corredores de Seguros | Seguros para empresas en Chile",
+  "B12-titulo/seguros/flotas": "Seguro de flotas para empresas | Mercurial Corredores de Seguros",
+  "B12-titulo/seguros/transporte": "Seguro de transporte de carga | Mercurial Corredores de Seguros",
+  "B12-titulo/seguros/incendio": "Seguro de incendio para empresas y pymes | Mercurial",
+  "B12-titulo/seguros/colectivos-de-salud": "Seguro colectivo de salud para empresas | Mercurial",
+  "B16-desktop": 224,
+  "B13-desktop": {
+    "gtm": false
+  },
+  "B7-desktop": 5,
+  "M11-enter-desktop": {
+    "errorDeEnvio": true,
+    "comuna": "provi"
+  },
+  "M11-aria-desktop": {
+    "activedescendant": null,
+    "opcion": null
+  },
+  "B2-movil": [
+    "GSAP target .panel > img not found. https://gsap.com",
+    "GSAP target  not found. https://gsap.com",
+    "GSAP target .panel > img not found. https://gsap.com",
+    "GSAP target  not found. https://gsap.com",
+    "GSAP target .barra .caja not found. https://gsap.com",
+    "GSAP target  not found. https://gsap.com"
+  ],
+  "B8-movil": {
+    "meta": "Seguro de auto con cobertura completa, pérdida total o responsabilidad civil. Elige deducible y taller, y déjanos tu patente para cotizar.",
+    "paso1": "Con tu nombre, tu RUT, tu comuna y un teléfono. Toma menos de un minuto."
+  },
+  "B15a-movil": [
+    "Desgravamen hipotecarioAlternativas para tu crédito hipotecario",
+    "Desgravamen hipotecario",
+    "Desgravamen hipotecario"
+  ],
+  "B9-movil": {
+    "foco": "marca",
+    "altoSwitch": 26
+  },
+  "B1-movil": "El formulario no está disponible en este momento. Escríbenos por WhatsApp. Intenta de nuevo o escríbenos por WhatsApp; no perdiste lo que escribiste.",
+  "B11-movil": {
+    "/": "(sin texto)",
+    "/seguros/flotas": "(sin texto)",
+    "/seguros/transporte": "(sin texto)",
+    "/seguros/incendio": "(sin texto)",
+    "/seguros/colectivos-de-salud": "(sin texto)"
+  },
+  "B16-movil": 224,
+  "B13-movil": {
+    "gtm": false
+  },
+  "B7-movil": 5,
+  "M11-enter-movil": {
+    "errorDeEnvio": true,
+    "comuna": "provi"
+  },
+  "M11-aria-movil": {
+    "activedescendant": null,
+    "opcion": null
+  },
+  "B12-B13 /terminos/": "200",
+  "B12-B13 /Consultas-y-Reclamos": "200",
+  "B12-B13 /SEGUROS/Flotas?utm_source=qa": "200",
+  "B12-B13 /apple-touch-icon.png": "404"
+}
