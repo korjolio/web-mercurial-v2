@@ -112,7 +112,11 @@
   $$('[data-interes]').forEach(a => a.addEventListener('click', () => marcarSeguro(a.dataset.interes)));
 
   /* Formularios → /api/contacto */
-  const telValido = v => v.replace(/\D/g, '').replace(/^56/, '').length === 9;
+  // Celular chileno (todos los formularios responden por WhatsApp o llaman a ese número): 9 dígitos que empiezan con 9,
+  // con o sin +56. Mismo criterio que el servidor (server.js, celOk) y que el motor de leads, que rechaza los fijos.
+  const telValido = v => /^9\d{8}$/.test(v.replace(/\D/g, '').replace(/^56(?=\d{9}$)/, ''));
+  const MSG_CEL = 'Revisa el celular: 9 dígitos que empiezan con 9, por ejemplo +56 9 1234 5678.';
+  const WA = 'https://wa.me/56939319546';
   const correoValido = v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
   // RUT chileno: 7 u 8 dígitos más el dígito verificador (módulo 11). Se acepta con o sin puntos y guion.
   const rutLimpio = v => v.replace(/[^0-9kK]/g, '').toUpperCase();
@@ -160,8 +164,10 @@
   const marcar = (inp, msg) => {
     const c = contenedor(inp); if (!c) return;
     c.classList.add('is-error'); inp.setAttribute('aria-invalid', 'true');
-    const m = $('.t-error-msg', c); if (m) m.textContent = msg || inp.dataset.msg || 'Revisa este campo.';
-    sacudir(inp.closest('.celda') || inp);
+    const m = $('.t-error-msg', c); if (m) m.textContent = msg || inp.dataset.msg || (inp.type === 'tel' ? MSG_CEL : 'Revisa este campo.');
+    // Un <select> con el desplegable del sitio está oculto: se sacude el botón que lo reemplaza.
+    const visible = inp.tagName === 'SELECT' && inp.nextElementSibling && inp.nextElementSibling.classList.contains('sel-btn') ? inp.nextElementSibling : inp;
+    sacudir(inp.closest('.celda') || visible);
   };
   const limpiar = inp => {
     const c = contenedor(inp); if (!c) return;
@@ -184,7 +190,9 @@
     const estado = $('.estado', caja);
     const exito = $('.exito', caja);
     const grupo = $('.grupo', form);
-    const campos = $$('input:not([type="radio"]):not([name="sitio_web"]), textarea', form);
+    // Los <select> obligatorios también se validan aquí (antes desgravamen y póliza anual tenían su propia validación,
+    // que cortaba esta y mostraba los errores en dos rondas).
+    const campos = $$('input:not([type="radio"]):not([type="hidden"]):not([name="sitio_web"]), textarea, select[required]', form);
 
     campos.forEach(i => {
       i.addEventListener('input', () => valido(i) && limpiar(i));
@@ -221,7 +229,9 @@
       malos.forEach(i => marcar(i));
       const sinSeguro = grupo && !$('input[name="seguro"]:checked', form);
       if (sinSeguro) { grupo.classList.add('is-error'); $('.t-error-msg', grupo).textContent = 'Elige el seguro que te interesa.'; sacudir($('.opciones', grupo)); }
-      if (errBarra) errBarra.textContent = malos.length ? 'Revisa los campos marcados: ' + malos.map(i => $(`label[for="${i.id}"]`).textContent.toLowerCase()).join(' y ') + '.' : '';
+      // Barras: el aviso nombra los campos y, si es el celular, explica el formato.
+      if (errBarra) errBarra.textContent = malos.length ? 'Revisa los campos marcados: ' + malos.map(i => $(`label[for="${i.id}"]`).textContent.toLowerCase()).join(' y ') + '.'
+        + (malos.some(i => i.type === 'tel') ? ' ' + MSG_CEL : '') : '';
       if (malos.length || sinSeguro) {
         (malos[0] || $('input[name="seguro"]', form)).focus();
         if (estado) estado.textContent = 'Revisa los campos marcados.';
@@ -268,7 +278,15 @@
         textoSuave(etiqueta, textoBoton);
         const txt = mensaje || 'No pudimos enviar tu mensaje. Intenta de nuevo o escríbenos por WhatsApp.';
         if (aviso) { $('.aviso-txt', aviso).textContent = txt; aviso.hidden = false; }
-        if (errBarra) errBarra.textContent = txt;
+        if (errBarra) {
+          // Barras «Solicitar una llamada»: sin .aviso, así que el error ofrece WhatsApp con un enlace real, con el
+          // seguro elegido en el texto (atribucion.js le agrega la referencia de campaña al hacer clic).
+          errBarra.textContent = txt + ' ';
+          const a = document.createElement('a');
+          a.href = WA + '?text=' + encodeURIComponent(`Hola Mercurial, quiero cotizar un seguro de ${String(datos.seguro || 'empresa').toLowerCase()}${datos.empresa ? ' para ' + String(datos.empresa).trim().slice(0, 80) : ''}.`);
+          a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Abrir WhatsApp';
+          errBarra.append(a);
+        }
         if (estado) estado.textContent = '';
         return;
       }

@@ -142,7 +142,7 @@
   }
   </script>
   <!-- Atribución de leads (UTM, clics de anuncios, referencia; ver src/js/atribucion.js): antes de sitio.js -->
-  <script src="/src/js/atribucion.js?v=1"></script>
+  <script src="/src/js/atribucion.js?v=2"></script>
 </head>
 
 <body class="mc-marco">
@@ -253,7 +253,7 @@
         <form class="linea" data-envio="cotizacion" data-errores="b-err" novalidate>
           <input type="hidden" name="seguro" value="Incendio">
           <div class="celda"><label for="b-empresa">Empresa</label><input id="b-empresa" name="empresa" placeholder="Nombre de la empresa" autocomplete="organization" maxlength="160" aria-describedby="b-err" required></div>
-          <div class="celda"><label for="b-tel">Teléfono</label><input id="b-tel" name="telefono" type="tel" inputmode="tel" placeholder="+56 9 1234 5678" autocomplete="tel" maxlength="20" aria-describedby="b-err" required></div>
+          <div class="celda"><label for="b-tel">Celular</label><input id="b-tel" name="telefono" type="tel" inputmode="tel" placeholder="+56 9 1234 5678" autocomplete="tel" maxlength="20" aria-describedby="b-err" required data-tipo="tel" data-msg="Revisa el celular: 9 dígitos que empiezan con 9, por ejemplo +56 9 1234 5678."></div>
           <div class="trampa" aria-hidden="true"><label for="b-sitio">No llenar</label><input id="b-sitio" name="sitio_web" tabindex="-1" autocomplete="off"></div>
           <button class="btn btn-azul" type="submit"><span class="letra">Solicitar una llamada</span> <svg class="ico" aria-hidden="true"><use href="#der"/></svg></button>
         </form>
@@ -311,7 +311,7 @@
 
   <script src="/src/vendor/gsap.min.js"></script>
   <script src="/src/vendor/ScrollTrigger.min.js"></script>
-  <script src="/src/js/sitio.js?v=20261215"></script>
+  <script src="/src/js/sitio.js?v=20261216"></script>
 </body>
 
 </html>

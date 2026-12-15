@@ -88,3 +88,10 @@ test('correo con tilde o con «..»: 400 en la web (el CRM lo rechazaría) y no 
     assert.equal(crmRecibidos, antes, email);
   }
 });
+
+test('celular: un fijo → 400 en contact.phone (QA A3)', async () => {
+  crmStatus = 201;
+  const r = await enviar(lead({ contact: { firstName: 'Prueba', lastName: 'Automática', email: 'prueba@example.com', phone: '22345678' } }));
+  assert.equal(r.status, 400);
+  assert.deepEqual(r.body.fields, ['contact.phone']);
+});

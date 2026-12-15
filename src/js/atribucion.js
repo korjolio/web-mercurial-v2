@@ -15,7 +15,8 @@
  *   - paraEnvio(): { ultimo, primero } para mandar con los formularios (server.js valida y normaliza).
  *   - ultimo(): el último toque (o {}).
  *   - ref(): referencia corta «ref: fuente/campaña · /ruta» que se agrega a los enlaces de WhatsApp y correo.
- * Además, al hacer clic en un enlace wa.me o mailto: simple, le agrega esa referencia (si no trae una).
+ * Además, al hacer clic en un enlace wa.me o mailto: simple, le agrega esa referencia (si no trae una), y cada clic a
+ * WhatsApp empuja el evento whatsapp_contact al dataLayer (GTM/GA4).
  *
  * Va en el <head> de todas las páginas, antes de sitio.js y cotizar-pyme.js. No usa cookies de terceros ni
  * manda nada por sí mismo: los datos solo salen con un formulario o un mensaje que la persona envía.
@@ -159,7 +160,14 @@
   ['click', 'auxclick', 'contextmenu'].forEach(function (tipo) {
     document.addEventListener(tipo, function (e) {
       var a = e.target && e.target.closest && e.target.closest('a[href]');
-      if (a) marcarEnlace(a, atrib.ref(location.pathname));
+      if (!a) return;
+      marcarEnlace(a, atrib.ref(location.pathname));
+      // WhatsApp es el canal principal: cada clic (no el menú contextual) empuja whatsapp_contact, que GTM ya espera
+      // para la etiqueta GA4 del mismo nombre. /wa/desgravamen es la redirección a wa.me de la campaña de Meta.
+      if (tipo !== 'contextmenu' && /^(https:\/\/(wa\.me|api\.whatsapp\.com)\/|\/wa\/)/i.test(a.getAttribute('href') || '')) {
+        window.dataLayer = window.dataLayer || [];
+        window.dataLayer.push({ event: 'whatsapp_contact', contact_method: 'whatsapp', conversion_type: 'contact', page_path: location.pathname });
+      }
     }, true);
   });
 })();

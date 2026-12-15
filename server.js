@@ -473,27 +473,28 @@ function contactoPermitido(ip) {
 const atribucion = require('./atribucion');
 const { paginaLimpia } = atribucion;
 
+// Mismo criterio que el motor de leads (telefono_e164): celular chileno, 9 dígitos que parten con 9, con o sin 56.
+// Todos los formularios lo exigen (QA 15-12-2026): el motor rechaza (422) los fijos y el lead no llegaba a Chatwoot.
+const celOk = v => typeof v === 'string' && v.length <= 20 && /^9\d{8}$/.test(v.replace(/\D/g, '').replace(/^56(?=\d{9}$)/, ''));
+
 function validarContacto(b) {
     const errors = [];
     const txt = (v, max) => typeof v === 'string' && v.trim().length > 0 && v.trim().length <= max;
     const optTxt = (v, max) => v === undefined || v === '' || (typeof v === 'string' && v.length <= max);
-    const telOk = v => typeof v === 'string' && v.replace(/\D/g, '').replace(/^56/, '').length === 9;
     const correoOk = v => typeof v === 'string' && v.length <= 120 && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim());
-    // Mismo criterio que el motor de leads (telefono_e164): celular chileno, 9 dígitos que parten con 9, con o sin 56.
-    const celOk = v => typeof v === 'string' && /^9\d{8}$/.test(v.replace(/\D/g, '').replace(/^56(?=\d{9}$)/, ''));
 
     if (!b || typeof b !== 'object' || !TIPOS_CONTACTO[b.tipo]) return ['tipo'];
     if (b.tipo === 'cotizacion') {
         if (!SEGUROS_CONTACTO.includes(b.seguro)) errors.push('seguro');
         if (!txt(b.empresa, 160)) errors.push('empresa');
-        if (!telOk(b.telefono)) errors.push('telefono');
+        if (!celOk(b.telefono)) errors.push('telefono');
         // La barra de la portada pide solo seguro, empresa y teléfono; el formulario completo suma nombre y correo.
         if (!optTxt(b.nombre, 120)) errors.push('nombre');
         if (b.correo && !correoOk(b.correo)) errors.push('correo');
     } else if (b.tipo === 'carga') {
         if (!txt(b.empresa, 160)) errors.push('empresa');
         if (!txt(b.nombre, 120)) errors.push('nombre');
-        if (!telOk(b.telefono)) errors.push('telefono');
+        if (!celOk(b.telefono)) errors.push('telefono');
         if (b.correo && !correoOk(b.correo)) errors.push('correo');
         if (!OPERACIONES_CARGA.includes(b.operacion)) errors.push('operacion');
         if (!EMBARQUES_CARGA.includes(b.embarques)) errors.push('embarques');
@@ -506,7 +507,7 @@ function validarContacto(b) {
         // Landing corta del anuncio: solo lo necesario para escribirle por WhatsApp.
         if (!txt(b.empresa, 160)) errors.push('empresa');
         if (!txt(b.nombre, 120)) errors.push('nombre');
-        if (!telOk(b.telefono)) errors.push('telefono');
+        if (!celOk(b.telefono)) errors.push('telefono');
         if (!OPERACIONES_CERTIFICADO.includes(b.operacion)) errors.push('operacion');
         if (!correoOk(b.correo)) errors.push('correo');
         const v = valorUsd(b.valor_mercaderia);
@@ -519,7 +520,7 @@ function validarContacto(b) {
         if (!txt(b.nombre, 120)) errors.push('nombre');
         if (!rutOk(b.rut)) errors.push('rut');
         if (!comunaOficial(b.comuna)) errors.push('comuna');
-        if (!telOk(b.telefono)) errors.push('telefono');
+        if (!celOk(b.telefono)) errors.push('telefono');
         if (b.auto_nuevo === 'si') {
             if (!txt(b.marca, 40)) errors.push('marca');
             if (!txt(b.modelo, 60)) errors.push('modelo');
@@ -528,7 +529,7 @@ function validarContacto(b) {
         if (!correoOk(b.correo)) errors.push('correo');
     } else if (b.tipo === 'desgravamen') {
         if (!txt(b.nombre, 120)) errors.push('nombre');
-        if (!telOk(b.telefono)) errors.push('telefono');
+        if (!celOk(b.telefono)) errors.push('telefono');
         if (b.correo && !correoOk(b.correo)) errors.push('correo');
         if (!SITUACIONES_CREDITO.includes(b.situacion)) errors.push('situacion');
         if (!RECHAZOS_DESGRAVAMEN.includes(b.rechazo)) errors.push('rechazo');
@@ -739,10 +740,12 @@ async function procesarContacto(req, b, at) {
                 datos: Object.fromEntries(Object.entries({
                     tipo, seguro: b.seguro || '', empresa: limpio(b.empresa), banco: limpio(b.banco),
                     situacion: b.situacion || '', rechazo: b.rechazo || '', capital: b.capital || '',
+                    // Campaña de Meta de desgravamen (lista blanca): queda en el lead del motor, no solo en el correo.
+                    ref: b.tipo === 'desgravamen' && b.ref === 'DH-META' ? 'DH-META' : '',
                     mensaje: limpio(b.mensaje).slice(0, 1000)
                 }).filter(([, v]) => v).concat(Object.entries(origenMotor.datos))),
                 ...origenMotor.arriba,
-                procedencia: `Formulario web (${tipo}${b.seguro ? ' ' + b.seguro : ''})`,
+                procedencia: `Formulario web (${tipo}${b.seguro ? ' ' + b.seguro : ''})${b.tipo === 'desgravamen' && b.ref === 'DH-META' ? ' · anuncio de Meta (ref: DH-META)' : ''}`,
                 pagina: paginaLimpia(b.pagina)
             });
             enMotor = r.entregado;
@@ -881,7 +884,7 @@ function validarCotizacionPyme(body) {
     if (!str(contact.firstName, 80)) errors.push('contact.firstName');
     if (!str(contact.lastName, 80)) errors.push('contact.lastName');
     if (!str(contact.email, 120) || !correoCrmOk(contact.email.trim())) errors.push('contact.email');
-    if (!str(contact.phone, 20) || contact.phone.replace(/\D/g, '').length < 8) errors.push('contact.phone');
+    if (!str(contact.phone, 20) || !celOk(contact.phone)) errors.push('contact.phone');
 
     if (!inList(holder.personType, PYME_CATALOGOS.tipoPersona)) errors.push('holder.personType');
     if (!str(holder.rut, 12) || !/^[0-9.]{7,11}-[0-9kK]$/.test(holder.rut.trim())) errors.push('holder.rut');
