@@ -1,0 +1,110 @@
+[
+  {
+    "etapa": "antes",
+    "pagina": "/",
+    "vista": "desktop",
+    "boton": "Solicitar una llamada",
+    "apoyo": "Te llamamos para comparar alternativas de distintas compañías de seguros",
+    "desborde": false,
+    "erroresConsola": []
+  },
+  {
+    "etapa": "antes",
+    "pagina": "/seguros/flotas",
+    "vista": "desktop",
+    "boton": "Solicitar una llamada",
+    "apoyo": "Te llamamos para comparar alternativas de distintas compañías de seguros",
+    "desborde": false,
+    "erroresConsola": []
+  },
+  {
+    "etapa": "antes",
+    "pagina": "/seguros/transporte",
+    "vista": "desktop",
+    "boton": "Solicitar una llamada",
+    "apoyo": "Te llamamos para comparar alternativas de distintas compañías de seguros",
+    "desborde": false,
+    "erroresConsola": []
+  },
+  {
+    "etapa": "antes",
+    "pagina": "/seguros/incendio",
+    "vista": "desktop",
+    "boton": "Solicitar una llamada",
+    "apoyo": "Te llamamos para comparar alternativas de distintas compañías de seguros",
+    "desborde": false,
+    "erroresConsola": []
+  },
+  {
+    "etapa": "antes",
+    "pagina": "/seguros/colectivos-de-salud",
+    "vista": "desktop",
+    "boton": "Solicitar una llamada",
+    "apoyo": "Te llamamos para comparar alternativas de distintas compañías de seguros",
+    "desborde": false,
+    "erroresConsola": []
+  },
+  {
+    "etapa": "antes",
+    "pagina": "/seguros/responsabilidad-civil",
+    "vista": "desktop",
+    "boton": "Solicitar una llamada",
+    "apoyo": "Te llamamos para comparar alternativas de distintas compañías de seguros",
+    "desborde": false,
+    "erroresConsola": []
+  },
+  {
+    "etapa": "antes",
+    "pagina": "/",
+    "vista": "movil",
+    "boton": "Solicitar una llamada",
+    "apoyo": "Te llamamos para comparar alternativas de distintas compañías de seguros",
+    "desborde": false,
+    "erroresConsola": []
+  },
+  {
+    "etapa": "antes",
+    "pagina": "/seguros/flotas",
+    "vista": "movil",
+    "boton": "Solicitar una llamada",
+    "apoyo": "Te llamamos para comparar alternativas de distintas compañías de seguros",
+    "desborde": false,
+    "erroresConsola": []
+  },
+  {
+    "etapa": "antes",
+    "pagina": "/seguros/transporte",
+    "vista": "movil",
+    "boton": "Solicitar una llamada",
+    "apoyo": "Te llamamos para comparar alternativas de distintas compañías de seguros",
+    "desborde": false,
+    "erroresConsola": []
+  },
+  {
+    "etapa": "antes",
+    "pagina": "/seguros/incendio",
+    "vista": "movil",
+    "boton": "Solicitar una llamada",
+    "apoyo": "Te llamamos para comparar alternativas de distintas compañías de seguros",
+    "desborde": false,
+    "erroresConsola": []
+  },
+  {
+    "etapa": "antes",
+    "pagina": "/seguros/colectivos-de-salud",
+    "vista": "movil",
+    "boton": "Solicitar una llamada",
+    "apoyo": "Te llamamos para comparar alternativas de distintas compañías de seguros",
+    "desborde": false,
+    "erroresConsola": []
+  },
+  {
+    "etapa": "antes",
+    "pagina": "/seguros/responsabilidad-civil",
+    "vista": "movil",
+    "boton": "Solicitar una llamada",
+    "apoyo": "Te llamamos para comparar alternativas de distintas compañías de seguros",
+    "desborde": false,
+    "erroresConsola": []
+  }
+]

@@ -283,7 +283,7 @@
         const txt = mensaje || 'No pudimos enviar tu mensaje.';
         if (aviso) { $('.aviso-txt', aviso).textContent = txt; aviso.hidden = false; }
         if (errBarra) {
-          // Barras «Solicitar una llamada»: sin .aviso, así que el error ofrece WhatsApp con un enlace real, con el
+          // Barras «Quiero que me contacten»: sin .aviso, así que el error ofrece WhatsApp con un enlace real, con el
           // seguro elegido en el texto (atribucion.js le agrega la referencia de campaña al hacer clic).
           errBarra.textContent = txt + ' Intenta de nuevo o ';
           const a = document.createElement('a');
