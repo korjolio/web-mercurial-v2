@@ -52,7 +52,11 @@ input[type=number]::-webkit-outer-spin-button, input[type=number]::-webkit-inner
 .cp-seg label + label { border-left: 1px solid var(--c-border); }
 .cp-seg input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
 .cp-seg label:has(input:checked) { background: var(--c-primary); color: #fff; }
-.cp-seg label:has(input:focus-visible) { box-shadow: inset 0 0 0 2px rgba(35, 153, 198, 0.5); }
+.cp-seg label:has(input:focus-visible) { box-shadow: none; outline: 2px solid #0d2340; outline-offset: -3px; }
+/* Dentro de un campo (Tipo de persona) el segmentado llena la columna en dos mitades y mide lo mismo que un
+   .input-field (50,8 px); antes sobraba una franja blanca a la derecha y quedaba 3 px más bajo que el RUT. */
+.cp-field > .cp-seg { min-height: 3.175rem; }
+.cp-field > .cp-seg label { flex: 1 1 0; display: flex; align-items: center; justify-content: center; text-align: center; padding: 0.55rem 0.75rem; line-height: 1.25; }
 
 .cp-question { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1.5rem; padding: 1rem 1.25rem; background: #fffbea; border: 1px solid #f6e7a6; border-radius: 8px; }
 .cp-question p { font-size: 0.92rem; color: var(--c-gray-dark); font-weight: 500; flex: 1 1 260px; }

@@ -1,0 +1,185 @@
+{
+  "consola": [],
+  "A1": {
+    "desktop": {
+      "contenedor": 279,
+      "botones": 277,
+      "alto": 50.8,
+      "altoRut": 50.8,
+      "desborde": 0
+    },
+    "movil": {
+      "contenedor": 300,
+      "botones": 298,
+      "alto": 50.8,
+      "altoRut": 50.8,
+      "desborde": 0
+    }
+  },
+  "C1-desktop": {
+    "valores": [
+      "2.000.000",
+      "15.000"
+    ],
+    "envio": {
+      "modal": "Antecedentes recibidos",
+      "error": null
+    },
+    "amounts": {
+      "building": 2000000,
+      "contents": 15000,
+      "liability": 500,
+      "glass": 50,
+      "accidentalDeath": 250
+    }
+  },
+  "C2-desktop": {
+    "selects": {
+      "tipo_ubicacion": "",
+      "muro": "",
+      "techo": "",
+      "antiguedad": "",
+      "m_rc": "500",
+      "m_cristales": "50",
+      "m_accidentes": "250",
+      "x_dinero": "0",
+      "x_remesa": "0",
+      "x_politicos": "NO",
+      "x_periodo": "3 Meses",
+      "x_alimentos": "NO",
+      "x_averia": "NO",
+      "x_terrorismo": "NO"
+    },
+    "comuna": "",
+    "coberturasAbiertas": false,
+    "segundoEnvioSinDatosSalio": false,
+    "errorVisible": true
+  },
+  "C3-correo-tilde-desktop": {
+    "modal": "",
+    "error": "Revisa los campos marcados en rojo.",
+    "campoCorreoMarcado": true,
+    "mensajeCorreo": "Revisa tu correo: sin tildes ni ñ, por ejemplo nombre@empresa.cl."
+  },
+  "C3-crm-caido-desktop": {
+    "modal": "Antecedentes recibidos",
+    "error": null
+  },
+  "desborde-pyme-desktop": 0,
+  "C1-movil": {
+    "valores": [
+      "2.000.000",
+      "15.000"
+    ],
+    "envio": {
+      "modal": "Antecedentes recibidos",
+      "error": null
+    },
+    "amounts": {
+      "building": 2000000,
+      "contents": 15000,
+      "liability": 500,
+      "glass": 50,
+      "accidentalDeath": 250
+    }
+  },
+  "C2-movil": {
+    "selects": {
+      "tipo_ubicacion": "",
+      "muro": "",
+      "techo": "",
+      "antiguedad": "",
+      "m_rc": "500",
+      "m_cristales": "50",
+      "m_accidentes": "250",
+      "x_dinero": "0",
+      "x_remesa": "0",
+      "x_politicos": "NO",
+      "x_periodo": "3 Meses",
+      "x_alimentos": "NO",
+      "x_averia": "NO",
+      "x_terrorismo": "NO"
+    },
+    "comuna": "",
+    "coberturasAbiertas": false,
+    "segundoEnvioSinDatosSalio": false,
+    "errorVisible": true
+  },
+  "C3-correo-tilde-movil": {
+    "modal": "",
+    "error": "Revisa los campos marcados en rojo.",
+    "campoCorreoMarcado": true,
+    "mensajeCorreo": "Revisa tu correo: sin tildes ni ñ, por ejemplo nombre@empresa.cl."
+  },
+  "C3-crm-caido-movil": {
+    "modal": "Antecedentes recibidos",
+    "error": null
+  },
+  "desborde-pyme-movil": 0,
+  "C4-reclamo-desktop": [
+    {
+      "event": "reclamo_enviado",
+      "form_tipo": "reclamo",
+      "form_seguro": "",
+      "form_type": "reclamo",
+      "insurance_type": "reclamo",
+      "submission_method": "formulario",
+      "has_company": false,
+      "has_message": true
+    }
+  ],
+  "C4-consulta-desktop": [
+    {
+      "event": "formulario_enviado",
+      "form_tipo": "consulta",
+      "form_seguro": "",
+      "form_type": "consulta",
+      "insurance_type": "consulta",
+      "submission_method": "formulario",
+      "has_company": false,
+      "has_message": true
+    }
+  ],
+  "C4-reclamo-movil": [
+    {
+      "event": "reclamo_enviado",
+      "form_tipo": "reclamo",
+      "form_seguro": "",
+      "form_type": "reclamo",
+      "insurance_type": "reclamo",
+      "submission_method": "formulario",
+      "has_company": false,
+      "has_message": true
+    }
+  ],
+  "C4-consulta-movil": [
+    {
+      "event": "formulario_enviado",
+      "form_tipo": "consulta",
+      "form_seguro": "",
+      "form_type": "consulta",
+      "insurance_type": "consulta",
+      "submission_method": "formulario",
+      "has_company": false,
+      "has_message": true
+    }
+  ],
+  "A2": {
+    "estados": [
+      400,
+      400,
+      400,
+      400,
+      400,
+      200
+    ]
+  },
+  "A2-patente-desktop": {
+    "llegoAlServidor": false,
+    "mensaje": "Revisa la patente: son 6 caracteres, por ejemplo ABCD12."
+  },
+  "A2-patente-movil": {
+    "llegoAlServidor": false,
+    "mensaje": "Revisa la patente: son 6 caracteres, por ejemplo ABCD12."
+  }
+}

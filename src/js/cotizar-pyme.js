@@ -36,6 +36,10 @@ document.addEventListener('DOMContentLoaded', () => {
         if (msg) { const e = f.querySelector('.cp-error'); if (e) e.textContent = msg; }
     };
     const clearError = (el) => { const f = fieldOf(el); if (f) f.classList.remove('has-error'); };
+    // Texto original de cada error: validate() lo restaura, así un mensaje puntual no queda pegado en el campo.
+    form.querySelectorAll('.cp-error').forEach((e) => { e.dataset.base = e.textContent; });
+    // Correo: misma regla que el CRM (zod .email()); sin ella el CRM rechaza el lead (p. ej. con tildes o «..»).
+    const correoValido = (v) => /^(?!\.)(?!.*\.\.)([A-Z0-9_'+\-\.]*)[A-Z0-9_+-]@([A-Z0-9][A-Z0-9\-]*\.)+[A-Z]{2,}$/i.test(v);
     const isVisible = (el) => !!(el && el.offsetParent !== null && !el.closest('.hidden'));
 
     // --- Catálogos → selects ---
@@ -45,7 +49,8 @@ document.addEventListener('DOMContentLoaded', () => {
         sel.innerHTML = '';
         if (def === undefined) {
             const ph = document.createElement('option');
-            ph.value = ''; ph.textContent = 'Selecciona…'; ph.disabled = true; ph.selected = true;
+            // defaultSelected: form.reset() vuelve a esta opción (con solo .selected volvía a la primera habilitada).
+            ph.value = ''; ph.textContent = 'Selecciona…'; ph.disabled = true; ph.defaultSelected = ph.selected = true;
             sel.appendChild(ph);
             sel.classList.add('is-placeholder');
             sel.addEventListener('change', () => sel.classList.toggle('is-placeholder', !sel.value));
@@ -54,7 +59,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const o = document.createElement('option');
             o.value = String(v);
             o.textContent = String(v);
-            if (def !== undefined && String(v) === String(def)) o.selected = true;
+            if (def !== undefined && String(v) === String(def)) o.defaultSelected = o.selected = true;
             sel.appendChild(o);
         });
     });
@@ -184,7 +189,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             }, 120);
         });
-        return { input, getSelected: () => selected };
+        // Después de form.reset(): el campo queda vacío, así que tampoco puede quedar una opción elegida.
+        const reset = () => { selected = null; delete input.dataset.selected; close(); };
+        return { input, getSelected: () => selected, reset };
     }
 
     let comunas = [];
@@ -259,12 +266,21 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // --- Lectura de valores ---
     const val = (id) => (document.getElementById(id).value || '').trim();
+    // Montos en UF: en Chile el punto separa miles («15.000»), así que se quitan puntos y espacios y se exige un
+    // entero. Antes eran type="number" y Number("15.000") = 15: el CRM recibía montos 1.000 veces menores.
     const intOrNull = (id) => {
-        const raw = val(id);
+        const el = document.getElementById(id);
+        const raw = el.dataset.monto !== undefined ? val(id).replace(/[.\s]/g, '') : val(id);
         if (raw === '') return null;
+        if (!/^\d+$/.test(raw)) return NaN;
         const n = Number(raw);
-        return Number.isInteger(n) && n >= 0 ? n : NaN;
+        // Tope del CRM para montos: 100.000.000 UF.
+        return Number.isSafeInteger(n) && (el.dataset.monto === undefined || n <= 100000000) ? n : NaN;
     };
+    const conPuntos = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    form.querySelectorAll('input[data-monto]').forEach((el) => {
+        el.addEventListener('blur', () => { const n = intOrNull(el.id); if (typeof n === 'number' && !Number.isNaN(n)) el.value = conPuntos(n); });
+    });
     const radio = (name) => form.querySelector(`input[name="${name}"]:checked`).value;
     const checks = (name) => [...form.querySelectorAll(`input[name="${name}"]:checked`)].map((i) => i.value);
 
@@ -273,13 +289,14 @@ document.addEventListener('DOMContentLoaded', () => {
         let first = null;
         const fail = (el, msg) => { setError(el, msg); if (!first) first = el; };
         form.querySelectorAll('.has-error').forEach((f) => f.classList.remove('has-error'));
+        form.querySelectorAll('.cp-error').forEach((e) => { e.textContent = e.dataset.base; });
 
         form.querySelectorAll('input[required], select[required], textarea[required]').forEach((el) => {
             if (!isVisible(el)) return;
             if (el.type === 'radio') return;
             const v = (el.value || '').trim();
             if (!v) { fail(el); return; }
-            if (el.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) fail(el);
+            if (el.type === 'email' && !correoValido(v)) fail(el, 'Revisa tu correo: sin tildes ni ñ, por ejemplo nombre@empresa.cl.');
             if (el.type === 'number') {
                 const n = Number(v);
                 const min = el.min !== '' ? Number(el.min) : -Infinity;
@@ -299,7 +316,8 @@ document.addEventListener('DOMContentLoaded', () => {
         });
         const montos = ['m_edificio', 'm_contenido', 'm_mercaderias', 'm_electronicos', 'm_maquinaria'].map(intOrNull);
         const hayMonto = montos.some((n) => typeof n === 'number' && n > 0);
-        if (!hayMonto) {
+        // Si algún monto tiene mal el formato, ese error manda (no se pisa con «Indica al menos un monto»).
+        if (!hayMonto && !montos.some((n) => Number.isNaN(n))) {
             const el = document.getElementById('m_contenido');
             fail(el, 'Indica al menos un monto: edificio, instalaciones y contenido, mercaderías, equipos o maquinaria.');
         }
@@ -400,7 +418,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 signal: corte.signal
             });
             const result = await response.json().catch(() => ({}));
-            if (!response.ok) throw new Error(result.message || 'Error al procesar la solicitud');
+            if (!response.ok) {
+                const err = new Error(result.message || 'Error al procesar la solicitud');
+                err.servidor = result;
+                throw err;
+            }
 
             // El servidor usa el Idempotency-Key como event_id del Lead en la API de conversiones.
             if (window.mercurialMeta) window.mercurialMeta.trackBrowser('Lead', { content_name: 'Seguro Pyme' }, idempotencyKey);
@@ -410,14 +432,25 @@ document.addEventListener('DOMContentLoaded', () => {
             form.reset();
             applyPersona();
             document.querySelectorAll('select[data-catalogo]').forEach((s) => s.dispatchEvent(new Event('change')));
-            delete comboComuna.input.dataset.selected;
-            delete comboActividad.input.dataset.selected;
+            comboComuna.reset();
+            comboActividad.reset();
+            actividadOtraField.classList.add('hidden');
+            actividadOtraInput.required = false;
+            document.getElementById('detalles_coberturas').open = false;
             window.scrollTo({ top: 0, behavior: 'smooth' });
             showModal(true, 'Antecedentes recibidos', 'Gracias. Un ejecutivo de Mercurial revisará la información y te contactará con la cotización.');
             window.dataLayer = window.dataLayer || [];
-            window.dataLayer.push({ event: 'cotizacion_pyme_submit', form_cluster: 'pyme' });
+            window.dataLayer.push({ event: 'cotizacion_pyme_submit', form_cluster: 'pyme', form_type: 'cotizacion', insurance_type: 'pyme' });
         } catch (error) {
-            const msg = 'No pudimos confirmar el envío. Tus antecedentes siguen en el formulario. Puedes intentar otra vez o pedir ayuda por WhatsApp.';
+            // Campos que el servidor rechazó (p. ej. contact.email): se marcan en rojo, como la validación local.
+            const CAMPOS = { 'contact.firstName': 'c_nombre', 'contact.lastName': 'c_apellido', 'contact.email': 'c_email', 'contact.phone': 'c_telefono', 'holder.rut': 'rut', 'location.address': 'direccion', 'location.comuna': 'comuna', 'building.floors': 'pisos', 'building.activity': 'actividad' };
+            const fields = (error.servidor && Array.isArray(error.servidor.fields)) ? error.servidor.fields : [];
+            const marcados = fields.map((f) => document.getElementById(CAMPOS[f] || '')).filter(Boolean);
+            marcados.forEach((el) => setError(el, el.id === 'c_email' ? 'Revisa tu correo: sin tildes ni ñ, por ejemplo nombre@empresa.cl.' : undefined));
+            const msg = marcados.length
+                ? 'Revisa los campos marcados en rojo. Tus antecedentes siguen en el formulario.'
+                : 'No pudimos confirmar el envío. Tus antecedentes siguen en el formulario. Puedes intentar otra vez o pedir ayuda por WhatsApp.';
+            if (marcados.length) { formError.textContent = 'Revisa los campos marcados en rojo.'; formError.classList.add('show'); }
             showModal(false, 'No pudimos enviar tus antecedentes', msg);
         } finally {
             clearTimeout(reloj);

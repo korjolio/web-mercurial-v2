@@ -51,8 +51,8 @@
   <!-- Píxel de OpenAI / anuncios en ChatGPT (ver src/js/openai.js) -->
   <script src="/src/js/openai.js?v=2"></script>
 
-  <link rel="stylesheet" href="/styles.css">
-  <link rel="stylesheet" href="/src/css/cotizar-pyme.css">
+  <link rel="stylesheet" href="/styles.css?v=2">
+  <link rel="stylesheet" href="/src/css/cotizar-pyme.css?v=2">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -196,7 +196,7 @@
             <div class="cp-field">
               <label for="c_email">Correo electrónico <span class="req">*</span></label>
               <input class="input-field" id="c_email" name="c_email" type="email" autocomplete="email" maxlength="120" required>
-              <span class="cp-error">Ingresa un correo válido.</span>
+              <span class="cp-error">Ingresa tu correo.</span>
             </div>
             <div class="cp-field">
               <label for="c_telefono">Celular <span class="req">*</span></label>
@@ -339,40 +339,40 @@
             <span class="cp-num">4</span>
             <div>
               <h2>Montos a asegurar</h2>
-              <p>En UF. Son valores estimados de reposición: si tienes dudas, indica un aproximado y el ejecutivo lo
+              <p>En UF, sin decimales (puedes usar puntos: 1.500). Son valores estimados de reposición: si tienes dudas, indica un aproximado y el ejecutivo lo
                 revisa contigo. Completa al menos uno.</p>
             </div>
           </div>
           <div class="cp-grid cp-grid-3">
             <div class="cp-field">
               <label for="m_edificio">Edificio</label>
-              <div class="cp-uf"><span>UF</span><input id="m_edificio" name="m_edificio" type="number" inputmode="numeric" min="0" step="1" placeholder="Ingresa monto"></div>
+              <div class="cp-uf"><span>UF</span><input id="m_edificio" name="m_edificio" type="text" inputmode="numeric" autocomplete="off" maxlength="15" placeholder="Ej: 1.500" data-monto aria-describedby="err_m_edificio"></div>
               <span class="cp-help">Solo si el inmueble es tuyo. Valor de construcción, sin el terreno.</span>
-              <span class="cp-error">Ingresa un número entero mayor o igual a 0.</span>
+              <span class="cp-error" id="err_m_edificio">Escribe el monto en UF sin decimales, por ejemplo 1.500.</span>
             </div>
             <div class="cp-field">
               <label for="m_contenido">Instalaciones y contenido</label>
-              <div class="cp-uf"><span>UF</span><input id="m_contenido" name="m_contenido" type="number" inputmode="numeric" min="0" step="1" placeholder="Ingresa monto"></div>
+              <div class="cp-uf"><span>UF</span><input id="m_contenido" name="m_contenido" type="text" inputmode="numeric" autocomplete="off" maxlength="15" placeholder="Ej: 1.500" data-monto aria-describedby="err_m_contenido"></div>
               <span class="cp-help">Mobiliario, equipamiento e instalaciones fijas. No incluye mercadería ni maquinaria.</span>
-              <span class="cp-error">Ingresa un número entero mayor o igual a 0.</span>
+              <span class="cp-error" id="err_m_contenido">Escribe el monto en UF sin decimales, por ejemplo 1.500.</span>
             </div>
             <div class="cp-field">
               <label for="m_mercaderias">Mercaderías</label>
-              <div class="cp-uf"><span>UF</span><input id="m_mercaderias" name="m_mercaderias" type="number" inputmode="numeric" min="0" step="1" placeholder="Ingresa monto"></div>
+              <div class="cp-uf"><span>UF</span><input id="m_mercaderias" name="m_mercaderias" type="text" inputmode="numeric" autocomplete="off" maxlength="15" placeholder="Ej: 1.500" data-monto aria-describedby="err_m_mercaderias"></div>
               <span class="cp-help">Stock de productos para la venta, materias primas e insumos.</span>
-              <span class="cp-error">Ingresa un número entero mayor o igual a 0.</span>
+              <span class="cp-error" id="err_m_mercaderias">Escribe el monto en UF sin decimales, por ejemplo 1.500.</span>
             </div>
             <div class="cp-field">
               <label for="m_electronicos">Equipos electrónicos</label>
-              <div class="cp-uf"><span>UF</span><input id="m_electronicos" name="m_electronicos" type="number" inputmode="numeric" min="0" step="1" placeholder="Ingresa monto"></div>
+              <div class="cp-uf"><span>UF</span><input id="m_electronicos" name="m_electronicos" type="text" inputmode="numeric" autocomplete="off" maxlength="15" placeholder="Ej: 1.500" data-monto aria-describedby="err_m_electronicos"></div>
               <span class="cp-help">Computadores, servidores, cajas, pantallas, telefonía.</span>
-              <span class="cp-error">Ingresa un número entero mayor o igual a 0.</span>
+              <span class="cp-error" id="err_m_electronicos">Escribe el monto en UF sin decimales, por ejemplo 1.500.</span>
             </div>
             <div class="cp-field">
               <label for="m_maquinaria">Maquinaria</label>
-              <div class="cp-uf"><span>UF</span><input id="m_maquinaria" name="m_maquinaria" type="number" inputmode="numeric" min="0" step="1" placeholder="Ingresa monto"></div>
+              <div class="cp-uf"><span>UF</span><input id="m_maquinaria" name="m_maquinaria" type="text" inputmode="numeric" autocomplete="off" maxlength="15" placeholder="Ej: 1.500" data-monto aria-describedby="err_m_maquinaria"></div>
               <span class="cp-help">Máquinas y equipos de producción o de trabajo.</span>
-              <span class="cp-error">Ingresa un número entero mayor o igual a 0.</span>
+              <span class="cp-error" id="err_m_maquinaria">Escribe el monto en UF sin decimales, por ejemplo 1.500.</span>
             </div>
             <div class="cp-field">
               <label for="m_rc">Responsabilidad civil</label>
@@ -436,9 +436,9 @@
                 </div>
                 <div class="cp-extra cp-field">
                   <label for="x_pxp">Pérdida de utilidades: monto anual</label>
-                  <div class="cp-uf"><span>UF</span><input id="x_pxp" name="x_pxp" type="number" inputmode="numeric" min="0" step="1" placeholder="Ingresa un número"></div>
+                  <div class="cp-uf"><span>UF</span><input id="x_pxp" name="x_pxp" type="text" inputmode="numeric" autocomplete="off" maxlength="15" placeholder="Ej: 1.500" data-monto aria-describedby="err_x_pxp"></div>
                   <span class="cp-help">Utilidad bruta anual del negocio en este lugar.</span>
-                  <span class="cp-error">Ingresa un número entero mayor o igual a 0.</span>
+                  <span class="cp-error" id="err_x_pxp">Escribe el monto en UF sin decimales, por ejemplo 1.500.</span>
                 </div>
                 <div class="cp-extra cp-field">
                   <label for="x_alimentos">RC de alimentos</label>
@@ -456,9 +456,9 @@
                 </div>
                 <div class="cp-extra cp-field">
                   <label for="x_mejoras">Mejoras al inmueble</label>
-                  <div class="cp-uf"><span>UF</span><input id="x_mejoras" name="x_mejoras" type="number" inputmode="numeric" min="0" step="1" placeholder="Ingresa un número"></div>
+                  <div class="cp-uf"><span>UF</span><input id="x_mejoras" name="x_mejoras" type="text" inputmode="numeric" autocomplete="off" maxlength="15" placeholder="Ej: 1.500" data-monto aria-describedby="err_x_mejoras"></div>
                   <span class="cp-help">Si arriendas: lo invertido en habilitar el local.</span>
-                  <span class="cp-error">Ingresa un número entero mayor o igual a 0.</span>
+                  <span class="cp-error" id="err_x_mejoras">Escribe el monto en UF sin decimales, por ejemplo 1.500.</span>
                 </div>
               </div>
             </div>
@@ -529,8 +529,8 @@
   </div>
 
   <script src="/src/data/pyme-catalogos.js"></script>
-  <script src="/src/js/cotizar-pyme.js?v=9"></script>
-  <script src="/src/js/sitio.js?v=20261201"></script>
+  <script src="/src/js/cotizar-pyme.js?v=10"></script>
+  <script src="/src/js/sitio.js?v=20261215"></script>
 </body>
 
 </html>

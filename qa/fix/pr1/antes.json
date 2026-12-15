@@ -1,0 +1,172 @@
+{
+  "consola": [
+    "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+    "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+    "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+    "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+    "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+    "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+  ],
+  "A1": {
+    "desktop": {
+      "contenedor": 279,
+      "botones": 255,
+      "alto": 47.9,
+      "altoRut": 50.8,
+      "desborde": 0
+    },
+    "movil": {
+      "contenedor": 300,
+      "botones": 255,
+      "alto": 47.9,
+      "altoRut": 50.8,
+      "desborde": 0
+    }
+  },
+  "C1-desktop": {
+    "valores": [
+      "2.000000",
+      "15.000"
+    ],
+    "envio": {
+      "modal": "Antecedentes recibidos",
+      "error": null
+    },
+    "amounts": {
+      "building": 2,
+      "contents": 15,
+      "liability": 500,
+      "glass": 50,
+      "accidentalDeath": 250
+    }
+  },
+  "C2-desktop": {
+    "selects": {
+      "tipo_ubicacion": "Urbano",
+      "muro": "Concreto",
+      "techo": "Concreto",
+      "antiguedad": "Hasta 15 años",
+      "m_rc": "0",
+      "m_cristales": "50",
+      "m_accidentes": "250",
+      "x_dinero": "0",
+      "x_remesa": "0",
+      "x_politicos": "SI",
+      "x_periodo": "3 Meses",
+      "x_alimentos": "SI",
+      "x_averia": "SI",
+      "x_terrorismo": "SI"
+    },
+    "comuna": "",
+    "coberturasAbiertas": false,
+    "segundoEnvioSinDatosSalio": false,
+    "errorVisible": true
+  },
+  "C3-correo-tilde-desktop": {
+    "modal": "No pudimos enviar tus antecedentes",
+    "error": null,
+    "campoCorreoMarcado": false,
+    "mensajeCorreo": "Ingresa un correo válido."
+  },
+  "C3-crm-caido-desktop": {
+    "modal": "No pudimos enviar tus antecedentes",
+    "error": null
+  },
+  "desborde-pyme-desktop": 0,
+  "C1-movil": {
+    "valores": [
+      "2.000000",
+      "15.000"
+    ],
+    "envio": {
+      "modal": "Antecedentes recibidos",
+      "error": null
+    },
+    "amounts": {
+      "building": 2,
+      "contents": 15,
+      "liability": 500,
+      "glass": 50,
+      "accidentalDeath": 250
+    }
+  },
+  "C2-movil": {
+    "selects": {
+      "tipo_ubicacion": "Urbano",
+      "muro": "Concreto",
+      "techo": "Concreto",
+      "antiguedad": "Hasta 15 años",
+      "m_rc": "0",
+      "m_cristales": "50",
+      "m_accidentes": "250",
+      "x_dinero": "0",
+      "x_remesa": "0",
+      "x_politicos": "SI",
+      "x_periodo": "3 Meses",
+      "x_alimentos": "SI",
+      "x_averia": "SI",
+      "x_terrorismo": "SI"
+    },
+    "comuna": "",
+    "coberturasAbiertas": false,
+    "segundoEnvioSinDatosSalio": false,
+    "errorVisible": true
+  },
+  "C3-correo-tilde-movil": {
+    "modal": "No pudimos enviar tus antecedentes",
+    "error": null,
+    "campoCorreoMarcado": false,
+    "mensajeCorreo": "Ingresa un correo válido."
+  },
+  "C3-crm-caido-movil": {
+    "modal": "No pudimos enviar tus antecedentes",
+    "error": null
+  },
+  "desborde-pyme-movil": 0,
+  "C4-reclamo-desktop": [
+    {
+      "event": "formulario_enviado",
+      "form_tipo": "reclamo",
+      "form_seguro": ""
+    }
+  ],
+  "C4-consulta-desktop": [
+    {
+      "event": "formulario_enviado",
+      "form_tipo": "consulta",
+      "form_seguro": ""
+    }
+  ],
+  "C4-reclamo-movil": [
+    {
+      "event": "formulario_enviado",
+      "form_tipo": "reclamo",
+      "form_seguro": ""
+    }
+  ],
+  "C4-consulta-movil": [
+    {
+      "event": "formulario_enviado",
+      "form_tipo": "consulta",
+      "form_seguro": ""
+    }
+  ],
+  "A2": {
+    "estados": [
+      400,
+      400,
+      400,
+      400,
+      400,
+      429
+    ]
+  },
+  "A2-patente-desktop": {
+    "llegoAlServidor": true,
+    "mensaje": "Revisa la patente: son 6 caracteres, por ejemplo ABCD12."
+  },
+  "A2-patente-movil": {
+    "llegoAlServidor": true,
+    "mensaje": "Revisa la patente: son 6 caracteres, por ejemplo ABCD12."
+  }
+}
