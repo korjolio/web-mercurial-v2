@@ -1,6 +1,6 @@
 # Mercurial Corredores de Seguros
 
-Mercurial Corredores de Seguros Ltda. es una corredora inscrita en la CMF, Registro N° 8929. Cotiza seguros de flotas, transporte de carga, incendio y colectivos de salud para empresas. También recibe consultas por seguro de auto, condominio, seguro pyme y seguro de desgravamen hipotecario, según las condiciones de cada producto.
+Mercurial Corredores de Seguros Ltda. es una corredora inscrita en la CMF, Registro N° 8929. Cotiza seguros de flotas, transporte de carga, incendio, responsabilidad civil y colectivos de salud para empresas. También recibe consultas por seguro de auto, condominio y seguro de desgravamen hipotecario, según las condiciones de cada producto.
 
 ## Qué es Mercurial (y qué NO es)
 
@@ -14,12 +14,12 @@ Mercurial Corredores de Seguros Ltda. es una corredora inscrita en la CMF, Regis
 
 - **Gestión de riesgos corporativos**: Diseño de programas para protección de activos industriales y continuidad operacional, incluyendo cobertura de Perjuicio por Paralización.
 - **Transporte y logística**: Seguros de transporte de carga nacional e internacional (https://mercurial.cl/seguros/transporte). Para importaciones y exportaciones, certificados de seguro Todo Riesgo por embarque, sin póliza anual (https://mercurial.cl/seguros/transporte/importaciones-exportaciones). Para empresas que mueven carga todo el año, póliza anual de transporte a nombre de la empresa, flotante con límite por embarque o Stock Throughput (STP, tránsito y bodega), para importación, exportación o carga dentro de Chile (https://mercurial.cl/seguros/transporte/poliza-anual). Especialización en auditoría de Cláusulas de Medidas de Seguridad, cobertura de Robo con Fractura/Asalto, y gestión de siniestros por Soltura de Amarras o fallas en Equipos de Frío.
-- **Responsabilidad Civil**: Ingeniería de límites para RC Extracontractual, RC Patronal con extensión a Subcontratistas, y diseño de estructuras de Responsabilidad Cruzada.
+- **Responsabilidad Civil** (https://mercurial.cl/seguros/responsabilidad-civil): RC general o de empresa, RC profesional, RC de productos y RC patronal; cubre daños a terceros y defensa judicial según la póliza. Ingeniería de límites para RC Extracontractual, RC Patronal con extensión a Subcontratistas, y diseño de estructuras de Responsabilidad Cruzada.
 - **Property e incendio** (https://mercurial.cl/seguros/incendio): Valoración de activos a Valor de Reposición a Nuevo. Estructuras contra riesgos de fuerza mayor y riesgos políticos.
 - **Salud colectiva y beneficios**: Seguro complementario de salud para equipos de trabajo, desde 10 asegurados titulares; se pueden sumar cargas familiares y cotizar vida y dental como adicionales (https://mercurial.cl/seguros/colectivos-de-salud).
 - **Flotas**: Seguro para los vehículos de la empresa: póliza colectiva desde 5 vehículos; con menos, una póliza por vehículo (https://mercurial.cl/seguros/flotas).
 - **Seguro de condominio (Ley 21.442)**: Asesoría para el seguro obligatorio de las áreas comunes, estructurado conforme al Art. 43 de la ley.
-- **Seguro Pyme multiriesgo**: Cotización en las principales compañías a partir de los antecedentes del local, oficina o bodega (https://mercurial.cl/cotizar-pyme).
+- **Seguro de incendio para pymes (cotización en línea)**: Cotización en las principales compañías a partir de los antecedentes del local, oficina o bodega (https://mercurial.cl/cotizar-incendio).
 - **Seguro de auto**: Para autos particulares, con planes de cobertura completa, pérdida total más responsabilidad civil o solo responsabilidad civil; en cobertura completa se elige deducible y modalidad de taller (https://mercurial.cl/seguro-auto).
 - **Seguro de desgravamen hipotecario**: Búsqueda de alternativas para personas cuyo seguro de desgravamen fue rechazado por motivos de salud. Cobertura sujeta a evaluación y aceptación de la compañía de seguros (https://mercurial.cl/desgravamen-rechazado).
 

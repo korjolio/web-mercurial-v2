@@ -78,7 +78,10 @@ const RUTA_LIMPIA = {
     'privacidad.html': '/politica-privacidad',
     'terminos.html': '/terminos',
     'seguro-auto.html': '/seguro-auto',
-    'cotizar-pyme.html': '/cotizar-pyme',
+    'seguro-responsabilidad-civil.html': '/seguros/responsabilidad-civil',
+    'cotizar-incendio.html': '/cotizar-incendio',
+    // Formulario pyme renombrado a incendio el 15-12-2026: el .html viejo va directo a la ruta nueva.
+    'cotizar-pyme.html': '/cotizar-incendio',
 };
 app.use((req, res, next) => {
     if (req.method !== 'GET' && req.method !== 'HEAD') return next();
@@ -129,6 +132,8 @@ app.get('/seguros/flotas', (req, res) => res.sendFile('seguro-flotas.html', { ro
 app.get('/seguros/transporte', (req, res) => res.sendFile('seguro-transporte.html', { root: __dirname }));
 app.get('/seguros/incendio', (req, res) => res.sendFile('seguro-incendio.html', { root: __dirname }));
 app.get('/seguros/colectivos-de-salud', (req, res) => res.sendFile('seguro-colectivos-salud.html', { root: __dirname }));
+// Responsabilidad civil (15-12-2026): general, profesional, de productos y patronal. Formulario genérico de cotización.
+app.get('/seguros/responsabilidad-civil', (req, res) => res.sendFile('seguro-responsabilidad-civil.html', { root: __dirname }));
 // Seguro de carga para importaciones y exportaciones (certificado por embarque; indexable, en sitemap.xml).
 app.get('/seguros/transporte/importaciones-exportaciones', (req, res) => res.sendFile('seguro-carga-comex.html', { root: __dirname }));
 // Landing corta del anuncio de Meta (certificados por embarque) y página de póliza anual (límite máximo / STP).
@@ -162,8 +167,11 @@ app.get('/seguro-auto', (req, res) => res.sendFile('seguro-auto.html', { root: _
 // Los links viejos (anuncios, WhatsApp) van a la página de producto conservando la query string.
 app.get(['/seguro-auto/promocion', '/seguro-auto-promo.html'], (req, res) => res.redirect(301, conQuery(req, '/seguro-auto')));
 
-// --- Formulario Seguro Pyme (antecedentes para cotizar; el lead va al CRM propio app.mercurial.cl) ---
-app.get('/cotizar-pyme', (req, res) => res.sendFile('cotizar-pyme.html', { root: __dirname }));
+// --- Formulario de seguro de incendio para pymes (antecedentes para cotizar; el lead va al CRM propio app.mercurial.cl) ---
+// Hasta el 15-12-2026 estaba en /cotizar-pyme: los links viejos (anuncios con UTM) redirigen conservando la query.
+// El endpoint (/api/cotizaciones/pyme) y el payload al CRM no cambian.
+app.get('/cotizar-incendio', (req, res) => res.sendFile('cotizar-incendio.html', { root: __dirname }));
+app.get('/cotizar-pyme', (req, res) => res.redirect(301, conQuery(req, '/cotizar-incendio')));
 
 // --- API de conversiones de Meta (copia de servidor de los eventos del píxel, src/js/meta.js) ---
 // Sin META_CAPI_TOKEN el sitio funciona igual y solo queda el píxel del navegador.
@@ -314,9 +322,11 @@ if (!motor.configurado && !motor.dryRun) {
     }
 }
 
-const SEGUROS_CONTACTO = ['Flotas', 'Transporte', 'Incendio', 'Colectivo de salud', 'Condominio', 'Otro'];
+const SEGUROS_CONTACTO = ['Flotas', 'Transporte', 'Incendio', 'Responsabilidad civil', 'Colectivo de salud', 'Condominio', 'Otro'];
 // Producto que recibe el motor de leads por cada seguro del formulario genérico (queda en el atributo `producto`).
-const PRODUCTO_RAMO = { Flotas: 'flotas', Transporte: 'transporte', Incendio: 'incendio', 'Colectivo de salud': 'colectivos', Condominio: 'condominio', Otro: 'otro' };
+// `responsabilidad_civil` (15-12-2026): si el motor todavía no lo tiene en PRODUCTOS responde 422 y el lead sale por el
+// respaldo de siempre (correo «[RESPALDO: no llegó a Chatwoot]» + Telegram). Cuando el motor lo sume, entra solo.
+const PRODUCTO_RAMO = { Flotas: 'flotas', Transporte: 'transporte', Incendio: 'incendio', 'Responsabilidad civil': 'responsabilidad_civil', 'Colectivo de salud': 'colectivos', Condominio: 'condominio', Otro: 'otro' };
 const TIPOS_CONTACTO = { cotizacion: 'Cotización', consulta: 'Consulta', reclamo: 'Reclamo', desgravamen: 'Desgravamen hipotecario', carga: 'Seguro de carga internacional', certificado: 'Certificado de carga (anuncio)', auto: 'Seguro de auto' };
 // Patente chilena sin puntos ni guiones: 6 caracteres en autos (ABCD12 o AB1234), 5 en motos.
 const patenteLimpia = v => (typeof v === 'string' ? v.toUpperCase().replace(/[^A-Z0-9]/g, '') : '');
@@ -876,7 +886,7 @@ function lineasPyme(b, tracking) {
         security.fire && security.fire.length && `Seguridad incendio: ${security.fire.join('; ')}`,
         security.theft && security.theft.length && `Seguridad robo: ${security.theft.join('; ')}`,
         b.comments && `\nComentarios:\n${String(b.comments).trim()}`,
-        `\nEnviado desde: ${tracking.pageUrl || 'mercurial.cl/cotizar-pyme'}`,
+        `\nEnviado desde: ${tracking.pageUrl || 'mercurial.cl/cotizar-incendio'}`,
         ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'gclid'].filter(k => tracking[k]).map(k => `${k}: ${tracking[k]}`).join(' · '),
         `Fecha: ${new Date().toLocaleString('es-CL', { timeZone: 'America/Santiago' })}`
     ].filter(Boolean);

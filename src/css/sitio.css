@@ -407,3 +407,16 @@ picture > source { display: none; }
 @font-face { font-family: 'Albert Sans Fallback Roboto'; src: local('Roboto'), local('Roboto-Regular'); font-weight: 100 549; size-adjust: 103.3%; ascent-override: 92%; descent-override: 24.2%; line-gap-override: 0%; }
 @font-face { font-family: 'Albert Sans Fallback Roboto'; src: local('Roboto Bold'), local('Roboto-Bold'); font-weight: 550 900; size-adjust: 102.8%; ascent-override: 92.4%; descent-override: 24.3%; line-gap-override: 0%; }
 :root { --sans: 'Albert Sans', 'Albert Sans Fallback', 'Albert Sans Fallback Roboto', system-ui, sans-serif; }
+
+/* Portada con cinco seguros para empresas (responsabilidad civil, 15-12-2026): 5 columnas en escritorio ancho,
+   3 entre 1101 y 1280 px; desde 1100 px manda la grilla de siempre (2 y luego 1 columna). */
+.tarjetas.cinco { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 18px; }
+.tarjetas.cinco .tarjeta .cuerpo { padding: 20px; }
+.tarjetas.cinco .tarjeta h3 { font-size: 19px; }
+@media (max-width: 1280px) { .tarjetas.cinco { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 1100px) { .tarjetas.cinco { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 560px) { .tarjetas.cinco { grid-template-columns: 1fr; } }
+/* «Otros seguros» ahora tiene 4 enlaces: una fila de 4 en escritorio, 2 hasta 1100 px y 1 desde 860 px. */
+.otras { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 1100px) { .otras { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 860px) { .otras { grid-template-columns: 1fr; } }

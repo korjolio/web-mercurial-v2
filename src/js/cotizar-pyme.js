@@ -1,5 +1,6 @@
 /**
- * Formulario /cotizar-pyme: antecedentes para cotizar un Seguro Pyme (multiriesgo).
+ * Formulario /cotizar-incendio (hasta el 15-12-2026 /cotizar-pyme, que redirige 301): antecedentes para cotizar el
+ * seguro de incendio de una pyme (multiriesgo). Los nombres internos (pyme) y el payload al CRM no cambian.
  * No pasa por HubSpot: envía a POST /api/cotizaciones/pyme (server.js), que reenvía al CRM
  * propio (app.mercurial.cl). Los catálogos vienen de src/data/pyme-catalogos.js (mismas
  * listas que el cotizador de ANS) y las comunas/actividades de src/data/*.json.
@@ -444,7 +445,8 @@ document.addEventListener('DOMContentLoaded', () => {
             window.scrollTo({ top: 0, behavior: 'smooth' });
             showModal(true, 'Antecedentes recibidos', 'Gracias. Un ejecutivo de Mercurial revisará la información y te contactará con la cotización.');
             window.dataLayer = window.dataLayer || [];
-            window.dataLayer.push({ event: 'cotizacion_pyme_submit', form_cluster: 'pyme', form_type: 'cotizacion', insurance_type: 'pyme' });
+            // El nombre del evento queda igual: GTM lo usa como activador de la conversión (regex form_submission|formulario_enviado|cotizacion_pyme_submit).
+            window.dataLayer.push({ event: 'cotizacion_pyme_submit', form_cluster: 'pyme', form_type: 'cotizacion', insurance_type: 'Incendio' });
         } catch (error) {
             // Campos que el servidor rechazó (p. ej. contact.email): se marcan en rojo, como la validación local.
             const CAMPOS = { 'contact.firstName': 'c_nombre', 'contact.lastName': 'c_apellido', 'contact.email': 'c_email', 'contact.phone': 'c_telefono', 'holder.rut': 'rut', 'location.address': 'direccion', 'location.comuna': 'comuna', 'building.floors': 'pisos', 'building.activity': 'actividad' };
