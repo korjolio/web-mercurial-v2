@@ -25,7 +25,7 @@ app.use((err, req, res, next) => {
 // Bloquear acceso público a archivos internos del servidor antes de servir estáticos.
 // express.static(__dirname) sirve TODO el directorio por defecto (incluído él mismo), así
 // que cualquier archivo que no sea un asset público debe listarse acá explícitamente.
-const BLOCKED_STATIC_FILES = new Set(['server.js', 'package.json', 'package-lock.json', 'claude.md', 'product.md', 'skills-lock.json', 'chatwoot.js', 'motor.js', 'atribucion.js', 'deskcomm-pyme.js']);
+const BLOCKED_STATIC_FILES = new Set(['server.js', 'package.json', 'package-lock.json', 'claude.md', 'product.md', 'skills-lock.json', 'chatwoot.js', 'motor.js', 'atribucion.js', 'deskcomm-pyme.js', 'transporte-terrestre.js']);
 app.use((req, res, next) => {
     let requestedPath;
     try {
@@ -494,6 +494,8 @@ function contactoPermitido(ip) {
 
 // Atribución (UTM, clics de anuncios, referencia, llegada): validación y textos en atribucion.js.
 const atribucion = require('./atribucion');
+// Póliza anual de transporte terrestre: listas de ANS/BCI, validación y clasificación en línea / suscripción.
+const terrestre = require('./transporte-terrestre');
 const { paginaLimpia } = atribucion;
 
 // Mismo criterio que el motor de leads (telefono_e164): celular chileno, 9 dígitos que parten con 9, con o sin 56.
@@ -514,6 +516,14 @@ function validarContacto(b) {
         // La barra de la portada pide solo seguro, empresa y teléfono; el formulario completo suma nombre y correo.
         if (!optTxt(b.nombre, 120)) errors.push('nombre');
         if (b.correo && !correoOk(b.correo)) errors.push('correo');
+    } else if (b.tipo === 'carga' && b.ref === 'POLIZA-ANUAL') {
+        // Póliza anual de transporte terrestre (16-12-2026): carga, camiones y contratante (transporte-terrestre.js).
+        if (!txt(b.empresa, 160)) errors.push('empresa');
+        if (!txt(b.nombre, 120)) errors.push('nombre');
+        if (!celOk(b.telefono)) errors.push('telefono');
+        if (!correoOk(b.correo)) errors.push('correo');
+        if (!rutOk(b.rut)) errors.push('rut');
+        errors.push(...terrestre.validar(b));
     } else if (b.tipo === 'carga') {
         if (!txt(b.empresa, 160)) errors.push('empresa');
         if (!txt(b.nombre, 120)) errors.push('nombre');
@@ -644,6 +654,8 @@ async function procesarContacto(req, b, at) {
     const cotCarga = b.tipo === 'certificado' ? await cotizarCarga(b) : null;
     // Referencia fija de la página de póliza anual (lista blanca); cualquier otro valor se ignora.
     const polizaAnual = b.tipo === 'carga' && b.ref === 'POLIZA-ANUAL';
+    // Póliza anual terrestre: clasificación (en línea o suscripción) y resumen para el correo y el motor.
+    const ter = polizaAnual ? terrestre.resumen(b) : null;
     const esCarga = b.tipo === 'carga' || b.tipo === 'certificado';
     const procedenciaCarga = b.tipo === 'certificado'
         ? 'Landing del anuncio de certificados (/seguros/transporte/certificado)'
@@ -654,6 +666,8 @@ async function procesarContacto(req, b, at) {
     const enLinea = v => limpio(v).replace(/[\u0000-\u001f\u007f]+/g, ' ').slice(0, 120);
     const asunto = b.tipo === 'cotizacion'
         ? `[Web] Cotización ${b.seguro} · ${enLinea(b.empresa)}`
+        : ter
+            ? `[Web] Póliza anual transporte terrestre (${ter.etiqueta}) · ${enLinea(b.empresa)}`
         : b.tipo === 'carga'
             ? `[Web] ${polizaAnual ? 'Póliza anual de transporte' : 'Seguro de carga'} (${b.operacion}, ${b.embarques} embarques/año) · ${enLinea(b.empresa)}`
         : b.tipo === 'certificado'
@@ -664,7 +678,7 @@ async function procesarContacto(req, b, at) {
         b.seguro && `Seguro: ${b.seguro}`,
         b.empresa && `Empresa: ${limpio(b.empresa)}`,
         b.nombre && `Nombre: ${limpio(b.nombre)}`,
-        b.tipo === 'auto' && `RUT: ${rutConFormato(b.rut)}`,
+        (b.tipo === 'auto' || ter) && `RUT: ${rutConFormato(b.rut)}`,
         b.tipo === 'auto' && `Comuna: ${comunaOficial(b.comuna)}`,
         b.correo && `Correo: ${limpio(b.correo)}`,
         b.telefono && `Teléfono: ${limpio(b.telefono)}`,
@@ -676,18 +690,19 @@ async function procesarContacto(req, b, at) {
         // Referencia fija de la campaña de Meta (lista blanca); cualquier otro valor se ignora.
         b.tipo === 'desgravamen' && b.ref === 'DH-META' && 'Procedencia: anuncio de Meta, formulario V2 (ref: DH-META)',
         b.rechazo && `¿Rechazo previo?: ${b.rechazo}`,
-        esCarga && `Operación: ${b.operacion}`,
+        esCarga && !ter && `Operación: ${b.operacion}`,
         esCarga && `Procedencia: ${procedenciaCarga}`,
         b.tipo === 'certificado' && `Mercadería: ${limpio(b.mercaderia)}`,
         b.tipo === 'certificado' && `Valor de la mercadería: US$${numCl(valorUsd(b.valor_mercaderia))}`,
         b.tipo === 'certificado' && `Medio: ${b.medio} · Embalaje: ${b.embalaje} · Transbordo: ${b.transbordo}`,
         cotCarga && `Cotización enviada al cliente: ${textoCotizacionCarga(cotCarga)}`,
-        b.tipo === 'carga' && b.mercaderia && `Mercadería: ${limpio(b.mercaderia)}`,
-        b.tipo === 'carga' && b.origen && `Origen o destino principal: ${limpio(b.origen)}`,
-        b.tipo === 'carga' && `Embarques al año: ${b.embarques}`,
-        b.tipo === 'carga' && `Valor típico por embarque: ${b.valor}`,
-        b.tipo === 'carga' && `Cómo asegura hoy: ${b.asegura_hoy}`,
-        b.tipo === 'carga' && b.fuente && `Cómo nos encontró: ${b.fuente}`,
+        ...(ter ? ['', ...ter.lineas] : []),
+        b.tipo === 'carga' && !ter && b.mercaderia && `Mercadería: ${limpio(b.mercaderia)}`,
+        b.tipo === 'carga' && !ter && b.origen && `Origen o destino principal: ${limpio(b.origen)}`,
+        b.tipo === 'carga' && !ter && `Embarques al año: ${b.embarques}`,
+        b.tipo === 'carga' && !ter && `Valor típico por embarque: ${b.valor}`,
+        b.tipo === 'carga' && !ter && `Cómo asegura hoy: ${b.asegura_hoy}`,
+        b.tipo === 'carga' && !ter && b.fuente && `Cómo nos encontró: ${b.fuente}`,
         b.capital && `Monto del crédito a asegurar: ${b.capital}${b.capital.startsWith('No lo sé') ? ' (revisión humana)' : ''}`,
         b.mensaje && `\nMensaje:\n${limpio(b.mensaje)}`,
         `\nEnviado desde: ${paginaLimpia(b.pagina) || 'mercurial.cl'}`,
@@ -712,7 +727,14 @@ async function procesarContacto(req, b, at) {
                 nombre: limpio(b.nombre),
                 telefono: limpio(b.telefono),
                 correo: limpio(b.correo).toLowerCase(),
-                datos: {
+                // Póliza anual terrestre: RUT del contratante y los datos nuevos (el motor acepta cualquier clave de
+                // texto en `datos`; las que no tienen rótulo en su PRODUCTOS salen en la nota con la clave capitalizada).
+                ...(ter ? { rut: rutConFormato(b.rut) } : {}),
+                datos: ter ? {
+                    empresa: limpio(b.empresa), operacion: ter.operacion, mercaderia: ter.mercaderia,
+                    ...ter.datos,
+                    ...origenMotor.datos
+                } : {
                     empresa: limpio(b.empresa), operacion: b.operacion, mercaderia: limpio(b.mercaderia),
                     origen: limpio(b.origen), embarques: b.embarques || '', valor: b.valor || '', asegura_hoy: b.asegura_hoy || '',
                     como_nos_encontro: b.fuente || (b.tipo === 'certificado' ? 'Anuncio (landing de certificados)' : ''),
@@ -835,7 +857,8 @@ async function procesarContacto(req, b, at) {
                 customData: { content_name: nombreLeadMeta(b) }
             });
         }
-        return respuesta(200, { success: true });
+        // Póliza anual terrestre: la página muestra un mensaje distinto si se cotiza en línea o va a suscripción.
+        return respuesta(200, ter ? { success: true, clasificacion: ter.clasificacion } : { success: true });
     } catch (error) {
         // Sin datos personales en el log: solo el tipo y el código del error.
         console.error(`[Contacto] No se pudo enviar (${b.tipo}):`, error.code || error.responseCode || 'ERROR_SMTP');

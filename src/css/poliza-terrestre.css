@@ -1,0 +1,65 @@
+/* Formulario de póliza anual de transporte terrestre en 3 pasos (/seguros/transporte/poliza-anual).
+   Usa los componentes de sitio.css (.form, .campo, .t-input, .op, .aviso, .exito); aquí solo lo propio. */
+
+/* Indicador de pasos */
+.pt-pasos { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0 0 26px; padding: 0; counter-reset: none; }
+.pt-pasos[hidden] { display: none; }
+.pt-pasos li { display: flex; align-items: center; gap: 10px; padding-bottom: 10px; border-bottom: 3px solid var(--borde); color: var(--tx2); font-size: 15px; font-weight: 500; transition: border-color var(--duration-quick) ease-out, color var(--duration-quick) ease-out; }
+.pt-pasos .n { display: inline-grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 999px; border: 1.5px solid var(--borde-campo); font-size: 14px; font-weight: 600; }
+.pt-pasos li[aria-current="step"] { border-color: var(--azul-b); color: var(--navy); font-weight: 600; }
+.pt-pasos li[aria-current="step"] .n { background: var(--azul-b); border-color: var(--azul-b); color: #fff; }
+.pt-pasos li.hecho { border-color: var(--azul-claro); color: var(--navy); }
+.pt-pasos li.hecho .n { background: var(--celeste); border-color: var(--azul-b); color: var(--azul-h); }
+
+.pt-paso { display: grid; gap: 18px; }
+.pt-paso[hidden] { display: none; }
+.pt-tit { font-size: 15px; color: var(--tx2); }
+.pt-tit b { color: var(--navy); font-weight: 600; font-size: 20px; display: block; margin-top: 2px; }
+.pt-tit:focus { outline: none; }
+.pt-ayuda { display: block; margin-top: 6px; font-size: 14px; color: var(--tx2); }
+.pt-ayuda:empty { display: none; }
+.pt-enlace { color: var(--azul-h); text-decoration: underline; text-underline-offset: 3px; }
+
+/* Casillas de selección múltiple (materias y coberturas) */
+.pt-lista { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.pt-lista.pt-una { grid-template-columns: minmax(0, 1fr); }
+.pt-chk { position: relative; display: block; }
+.pt-chk input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.pt-chk span { display: flex; align-items: center; gap: 10px; min-height: 48px; height: 100%; padding: 10px 12px; border-radius: 10px; border: 1.5px solid var(--borde-campo); font-size: 15px; line-height: 1.25; transition: border-color var(--duration-quick) ease-out, background-color var(--duration-quick) ease-out; }
+.pt-chk span::before { content: ""; flex: none; width: 20px; height: 20px; border-radius: 5px; border: 1.5px solid var(--borde-campo); background: #fff center / 14px no-repeat; transition: background-color var(--duration-quick) ease-out, border-color var(--duration-quick) ease-out; }
+.pt-chk:hover span { border-color: var(--tx2); }
+.pt-chk input:checked + span { border-color: var(--azul-b); background: var(--celeste); }
+.pt-chk input:checked + span::before { border-color: var(--azul-b); background-color: var(--azul-b); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E"); }
+.pt-chk input:focus-visible + span { outline: 3px solid var(--azul-h); outline-offset: 2px; }
+.t-input-wrap.is-error .pt-chk span { border-color: var(--error); }
+.pt-otra span { font-weight: 600; }
+
+/* Unidades transportadoras */
+.pt-unidades { display: grid; gap: 14px; }
+.pt-unidad { position: relative; display: grid; gap: 14px; padding: 18px; border: 1px solid var(--borde); border-radius: 14px; background: var(--gris); }
+.pt-unidad[hidden] { display: none; }
+.pt-unidad legend.pt-u-tit { float: left; width: 100%; margin: 0; padding-right: 80px; font-size: 16px; color: var(--navy); }
+.pt-unidad legend.pt-u-tit + * { clear: both; }
+.pt-quitar { position: absolute; top: 10px; right: 10px; min-height: 40px; padding: 0 12px; border: 0; border-radius: 8px; background: none; color: var(--azul-h); font: 600 15px/1 var(--sans); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.pt-quitar:hover { background: #fff; }
+.pt-quitar[hidden] { display: none; }
+.pt-agregar { justify-self: start; display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 16px; border: 1.5px dashed var(--borde-campo); border-radius: 10px; background: #fff; color: var(--azul-h); font: 600 16px/1 var(--sans); cursor: pointer; }
+.pt-agregar span { font-size: 20px; }
+.pt-agregar:hover { border-color: var(--azul-b); background: var(--celeste); }
+.pt-agregar[hidden] { display: none; }
+
+/* Botones del paso */
+.pt-botones { display: flex; gap: 12px; }
+.pt-botones .enviar { flex: 1; }
+.pt-volver { min-height: 54px; padding-inline: 22px; }
+.pt-volver[hidden] { display: none; }
+.pt-form .nota[hidden] { display: none; }
+
+@media (max-width: 560px) {
+  .pt-pasos { gap: 6px; margin-bottom: 20px; }
+  .pt-pasos li { flex-direction: column; align-items: flex-start; gap: 6px; font-size: 14px; }
+  .pt-lista { grid-template-columns: minmax(0, 1fr); }
+  .pt-unidad { padding: 14px; }
+  .pt-unidad .dos { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+  .pt-volver { padding-inline: 16px; }
+}
