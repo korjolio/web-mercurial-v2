@@ -25,7 +25,7 @@ app.use((err, req, res, next) => {
 // Bloquear acceso público a archivos internos del servidor antes de servir estáticos.
 // express.static(__dirname) sirve TODO el directorio por defecto (incluído él mismo), así
 // que cualquier archivo que no sea un asset público debe listarse acá explícitamente.
-const BLOCKED_STATIC_FILES = new Set(['server.js', 'package.json', 'package-lock.json', 'claude.md', 'product.md', 'skills-lock.json', 'chatwoot.js', 'motor.js', 'atribucion.js', 'deskcomm-pyme.js', 'transporte-terrestre.js']);
+const BLOCKED_STATIC_FILES = new Set(['server.js', 'package.json', 'package-lock.json', 'claude.md', 'product.md', 'skills-lock.json', 'chatwoot.js', 'motor.js', 'atribucion.js', 'deskcomm-pyme.js', 'transporte-terrestre.js', 'transporte-cotizar.js']);
 app.use((req, res, next) => {
     let requestedPath;
     try {
@@ -80,6 +80,7 @@ const RUTA_LIMPIA = {
     'seguro-auto.html': '/seguro-auto',
     'seguro-responsabilidad-civil.html': '/seguros/responsabilidad-civil',
     'cotizar-incendio.html': '/cotizar-incendio',
+    'cotizar-transporte.html': '/cotizar-transporte',
     // Formulario pyme renombrado a incendio el 15-12-2026: el .html viejo va directo a la ruta nueva.
     'cotizar-pyme.html': '/cotizar-incendio',
 };
@@ -172,6 +173,10 @@ app.get(['/seguro-auto/promocion', '/seguro-auto-promo.html'], (req, res) => res
 // El endpoint (/api/cotizaciones/pyme) y el payload al CRM no cambian.
 app.get('/cotizar-incendio', (req, res) => res.sendFile('cotizar-incendio.html', { root: __dirname }));
 app.get('/cotizar-pyme', (req, res) => res.redirect(301, conQuery(req, '/cotizar-incendio')));
+
+// --- Cotizador de transporte (16-12-2026): un formulario con stepper para póliza anual terrestre, viaje específico,
+// importación y exportación (?tipo=anual|viaje|importacion|exportacion). Indexable, en sitemap.xml. Envía a /api/contacto.
+app.get('/cotizar-transporte', (req, res) => res.sendFile('cotizar-transporte.html', { root: __dirname }));
 
 // --- API de conversiones de Meta (copia de servidor de los eventos del píxel, src/js/meta.js) ---
 // Sin META_CAPI_TOKEN el sitio funciona igual y solo queda el píxel del navegador.
@@ -496,6 +501,8 @@ function contactoPermitido(ip) {
 const atribucion = require('./atribucion');
 // Póliza anual de transporte terrestre: listas de ANS/BCI, validación y clasificación en línea / suscripción.
 const terrestre = require('./transporte-terrestre');
+// Cotizador de transporte (/cotizar-transporte): ramas viaje específico, importación y exportación.
+const cotTransporte = require('./transporte-cotizar');
 const { paginaLimpia } = atribucion;
 
 // Mismo criterio que el motor de leads (telefono_e164): celular chileno, 9 dígitos que parten con 9, con o sin 56.
@@ -523,7 +530,17 @@ function validarContacto(b) {
         if (!celOk(b.telefono)) errors.push('telefono');
         if (!correoOk(b.correo)) errors.push('correo');
         if (!rutOk(b.rut)) errors.push('rut');
+        if (!cotTransporte.aseguraHoyOk(b.asegura_hoy)) errors.push('asegura_hoy');
         errors.push(...terrestre.validar(b));
+    } else if (b.tipo === 'carga' && cotTransporte.RAMAS[b.ref]) {
+        // Cotizador de transporte (/cotizar-transporte): viaje específico, importación y exportación.
+        if (!txt(b.empresa, 160)) errors.push('empresa');
+        if (!txt(b.nombre, 120)) errors.push('nombre');
+        if (!celOk(b.telefono)) errors.push('telefono');
+        if (!correoOk(b.correo)) errors.push('correo');
+        if (!rutOk(b.rut)) errors.push('rut');
+        if (!cotTransporte.aseguraHoyOk(b.asegura_hoy)) errors.push('asegura_hoy');
+        errors.push(...cotTransporte.validar(b));
     } else if (b.tipo === 'carga') {
         if (!txt(b.empresa, 160)) errors.push('empresa');
         if (!txt(b.nombre, 120)) errors.push('nombre');
@@ -649,16 +666,21 @@ async function procesarContacto(req, b, at) {
         return respuesta(429, { success: false, message: 'Recibimos varios envíos seguidos. Espera unos minutos.' });
     }
 
-    const tipo = TIPOS_CONTACTO[b.tipo];
+    // Cotizador de transporte: ref de la rama (lista blanca). POLIZA-ANUAL viene también de la página vieja en caché.
+    const rama = b.tipo === 'carga' && cotTransporte.RAMAS[b.ref] ? cotTransporte.RAMAS[b.ref] : null;
+    const tipo = rama ? 'Seguro de transporte' : TIPOS_CONTACTO[b.tipo];
     // Certificado: el precio se calcula aquí y se le envía al cliente por WhatsApp y por correo (no en la página).
     const cotCarga = b.tipo === 'certificado' ? await cotizarCarga(b) : null;
     // Referencia fija de la página de póliza anual (lista blanca); cualquier otro valor se ignora.
     const polizaAnual = b.tipo === 'carga' && b.ref === 'POLIZA-ANUAL';
     // Póliza anual terrestre: clasificación (en línea o suscripción) y resumen para el correo y el motor.
-    const ter = polizaAnual ? terrestre.resumen(b) : null;
+    // Viaje, importación y exportación: resumen de transporte-cotizar.js (sin clasificación para el visitante).
+    const ter = polizaAnual ? terrestre.resumen(b) : rama ? cotTransporte.resumen(b) : null;
     const esCarga = b.tipo === 'carga' || b.tipo === 'certificado';
+    const desdeCotizador = rama && /\/cotizar-transporte(\?|$)/.test(paginaLimpia(b.pagina) || '');
     const procedenciaCarga = b.tipo === 'certificado'
         ? 'Landing del anuncio de certificados (/seguros/transporte/certificado)'
+        : desdeCotizador || (rama && !polizaAnual) ? `Cotizador de transporte (/cotizar-transporte): ${rama.titulo.toLowerCase()}`
         : polizaAnual ? 'Página de póliza anual de transporte (/seguros/transporte/poliza-anual)'
         : 'Página de carga comex (/seguros/transporte/importaciones-exportaciones)';
     const limpio = v => (typeof v === 'string' ? v.trim() : '');
@@ -667,7 +689,7 @@ async function procesarContacto(req, b, at) {
     const asunto = b.tipo === 'cotizacion'
         ? `[Web] Cotización ${b.seguro} · ${enLinea(b.empresa)}`
         : ter
-            ? `[Web] Póliza anual transporte terrestre (${ter.etiqueta}) · ${enLinea(b.empresa)}`
+            ? `[Web] ${rama.titulo} (${ter.etiqueta}) · ${enLinea(b.empresa)}`
         : b.tipo === 'carga'
             ? `[Web] ${polizaAnual ? 'Póliza anual de transporte' : 'Seguro de carga'} (${b.operacion}, ${b.embarques} embarques/año) · ${enLinea(b.empresa)}`
         : b.tipo === 'certificado'
@@ -697,6 +719,7 @@ async function procesarContacto(req, b, at) {
         b.tipo === 'certificado' && `Medio: ${b.medio} · Embalaje: ${b.embalaje} · Transbordo: ${b.transbordo}`,
         cotCarga && `Cotización enviada al cliente: ${textoCotizacionCarga(cotCarga)}`,
         ...(ter ? ['', ...ter.lineas] : []),
+        ter && b.asegura_hoy && `Cómo asegura hoy: ${b.asegura_hoy}`,
         b.tipo === 'carga' && !ter && b.mercaderia && `Mercadería: ${limpio(b.mercaderia)}`,
         b.tipo === 'carga' && !ter && b.origen && `Origen o destino principal: ${limpio(b.origen)}`,
         b.tipo === 'carga' && !ter && `Embarques al año: ${b.embarques}`,
@@ -733,6 +756,8 @@ async function procesarContacto(req, b, at) {
                 datos: ter ? {
                     empresa: limpio(b.empresa), operacion: ter.operacion, mercaderia: ter.mercaderia,
                     ...ter.datos,
+                    ...(desdeCotizador || !polizaAnual ? { ref: b.ref } : {}),
+                    ...(b.asegura_hoy ? { asegura_hoy: b.asegura_hoy } : {}),
                     ...origenMotor.datos
                 } : {
                     empresa: limpio(b.empresa), operacion: b.operacion, mercaderia: limpio(b.mercaderia),
@@ -858,7 +883,8 @@ async function procesarContacto(req, b, at) {
             });
         }
         // Póliza anual terrestre: la página muestra un mensaje distinto si se cotiza en línea o va a suscripción.
-        return respuesta(200, ter ? { success: true, clasificacion: ter.clasificacion } : { success: true });
+        // Las otras ramas del cotizador no se clasifican para el visitante.
+        return respuesta(200, polizaAnual ? { success: true, clasificacion: ter.clasificacion } : { success: true });
     } catch (error) {
         // Sin datos personales en el log: solo el tipo y el código del error.
         console.error(`[Contacto] No se pudo enviar (${b.tipo}):`, error.code || error.responseCode || 'ERROR_SMTP');

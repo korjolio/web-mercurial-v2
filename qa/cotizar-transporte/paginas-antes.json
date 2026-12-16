@@ -1,0 +1,28 @@
+{
+  "movil · transporte": {
+    "total": 4458,
+    "primeraAccion": 487
+  },
+  "movil · poliza-anual": {
+    "total": 7585,
+    "primeraAccion": 416
+  },
+  "movil · comex": {
+    "total": 8014,
+    "primeraAccion": 523
+  },
+  "movil · cotizar-transporte": "no existe",
+  "desktop · transporte": {
+    "total": 3067,
+    "primeraAccion": 612
+  },
+  "desktop · poliza-anual": {
+    "total": 4891,
+    "primeraAccion": 590
+  },
+  "desktop · comex": {
+    "total": 4998,
+    "primeraAccion": 644
+  },
+  "desktop · cotizar-transporte": "no existe"
+}
