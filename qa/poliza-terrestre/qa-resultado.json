@@ -1,0 +1,293 @@
+{
+  "fallas": [],
+  "envios": [
+    {
+      "tipo": "carga",
+      "ref": "POLIZA-ANUAL",
+      "materias": [
+        "Alimentos",
+        "Textiles"
+      ],
+      "materia_otra": "",
+      "embalaje": "Pallets",
+      "robo": "No",
+      "coberturas": [
+        "Bamboleo / soltura de amarras"
+      ],
+      "unidades": [
+        {
+          "tipo": "Camión",
+          "marca": "Volvo",
+          "anio": "2019",
+          "cantidad": 2,
+          "monto_uf": 1500
+        },
+        {
+          "tipo": "Rampla",
+          "marca": "Randon",
+          "anio": "2015",
+          "cantidad": 1,
+          "monto_uf": 1000
+        }
+      ],
+      "monto_viaje_uf": 3000,
+      "monto_anual_uf": 120000,
+      "vigencia_inicio": "2026-12-16",
+      "tipo_persona": "juridica",
+      "rut": "76.826.322-1",
+      "empresa": "Transportes Prueba SpA",
+      "nombre": "Cliente Prueba",
+      "correo": "prueba@example.com",
+      "telefono": "+56 9 1234 5678",
+      "sitio_web": "",
+      "pagina": "http://localhost:3994/seguros/transporte/poliza-anual",
+      "atribucion": {
+        "ultimo": {
+          "t": 1797458521533,
+          "llegada": "http://localhost:3994/seguros/transporte/poliza-anual",
+          "utm_source": "google",
+          "utm_medium": "cpc",
+          "utm_campaign": "terrestre-qa",
+          "gclid": "Cj0KCQiAqa12345"
+        }
+      },
+      "envio_id": "037c3ec1-e5e1-4e77-b4f7-fbe23b1e2043"
+    },
+    {
+      "tipo": "carga",
+      "ref": "POLIZA-ANUAL",
+      "materias": [
+        "Herramientas"
+      ],
+      "materia_otra": "Insumos agrícolas",
+      "embalaje": "",
+      "robo": "Sí",
+      "coberturas": [],
+      "unidades": [
+        {
+          "tipo": "Tractocamión",
+          "marca": "Scania",
+          "anio": "2021",
+          "cantidad": 1,
+          "monto_uf": 5000
+        }
+      ],
+      "monto_viaje_uf": 5000,
+      "monto_anual_uf": 200000,
+      "vigencia_inicio": "2026-12-16",
+      "tipo_persona": "natural",
+      "rut": "11.111.111-1",
+      "empresa": "Persona Prueba",
+      "nombre": "Persona Prueba",
+      "correo": "prueba2@example.com",
+      "telefono": "+56 9 8765 4321",
+      "sitio_web": "",
+      "pagina": "http://localhost:3994/seguros/transporte/poliza-anual",
+      "atribucion": {
+        "ultimo": {
+          "t": 1797458540449,
+          "llegada": "http://localhost:3994/seguros/transporte/poliza-anual"
+        }
+      },
+      "envio_id": "9c224883-cebe-444c-b397-b9e968c3e52b"
+    },
+    {
+      "tipo": "carga",
+      "ref": "POLIZA-ANUAL",
+      "materias": [
+        "Alimentos"
+      ],
+      "materia_otra": "",
+      "embalaje": "Sacos",
+      "robo": "No",
+      "coberturas": [],
+      "unidades": [
+        {
+          "tipo": "Camión",
+          "marca": "Mercedes-Benz",
+          "anio": "2020",
+          "cantidad": 1,
+          "monto_uf": 2000
+        }
+      ],
+      "monto_viaje_uf": 2000,
+      "monto_anual_uf": 50000,
+      "vigencia_inicio": "2026-12-16",
+      "tipo_persona": "juridica",
+      "rut": "76.826.322-1",
+      "empresa": "Transportes Prueba SpA",
+      "nombre": "Cliente Prueba",
+      "correo": "prueba@example.com",
+      "telefono": "+56 9 1234 5678",
+      "sitio_web": "",
+      "pagina": "http://localhost:3994/seguros/transporte/poliza-anual",
+      "atribucion": {
+        "ultimo": {
+          "t": 1797458543888,
+          "llegada": "http://localhost:3994/seguros/transporte/poliza-anual"
+        }
+      },
+      "envio_id": "c932aaf8-7575-41b4-9941-08167576157c"
+    },
+    {
+      "tipo": "carga",
+      "ref": "POLIZA-ANUAL",
+      "materias": [
+        "Alimentos",
+        "Textiles"
+      ],
+      "materia_otra": "",
+      "embalaje": "Pallets",
+      "robo": "No",
+      "coberturas": [
+        "Bamboleo / soltura de amarras"
+      ],
+      "unidades": [
+        {
+          "tipo": "Camión",
+          "marca": "Volvo",
+          "anio": "2019",
+          "cantidad": 2,
+          "monto_uf": 1500
+        },
+        {
+          "tipo": "Rampla",
+          "marca": "Randon",
+          "anio": "2015",
+          "cantidad": 1,
+          "monto_uf": 1000
+        }
+      ],
+      "monto_viaje_uf": 3000,
+      "monto_anual_uf": 120000,
+      "vigencia_inicio": "2026-12-16",
+      "tipo_persona": "juridica",
+      "rut": "76.826.322-1",
+      "empresa": "Transportes Prueba SpA",
+      "nombre": "Cliente Prueba",
+      "correo": "prueba@example.com",
+      "telefono": "+56 9 1234 5678",
+      "sitio_web": "",
+      "pagina": "http://localhost:3994/seguros/transporte/poliza-anual",
+      "atribucion": {
+        "ultimo": {
+          "t": 1797458546879,
+          "llegada": "http://localhost:3994/seguros/transporte/poliza-anual",
+          "utm_source": "google",
+          "utm_medium": "cpc",
+          "utm_campaign": "terrestre-qa",
+          "gclid": "Cj0KCQiAqa12345"
+        }
+      },
+      "envio_id": "5b4677c3-c73d-4e54-9b4d-27603558e9d9"
+    },
+    {
+      "tipo": "carga",
+      "ref": "POLIZA-ANUAL",
+      "materias": [
+        "Herramientas"
+      ],
+      "materia_otra": "Insumos agrícolas",
+      "embalaje": "",
+      "robo": "Sí",
+      "coberturas": [],
+      "unidades": [
+        {
+          "tipo": "Tractocamión",
+          "marca": "Scania",
+          "anio": "2021",
+          "cantidad": 1,
+          "monto_uf": 5000
+        }
+      ],
+      "monto_viaje_uf": 5000,
+      "monto_anual_uf": 200000,
+      "vigencia_inicio": "2026-12-16",
+      "tipo_persona": "natural",
+      "rut": "11.111.111-1",
+      "empresa": "Persona Prueba",
+      "nombre": "Persona Prueba",
+      "correo": "prueba2@example.com",
+      "telefono": "+56 9 8765 4321",
+      "sitio_web": "",
+      "pagina": "http://localhost:3994/seguros/transporte/poliza-anual",
+      "atribucion": {
+        "ultimo": {
+          "t": 1797458566172,
+          "llegada": "http://localhost:3994/seguros/transporte/poliza-anual"
+        }
+      },
+      "envio_id": "3be69caa-780d-4897-8005-06f37b1ea691"
+    },
+    {
+      "tipo": "carga",
+      "ref": "POLIZA-ANUAL",
+      "materias": [
+        "Alimentos"
+      ],
+      "materia_otra": "",
+      "embalaje": "Sacos",
+      "robo": "No",
+      "coberturas": [],
+      "unidades": [
+        {
+          "tipo": "Camión",
+          "marca": "Mercedes-Benz",
+          "anio": "2020",
+          "cantidad": 1,
+          "monto_uf": 2000
+        }
+      ],
+      "monto_viaje_uf": 2000,
+      "monto_anual_uf": 50000,
+      "vigencia_inicio": "2026-12-16",
+      "tipo_persona": "juridica",
+      "rut": "76.826.322-1",
+      "empresa": "Transportes Prueba SpA",
+      "nombre": "Cliente Prueba",
+      "correo": "prueba@example.com",
+      "telefono": "+56 9 1234 5678",
+      "sitio_web": "",
+      "pagina": "http://localhost:3994/seguros/transporte/poliza-anual",
+      "atribucion": {
+        "ultimo": {
+          "t": 1797458569234,
+          "llegada": "http://localhost:3994/seguros/transporte/poliza-anual"
+        }
+      },
+      "envio_id": "23927148-65bf-4d67-aae0-e3aaf69874c5"
+    }
+  ],
+  "capa": [
+    {
+      "tag": "desktop",
+      "capa": [
+        {
+          "event": "formulario_enviado",
+          "form_tipo": "carga",
+          "form_seguro": "",
+          "form_type": "carga",
+          "insurance_type": "POLIZA-ANUAL",
+          "submission_method": "formulario",
+          "has_company": true,
+          "has_message": false
+        }
+      ]
+    },
+    {
+      "tag": "movil",
+      "capa": [
+        {
+          "event": "formulario_enviado",
+          "form_tipo": "carga",
+          "form_seguro": "",
+          "form_type": "carga",
+          "insurance_type": "POLIZA-ANUAL",
+          "submission_method": "formulario",
+          "has_company": true,
+          "has_message": false
+        }
+      ]
+    }
+  ]
+}

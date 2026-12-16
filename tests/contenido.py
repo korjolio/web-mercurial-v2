@@ -114,12 +114,30 @@ def llenar(page, tipo):
     if tipo == 'barra':
         page.fill(f'{f} [name=empresa]', EMPRESA)
         page.fill(f'{f} [name=telefono]', TEL)
-    elif tipo in ('carga', 'poliza'):
+    elif tipo == 'poliza':
+        # Póliza anual terrestre en 3 pasos (src/js/poliza-terrestre.js): se llenan 1 y 2 y se avanza al 3.
+        boton = page.locator(f'{f} button[type=submit]')
+        page.check(f'{f} input[name=materias][value="Alimentos"]')
+        page.check(f'{f} input[name=robo][value="No"]')
+        boton.click()
+        elegir(page, f'{f} [name=u_tipo_0]', 'Camión')
+        page.fill(f'{f} [name=u_marca_0]', 'Volvo')
+        page.fill(f'{f} [name=u_anio_0]', '2019')
+        elegir(page, f'{f} [name=u_monto_0]', '1500')
+        page.fill(f'{f} [name=monto_viaje_uf]', '3000')
+        page.fill(f'{f} [name=monto_anual_uf]', '120000')
+        boton.click()
+        page.fill(f'{f} [name=rut]', RUT)
         page.fill(f'{f} [name=empresa]', EMPRESA)
         page.fill(f'{f} [name=nombre]', NOMBRE)
         page.fill(f'{f} [name=correo]', CORREO)
         page.fill(f'{f} [name=telefono]', TEL)
-        page.check(f'{f} input[name=operacion][value={"Nacional" if tipo == "poliza" else "Exporto"}]')
+    elif tipo == 'carga':
+        page.fill(f'{f} [name=empresa]', EMPRESA)
+        page.fill(f'{f} [name=nombre]', NOMBRE)
+        page.fill(f'{f} [name=correo]', CORREO)
+        page.fill(f'{f} [name=telefono]', TEL)
+        page.check(f'{f} input[name=operacion][value=Exporto]')
         elegir(page, f'{f} [name=asegura_hoy]', 'Forwarder')
     elif tipo == 'certificado':
         elegir(page, f'{f} [name=operacion]', 'Importación')
