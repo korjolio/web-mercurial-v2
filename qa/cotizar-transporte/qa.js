@@ -165,7 +165,7 @@ const hoyMas = d => { const t = new Date(); t.setDate(t.getDate() + d); return `
         if (rama === 'exportacion' && (c.incoterm !== 'CIF' || c.valor_anual_usd !== 700000 || c.embarques !== '6 a 12' || 'fecha_embarque' in c)) falla(`${tag}: payload exportación ${JSON.stringify(c)}`);
       }
       const txt = await p.locator('.pt-exito-txt').textContent();
-      if (rama === 'anual' ? !/hoy/.test(txt) : !/Recibimos tus datos/.test(txt)) falla(`${tag} ${rama}: texto de éxito ${txt}`);
+      if (rama === 'anual' ? !/horario hábil/.test(txt) : !/Recibimos tus datos/.test(txt)) falla(`${tag} ${rama}: texto de éxito ${txt}`);
       // Paso del tiempo: el éxito sigue igual a los 10 s.
       if (rama === 'anual') { await p.waitForTimeout(10000); if (!await p.locator('.exito:not([hidden])').count()) falla(`${tag}: el éxito desapareció a los 10 s`); }
       if (p.errores.length) falla(`${tag} ${rama}: errores de consola ${p.errores.slice(0, 3)}`);
@@ -184,7 +184,8 @@ const hoyMas = d => { const t = new Date(); t.setDate(t.getDate() + d); return `
       await p.fill('#c-fecha-viaje', hoyMas(3)); await p.fill('#c-monto', '800'); await elegir(p, '#c-vehiculo', 'Rampla');
       await continuar(p);
       await p.fill('#c-rut', '22.222.222-2'); await p.check('input[name=tipo_persona][value="natural"]', { force: true });
-      await p.fill('#c-empresa', 'Cliente Prueba'); await p.fill('#c-nombre', 'Cliente Prueba'); await p.fill('#c-tel', '960000002'); await p.fill('#c-correo', 'prueba@example.com');
+      // Persona natural: sin «Nombre de contacto» (se copia del nombre completo).
+      await p.fill('#c-empresa', 'Cliente Prueba'); await p.fill('#c-tel', '960000002'); await p.fill('#c-correo', 'prueba@example.com');
       await continuar(p);
       await p.locator('.aviso:not([hidden])').waitFor({ timeout: 5000 });
       if ((await paso(p)).id !== 'carga' || !await p.locator('#mas-carga[open]').count()) falla(`${tag}: error del servidor no volvió a carga ni abrió «Más detalles»`);

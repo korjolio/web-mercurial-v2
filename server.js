@@ -532,6 +532,12 @@ function validarContacto(b) {
         if (!rutOk(b.rut)) errors.push('rut');
         if (!cotTransporte.aseguraHoyOk(b.asegura_hoy)) errors.push('asegura_hoy');
         errors.push(...terrestre.validar(b));
+    } else if (b.tipo === 'carga' && b.ref === 'TRANSPORTE-CONTACTO') {
+        // Salida corta del cotizador (revisión UX, 16-12-2026): empresa y celular; nombre y «qué necesitas» opcionales.
+        if (!txt(b.empresa, 160)) errors.push('empresa');
+        if (!celOk(b.telefono)) errors.push('telefono');
+        if (b.correo && !correoOk(b.correo)) errors.push('correo');
+        errors.push(...cotTransporte.validarContacto(b));
     } else if (b.tipo === 'carga' && cotTransporte.RAMAS[b.ref]) {
         // Cotizador de transporte (/cotizar-transporte): viaje específico, importación y exportación.
         if (!txt(b.empresa, 160)) errors.push('empresa');
@@ -700,7 +706,7 @@ async function procesarContacto(req, b, at) {
         b.seguro && `Seguro: ${b.seguro}`,
         b.empresa && `Empresa: ${limpio(b.empresa)}`,
         b.nombre && `Nombre: ${limpio(b.nombre)}`,
-        (b.tipo === 'auto' || ter) && `RUT: ${rutConFormato(b.rut)}`,
+        (b.tipo === 'auto' || (ter && b.rut)) && `RUT: ${rutConFormato(b.rut)}`,
         b.tipo === 'auto' && `Comuna: ${comunaOficial(b.comuna)}`,
         b.correo && `Correo: ${limpio(b.correo)}`,
         b.telefono && `Teléfono: ${limpio(b.telefono)}`,
@@ -747,12 +753,13 @@ async function procesarContacto(req, b, at) {
         if (conMotor && esCarga) {
             const r = await motor.enviar({
                 producto: 'transporte',
-                nombre: limpio(b.nombre),
+                // La salida corta del cotizador (TRANSPORTE-CONTACTO) no pide nombre: va la empresa.
+                nombre: limpio(b.nombre) || limpio(b.empresa),
                 telefono: limpio(b.telefono),
                 correo: limpio(b.correo).toLowerCase(),
                 // Póliza anual terrestre: RUT del contratante y los datos nuevos (el motor acepta cualquier clave de
                 // texto en `datos`; las que no tienen rótulo en su PRODUCTOS salen en la nota con la clave capitalizada).
-                ...(ter ? { rut: rutConFormato(b.rut) } : {}),
+                ...(ter && b.rut ? { rut: rutConFormato(b.rut) } : {}),
                 datos: ter ? {
                     empresa: limpio(b.empresa), operacion: ter.operacion, mercaderia: ter.mercaderia,
                     ...ter.datos,

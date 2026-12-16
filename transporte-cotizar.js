@@ -3,6 +3,8 @@
 //   VIAJE-ESPECIFICO  un viaje o envío puntual dentro de Chile (BCI «Viaje Específico»)
 //   IMPORTACION       seguro de carga de importación (un embarque o póliza flotante)
 //   EXPORTACION       igual, con país de destino e Incoterm
+//   TRANSPORTE-CONTACTO salida corta (revisión UX, 16-12-2026): solo empresa y celular, más «qué necesitas» opcional,
+//                     para quien no sabe qué póliza elegir o despacha con transportistas externos. La valida server.js.
 // Todas llegan a /api/contacto con tipo «carga» y la ref de la rama; aquí se validan y resumen las tres nuevas.
 // Archivo del servidor (bloqueado en BLOCKED_STATIC_FILES). Las listas deben calzar con cotizar-transporte.html
 // (tests/cotizar-transporte.test.js lo verifica). No inventar opciones.
@@ -12,8 +14,12 @@ const RAMAS = {
     'POLIZA-ANUAL': { tipo: 'anual', titulo: 'Póliza anual transporte terrestre' },
     'VIAJE-ESPECIFICO': { tipo: 'viaje', titulo: 'Seguro de transporte por viaje' },
     IMPORTACION: { tipo: 'importacion', titulo: 'Seguro de carga de importación' },
-    EXPORTACION: { tipo: 'exportacion', titulo: 'Seguro de carga de exportación' }
+    EXPORTACION: { tipo: 'exportacion', titulo: 'Seguro de carga de exportación' },
+    'TRANSPORTE-CONTACTO': { tipo: 'contacto', titulo: 'Seguro de transporte: pidió que le escribamos' }
 };
+// «¿Qué te gustaría asegurar?» (opcional) de la salida corta. Describe el caso del cliente; no son opciones de una compañía.
+const NECESIDADES = ['Despacho seguido con transportistas externos', 'La carga de mis camiones', 'Un viaje o envío puntual',
+    'Importación o exportación', 'No estoy seguro'];
 // Regiones de Chile (origen y destino del viaje).
 const REGIONES = ['Arica y Parinacota', 'Tarapacá', 'Antofagasta', 'Atacama', 'Coquimbo', 'Valparaíso', 'Metropolitana',
     "O'Higgins", 'Maule', 'Ñuble', 'Biobío', 'La Araucanía', 'Los Ríos', 'Los Lagos', 'Aysén', 'Magallanes'];
@@ -53,7 +59,7 @@ const materiasTxt = b => [...lista(b.materias), ...(texto(b.materia_otra) ? [`Ot
 function validar(b, ahora = new Date()) {
     const errors = [];
     const rama = RAMAS[b.ref] && RAMAS[b.ref].tipo;
-    if (!rama || rama === 'anual') return ['ref'];
+    if (!rama || rama === 'anual' || rama === 'contacto') return ['ref'];
     validarMaterias(b, errors);
     if (rama === 'viaje') {
         if (!REGIONES.includes(b.origen_region)) errors.push('origen_region');
@@ -83,6 +89,14 @@ function validar(b, ahora = new Date()) {
     return errors;
 }
 
+/** Salida corta (TRANSPORTE-CONTACTO): empresa y celular los valida server.js; aquí, lo opcional. */
+function validarContacto(b) {
+    const errors = [];
+    if (b.necesidad !== undefined && b.necesidad !== '' && !NECESIDADES.includes(b.necesidad)) errors.push('necesidad');
+    if (b.nombre !== undefined && (typeof b.nombre !== 'string' || b.nombre.trim().length > 120)) errors.push('nombre');
+    return errors;
+}
+
 /** Campo común opcional de todas las ramas (último paso). */
 const aseguraHoyOk = v => v === undefined || v === '' || ASEGURA_HOY.includes(v);
 
@@ -93,6 +107,14 @@ const aseguraHoyOk = v => v === undefined || v === '' || ASEGURA_HOY.includes(v)
  */
 function resumen(b) {
     const rama = RAMAS[b.ref].tipo;
+    if (rama === 'contacto') {
+        const necesidad = NECESIDADES.includes(b.necesidad) ? b.necesidad : '';
+        return {
+            lineas: ['Pidió que le escribamos (salida corta del cotizador, sin elegir póliza).', `Qué le gustaría asegurar: ${necesidad || 'no indicó'}`],
+            datos: necesidad ? { necesidad } : {},
+            operacion: 'Por definir (pidió que le escribamos)', mercaderia: '', etiqueta: necesidad ? necesidad.toLowerCase() : 'no indicó qué necesita'
+        };
+    }
     const mats = materiasTxt(b);
     const persona = ter.TIPOS_PERSONA[b.tipo_persona];
     if (rama === 'viaje') {
@@ -146,4 +168,4 @@ function resumen(b) {
     };
 }
 
-module.exports = { RAMAS, REGIONES, MEDIOS, EMBARQUES, INCOTERMS, FRECUENCIAS, ASEGURA_HOY, validar, resumen, aseguraHoyOk };
+module.exports = { RAMAS, REGIONES, MEDIOS, EMBARQUES, INCOTERMS, FRECUENCIAS, ASEGURA_HOY, NECESIDADES, validar, validarContacto, resumen, aseguraHoyOk };

@@ -4,12 +4,15 @@
  *   viaje        un viaje o envío puntual en Chile:                tipo → carga → viaje → contratante
  *   importacion  carga de importación:                             tipo → mercadería → embarque → contratante
  *   exportacion  igual, con país de destino e Incoterm
- * → POST /api/contacto con tipo «carga» y ref POLIZA-ANUAL | VIAJE-ESPECIFICO | IMPORTACION | EXPORTACION
+ *   contacto     salida corta «prefiero que me escriban» (revisión UX, 16-12-2026): tipo → empresa y celular
+ * → POST /api/contacto con tipo «carga» y ref POLIZA-ANUAL | VIAJE-ESPECIFICO | IMPORTACION | EXPORTACION | TRANSPORTE-CONTACTO
  * (server.js valida con transporte-terrestre.js y transporte-cotizar.js, manda al motor de leads con respaldo por
  * correo y Telegram). Solo la póliza anual responde una clasificación (en línea / suscripción).
  *
- * Preselección: ?tipo=anual|viaje|importacion|exportacion abre directo el paso 2 (Volver lleva a elegir otro tipo);
- * sin ?tipo, una utm_campaign/utm_content/utm_term que lo sugiera solo marca la tarjeta.
+ * Preselección: ?tipo=anual|viaje|importacion|exportacion|contacto abre directo el paso 2 (Volver o «Cambiar» llevan a
+ * elegir otro tipo); ?tipo=comex muestra solo Importación / Exportación (y «No estoy seguro»). Sin ?tipo, una
+ * utm_campaign/utm_content/utm_term que lo sugiera solo marca la tarjeta. En importación/exportación con «Un embarque»
+ * se ofrece «Ver precio al instante» → /seguros/transporte/certificado (precio automático), sin cerrar este camino.
  *
  * Se carga ANTES de sitio.js: arma las filas de camiones desde <template id="tpl-unidad"> para que sitio.js les ponga
  * el desplegable del sitio. El form no lleva data-envio (sitio.js no lo maneja). Medición: dataLayer
@@ -36,9 +39,21 @@
     anual: { ref: 'POLIZA-ANUAL', pasos: ['tipo', 'carga', 'camiones', 'contratante'], nacional: true },
     viaje: { ref: 'VIAJE-ESPECIFICO', pasos: ['tipo', 'carga', 'viaje', 'contratante'], nacional: true },
     importacion: { ref: 'IMPORTACION', pasos: ['tipo', 'carga', 'embarque', 'contratante'], nacional: false },
-    exportacion: { ref: 'EXPORTACION', pasos: ['tipo', 'carga', 'embarque', 'contratante'], nacional: false }
+    exportacion: { ref: 'EXPORTACION', pasos: ['tipo', 'carga', 'embarque', 'contratante'], nacional: false },
+    contacto: { ref: 'TRANSPORTE-CONTACTO', pasos: ['tipo', 'contacto'], nacional: true }
   };
-  const ROTULOS = { tipo: 'Tipo', camiones: 'Camiones', viaje: 'Viaje', embarque: 'Embarque', contratante: 'Contratante' };
+  const ROTULOS = { tipo: 'Tipo', camiones: 'Camiones', viaje: 'Viaje', embarque: 'Embarque', contratante: 'Tus datos', contacto: 'Tus datos' };
+  // Rama elegida, visible arriba del paso («Cotizando: Importación · Cambiar») y en el subtítulo de la página.
+  const NOMBRES = { anual: 'Póliza anual terrestre', viaje: 'Un viaje en Chile', importacion: 'Importación',
+    exportacion: 'Exportación', contacto: 'Que te escribamos' };
+  const SUBS = {
+    anual: 'Cotiza tu póliza anual de transporte terrestre en 3 pasos. Te respondemos por WhatsApp.',
+    viaje: 'Cotiza el seguro de tu viaje en 3 pasos. Te respondemos por WhatsApp.',
+    importacion: 'Cotiza el seguro de tu importación en 3 pasos. Te respondemos por WhatsApp.',
+    exportacion: 'Cotiza el seguro de tu exportación en 3 pasos. Te respondemos por WhatsApp.',
+    contacto: 'Déjanos tu empresa y tu celular, y te ayudamos a elegir el seguro.',
+    comex: '¿Importas o exportas? Elige y cotiza en 3 pasos. Te respondemos por WhatsApp.'
+  };
   const rotulo = (id, r) => (id === 'carga' ? (r && !RAMAS[r].nacional ? 'Mercadería' : 'Carga') : ROTULOS[id]);
   const pasoEl = id => $(`.pt-paso[data-paso="${id}"]`, form);
   let rama = '';
@@ -99,6 +114,17 @@
   });
   pintarFilas();
 
+  // Cada control anuncia su ayuda y su mensaje de error (aria-describedby); en los grupos, el fieldset.
+  $$('.t-input-wrap', form).forEach((w, k) => {
+    const err = $(':scope > .t-error-msg', w);
+    if (!err) return;
+    err.id = err.id || `ct-err-${k}`;
+    const ayuda = $(':scope > .pt-ayuda', w);
+    if (ayuda) ayuda.id = ayuda.id || `ct-ayuda-${k}`;
+    const ctl = w.tagName === 'FIELDSET' ? w : $(':scope > input, :scope > select', w);
+    if (ctl) ctl.setAttribute('aria-describedby', [ayuda && ayuda.id, err.id].filter(Boolean).join(' '));
+  });
+
   /* ---- Validación ---- */
   const telValido = v => /^9\d{8}$/.test(v.replace(/\D/g, '').replace(/^56(?=\d{9}$)/, ''));
   const correoValido = v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
@@ -153,13 +179,14 @@
     const plegado = el.closest('details'); if (plegado) plegado.open = true;
     c.classList.add('is-error');
     if (el.setAttribute && el.tagName !== 'FIELDSET') el.setAttribute('aria-invalid', 'true');
-    $('.t-error-msg', c).textContent = msg || el.dataset.msg || 'Revisa este campo.';
+    const vacio = el.tagName !== 'FIELDSET' && typeof el.value === 'string' && !el.value.trim() && el.dataset.vacio;
+    $(':scope > .t-error-msg', c).textContent = msg || vacio || el.dataset.msg || 'Revisa este campo.';
     sacudir(el.tagName === 'FIELDSET' ? ($('.pt-lista, .opciones, .ct-ramas', el) || el) : visibleDe(el));
   }
   function limpiar(el) {
     const c = el.closest('.t-input-wrap'); if (!c) return;
     c.classList.remove('is-error'); if (el.removeAttribute) el.removeAttribute('aria-invalid');
-    $('.t-error-msg', c).textContent = '';
+    $(':scope > .t-error-msg', c).textContent = '';
   }
   const CAMPOS = 'input:not([type="radio"]):not([type="checkbox"]):not([type="hidden"]):not([name="sitio_web"]), select';
   const controles = paso => $$(CAMPOS, paso).filter(c => !c.closest('[hidden]'));
@@ -212,6 +239,21 @@
     $$('[data-frecuencia]', form).forEach(e => { e.hidden = e.dataset.frecuencia !== f; });
     $$('[data-uno]', form).forEach(e => { e.textContent = f === 'varios' ? e.dataset.varios : e.dataset.uno; });
   };
+  // «Ver precio al instante» (un solo embarque): al certificado con la operación y los parámetros de campaña de esta
+  // visita (atribucion.js además guarda el toque en localStorage, que la otra página también lee).
+  const instante = $('#ct-instante-btn', form);
+  const TRAZA = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'gclid', 'gbraid', 'wbraid', 'fbclid'];
+  const pintarInstante = () => {
+    const q = new URLSearchParams(location.search), dest = new URLSearchParams();
+    dest.set('operacion', rama === 'exportacion' ? 'exportacion' : 'importacion');
+    TRAZA.forEach(k => { if (q.get(k)) dest.set(k, q.get(k)); });
+    instante.href = `/seguros/transporte/certificado?${dest}`;
+  };
+  instante.addEventListener('click', () => {
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push({ event: 'precio_instante_click', insurance_type: RAMAS[rama] ? RAMAS[rama].ref : '' });
+  });
+  const elegida = $('#ct-elegida'), elegidaTxt = $('#ct-elegida-txt'), sub = $('#ct-sub');
   $('#g-frecuencia', form).addEventListener('change', pintarFrecuencia);
   const aplicarRama = r => {
     rama = r;
@@ -222,16 +264,23 @@
     $$('[data-nacional]', form).forEach(e => { e.textContent = cfg.nacional ? e.dataset.nacional : e.dataset.internacional; });
     $$('[data-importacion]', form).forEach(e => { e.textContent = r === 'exportacion' ? e.dataset.exportacion : e.dataset.importacion; });
     txtOtra.dataset.msg = cfg.nacional ? 'Cuéntanos qué otra carga transportas.' : 'Cuéntanos qué otra mercadería es.';
+    elegidaTxt.textContent = NOMBRES[r];
+    if (sub) sub.textContent = SUBS[r];
     pintarFrecuencia();
+    pintarInstante();
     pintarStepper();
   };
   $('#g-rama', form).addEventListener('change', e => { if (e.target.name === 'rama') aplicarRama(e.target.value); });
 
   // Tipo de persona: cambia los rótulos de RUT y nombre.
+  // Persona natural: «Nombre completo» y sin «Nombre de contacto» (se copia del nombre completo al enviar).
+  const natural = () => form.elements.tipo_persona.value === 'natural';
   const pintarPersona = () => {
     const t = (form.elements.tipo_persona.value || 'juridica');
-    $$('label[data-juridica]', form).forEach(l => { l.textContent = l.dataset[t]; });
+    $$('[data-juridica]', form).forEach(l => { l.textContent = l.dataset[t]; });
     $('#c-empresa', form).autocomplete = t === 'juridica' ? 'organization' : 'name';
+    $('#w-nombre', form).hidden = t === 'natural';
+    if (t === 'natural') limpiar($('#c-nombre', form));
   };
   $('#g-persona', form).addEventListener('change', pintarPersona);
   pintarPersona();
@@ -277,8 +326,11 @@
     $$('.pt-paso', form).forEach(p => { p.hidden = p.dataset.paso !== id; });
     pintarStepper();
     volver.hidden = n === 0;
-    $$('[data-solo-paso]', form).forEach(e => { e.hidden = id !== e.dataset.soloPaso; });
+    $$('[data-solo-paso]', form).forEach(e => { e.hidden = !e.dataset.soloPaso.split(' ').includes(id); });
     etiqueta.textContent = n === pasos.length - 1 ? 'Cotizar' : 'Continuar';
+    if (rama === 'contacto' && n === pasos.length - 1) etiqueta.textContent = 'Quiero que me contacten';
+    elegida.hidden = n === 0 || !rama;
+    corto.hidden = rama === 'contacto' && n > 0 || n === pasos.length - 1;
     if (aviso) aviso.hidden = true;
     if (!enfocar) return;
     const tit = $('.pt-tit', pasoEl(id));
@@ -288,13 +340,34 @@
     if (estado) estado.textContent = `Paso ${n + 1} de ${pasos.length}.`;
   };
   volver.addEventListener('click', () => ir(actual - 1));
+  $('#ct-cambiar').addEventListener('click', () => ir(0));
+
+  // Salida corta: desde cualquier paso, «Deja empresa y celular» (lo ya escrito se aprovecha).
+  const corto = $('#ct-corto', form);
+  const elegirRama = r => { $(`input[name="rama"][value="${r}"]`, form).checked = true; aplicarRama(r); limpiar($('#g-rama', form)); };
+  $('#ct-corto-btn', form).addEventListener('click', () => {
+    const el = form.elements;
+    if (!el.k_empresa.value.trim() && el.empresa.value.trim()) el.k_empresa.value = el.empresa.value.trim();
+    if (!el.k_telefono.value.trim() && el.telefono.value.trim()) el.k_telefono.value = el.telefono.value.trim();
+    elegirRama('contacto');
+    ir(1);
+  });
+  // ?tipo=comex: solo Importación / Exportación (y «No estoy seguro»); un botón muestra los demás.
+  const verTodos = $('#ct-ver-todos', form);
+  const soloComex = on => {
+    ['anual', 'viaje'].forEach(r => { $(`input[name="rama"][value="${r}"]`, form).closest('.ct-rama').hidden = on; });
+    verTodos.hidden = !on;
+  };
+  verTodos.addEventListener('click', () => { soloComex(false); $('input[name="rama"]', form).focus(); });
 
   // Preselección: ?tipo= abre el paso 2; una UTM que sugiera la rama solo marca la tarjeta.
   const qs = new URLSearchParams(location.search);
-  const ALIAS = { anual: 'anual', 'poliza-anual': 'anual', terrestre: 'anual', viaje: 'viaje', importacion: 'importacion', exportacion: 'exportacion' };
-  const porTipo = ALIAS[(qs.get('tipo') || '').toLowerCase().trim()];
+  const ALIAS = { anual: 'anual', 'poliza-anual': 'anual', terrestre: 'anual', viaje: 'viaje', importacion: 'importacion', exportacion: 'exportacion', contacto: 'contacto' };
+  const tipoQs = (qs.get('tipo') || '').toLowerCase().trim();
+  const porTipo = ALIAS[tipoQs];
+  if (tipoQs === 'comex') { soloComex(true); if (sub) sub.textContent = SUBS.comex; }
   const utm = ['utm_campaign', 'utm_content', 'utm_term'].map(k => qs.get(k) || '').join(' ').toLowerCase();
-  const porUtm = /export/.test(utm) ? 'exportacion' : /import/.test(utm) ? 'importacion'
+  const porUtm = tipoQs === 'comex' && !/export|import/.test(utm) ? '' : /export/.test(utm) ? 'exportacion' : /import/.test(utm) ? 'importacion'
     : /viaje|envio/.test(utm) ? 'viaje' : /anual|terrestre|poliza/.test(utm) ? 'anual' : '';
   const inicial = porTipo || porUtm;
   if (inicial) {
@@ -308,6 +381,10 @@
   const idEnvioNuevo = () => (window.crypto && crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random().toString(16).slice(2));
   const datosForm = () => {
     const el = form.elements;
+    if (rama === 'contacto') return {
+      tipo: 'carga', ref: RAMAS.contacto.ref, empresa: el.k_empresa.value.trim(), telefono: el.k_telefono.value.trim(),
+      necesidad: el.necesidad.value, sitio_web: el.sitio_web.value
+    };
     const d = {
       tipo: 'carga',
       ref: RAMAS[rama].ref,
@@ -343,7 +420,7 @@
       tipo_persona: el.tipo_persona.value,
       rut: rutValido(el.rut.value) ? rutConFormato(el.rut.value) : el.rut.value.trim(),
       empresa: el.empresa.value.trim(),
-      nombre: el.nombre.value.trim(),
+      nombre: (natural() ? el.empresa : el.nombre).value.trim(),
       correo: el.correo.value.trim(),
       telefono: el.telefono.value.trim(),
       asegura_hoy: el.asegura_hoy.value,
@@ -353,6 +430,8 @@
   // Error del servidor en un campo: se marca y se vuelve al paso donde está.
   const GRUPOS = { materias: '#g-materias', robo: '#g-robo', tipo_persona: '#g-persona', medio: '#g-medio', frecuencia: '#g-frecuencia', ref: '#g-rama' };
   const campoServidor = nombre => {
+    if (rama === 'contacto' && ['empresa', 'telefono'].includes(nombre)) return form.elements[`k_${nombre}`];
+    if (nombre === 'nombre' && natural()) return form.elements.empresa;
     if (GRUPOS[nombre]) return $(GRUPOS[nombre], form);
     if (nombre === 'unidades') return pasoEl('camiones');
     // u_tipo_1 = segunda fila VISIBLE (el servidor numera las unidades enviadas).
@@ -361,12 +440,26 @@
     return form.elements[nombre] instanceof HTMLElement ? form.elements[nombre] : null;
   };
 
+  // Si el envío falla, el WhatsApp del aviso lleva lo esencial para no escribir todo de nuevo (atribucion.js le suma la ref).
+  const textoWhatsApp = d => {
+    const partes = [`Hola Mercurial, quiero cotizar un seguro de transporte (${NOMBRES[rama].toLowerCase()})`];
+    if (d.empresa) partes.push(`para ${d.empresa}`);
+    const carga = [...(d.materias || []), d.materia_otra].filter(Boolean).join(', ');
+    if (carga) partes.push(`Carga: ${carga}`);
+    if (d.valor_usd) partes.push(`Valor: US$${conMiles(d.valor_usd)}`);
+    if (d.monto_uf) partes.push(`Monto: UF ${conMiles(d.monto_uf)}`);
+    if (d.monto_viaje_uf) partes.push(`Máximo por viaje: UF ${conMiles(d.monto_viaje_uf)}`);
+    return partes.join('. ').replace(/\. para/, ' para') + '. El formulario no se pudo enviar.';
+  };
+
   form.addEventListener('submit', async e => {
     e.preventDefault();
     if (aviso) aviso.hidden = true;
     if (!revisarPaso(pasos[actual])) return;
     if (actual < pasos.length - 1) { ir(actual + 1); return; }
 
+    // Ya se revisaron todos los pasos: se limpian los errores que el servidor marcó en un intento anterior.
+    $$('.t-input-wrap.is-error', form).forEach(w => limpiar(w.tagName === 'FIELDSET' ? w : $(':scope > input, :scope > select', w) || w));
     const datos = datosForm();
     datos.pagina = location.origin + location.pathname;
     if (atrib) datos.atribucion = atrib.paraEnvio();
@@ -390,7 +483,7 @@
     enviar.disabled = false; volver.disabled = false;
 
     if (!ok) {
-      etiqueta.textContent = 'Cotizar';
+      etiqueta.textContent = rama === 'contacto' ? 'Quiero que me contacten' : 'Cotizar';
       const marcados = campos.map(campoServidor).filter(Boolean);
       const primero = marcados.find(el => el.closest('.pt-paso'));
       if (primero) {
@@ -399,8 +492,13 @@
         marcados.forEach(el => { if (el.closest('.t-input-wrap')) marcar(el); });
         if ($('#mas-materias', form).contains(primero)) abrirMas(true);
       }
-      if (aviso) { $('.aviso-txt', aviso).textContent = mensaje || 'No pudimos enviar tus datos.'; aviso.hidden = false; }
+      if (aviso) {
+        $('.aviso-txt', aviso).textContent = mensaje || 'No pudimos enviar tus datos.';
+        $('.aviso-wa', aviso).href = `https://wa.me/56939319546?text=${encodeURIComponent(textoWhatsApp(datos))}`;
+        aviso.hidden = false;
+      }
       if (primero) (primero.tagName === 'FIELDSET' || primero.classList.contains('pt-paso') ? $('input, select', primero) : visibleDe(primero)).focus();
+      else if (aviso) aviso.focus();
       if (estado) estado.textContent = '';
       return;
     }
@@ -420,7 +518,11 @@
     if (estado) estado.textContent = '';
 
     const txt = $('.pt-exito-txt', exito);
-    txt.textContent = rama !== 'anual' ? txt.dataset.otro : clasificacion === 'online' ? txt.dataset.online : txt.dataset.suscripcion;
+    txt.textContent = rama === 'contacto' ? txt.dataset.contacto : rama !== 'anual' ? txt.dataset.otro
+      : clasificacion === 'online' ? txt.dataset.online : txt.dataset.suscripcion;
+    const num = $('.pt-exito-num', exito), digitos = datos.telefono.replace(/\D/g, '');
+    num.textContent = digitos.length >= 4 ? `Te escribiremos al celular terminado en ${digitos.slice(-4)}.` : '';
+    num.hidden = !num.textContent;
     exito.dataset.clasificacion = rama === 'anual' ? (clasificacion || 'suscripcion') : '';
     form.hidden = true;
     stepper.hidden = true;

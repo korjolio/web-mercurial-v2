@@ -51,7 +51,7 @@
 
   <link rel="stylesheet" href="/src/css/marco.css?v=20261120c">
   <link rel="stylesheet" href="/src/css/sitio.css?v=20261215">
-  <link rel="stylesheet" href="/src/css/cotizar-transporte.css?v=1">
+  <link rel="stylesheet" href="/src/css/cotizar-transporte.css?v=2">
 <style>
     .firma { margin-top: 20px; color: var(--tx2); font-size: 14px; }
   </style>
@@ -161,11 +161,12 @@
       <div class="ct-cabeza">
         <span class="ct-sello"><svg class="ico" aria-hidden="true"><use href="#caja"/></svg>Seguro de transporte para empresas</span>
         <h1 id="titular">Cotiza tu seguro de <b>transporte de carga</b></h1>
-        <p>Elige qué necesitas asegurar y completa unos pasos cortos. Te respondemos por WhatsApp.</p>
+        <p id="ct-sub">Elige qué necesitas asegurar y completa unos pasos cortos. Te respondemos por WhatsApp.</p>
       </div>
       <div class="tarjeta-form ct-tarjeta" id="contacto">
         <h2 class="sr">Formulario de cotización</h2>
-        <ol class="pt-pasos" id="ct-pasos" aria-label="Pasos del formulario"><li aria-current="step"><span class="n">1</span><span class="t">Tipo</span></li><li><span class="n">2</span><span class="t">Carga</span></li><li><span class="n">3</span><span class="t">Detalle</span></li><li><span class="n">4</span><span class="t">Contratante</span></li></ol>
+        <ol class="pt-pasos" id="ct-pasos" aria-label="Pasos del formulario"><li aria-current="step"><span class="n">1</span><span class="t">Tipo</span></li><li><span class="n">2</span><span class="t">Carga</span></li><li><span class="n">3</span><span class="t">Detalle</span></li><li><span class="n">4</span><span class="t">Tus datos</span></li></ol>
+        <p class="ct-elegida" id="ct-elegida" hidden><span>Cotizando: <b id="ct-elegida-txt"></b></span> <button type="button" class="ct-cambiar" id="ct-cambiar">Cambiar</button></p>
         <form class="form pt-form" id="form-transporte" novalidate>
           <input type="hidden" name="ref" value="">
 
@@ -175,11 +176,13 @@
             <fieldset class="campo t-input-wrap" id="g-rama">
               <legend class="sr">Tipo de seguro de transporte</legend>
               <div class="ct-ramas">
-                <label class="ct-rama"><input type="radio" name="rama" value="anual"><span><svg class="ico" aria-hidden="true"><use href="#camion"/></svg><b>Póliza anual de transporte terrestre</b><small>La carga que mueven tus camiones en Chile durante el año (responsabilidad máxima).</small></span></label>
+                <label class="ct-rama"><input type="radio" name="rama" value="anual"><span><svg class="ico" aria-hidden="true"><use href="#camion"/></svg><b>Póliza anual de transporte terrestre</b><small>Si tienes camiones propios: la carga que mueven en Chile durante todo el año.</small></span></label>
                 <label class="ct-rama"><input type="radio" name="rama" value="viaje"><span><svg class="ico" aria-hidden="true"><use href="#caja"/></svg><b>Un viaje o envío puntual en Chile</b><small>Un traslado específico, de un origen a un destino.</small></span></label>
                 <label class="ct-rama"><input type="radio" name="rama" value="importacion"><span><svg class="ico" aria-hidden="true"><use href="#barco"/></svg><b>Importación</b><small>Carga que llega a Chile por mar, aire o tierra.</small></span></label>
                 <label class="ct-rama"><input type="radio" name="rama" value="exportacion"><span><svg class="ico" aria-hidden="true"><use href="#avion"/></svg><b>Exportación</b><small>Carga que sale de Chile hacia otro país.</small></span></label>
+                <label class="ct-rama ct-rama-nose"><input type="radio" name="rama" value="contacto"><span><svg class="ico" aria-hidden="true"><use href="#mensaje"/></svg><b>No estoy seguro</b><small>Despachas seguido con transportistas externos, o no sabes cuál te sirve: deja empresa y celular y te ayudamos.</small></span></label>
               </div>
+              <button type="button" class="ct-ver-todos" id="ct-ver-todos" hidden>Ver otros tipos de seguro de transporte</button>
               <span class="t-error-msg"></span>
             </fieldset>
           </div>
@@ -191,21 +194,21 @@
               <legend><span data-nacional="¿Qué transportas?" data-internacional="¿Qué mercadería es?">¿Qué transportas?</span> <small>(elige todas las que correspondan)</small></legend>
               <div class="pt-lista pt-chips">
               <label class="pt-chk"><input type="checkbox" name="materias" value="Alimentos"><span>Alimentos</span></label>
-              <label class="pt-chk"><input type="checkbox" name="materias" value="Alimentos Congelados"><span>Alimentos Congelados</span></label>
-              <label class="pt-chk"><input type="checkbox" name="materias" value="Alimentos Frescos"><span>Alimentos Frescos</span></label>
+              <label class="pt-chk"><input type="checkbox" name="materias" value="Alimentos Congelados"><span>Alimentos congelados</span></label>
+              <label class="pt-chk"><input type="checkbox" name="materias" value="Alimentos Frescos"><span>Alimentos frescos</span></label>
               <label class="pt-chk"><input type="checkbox" name="materias" value="Textiles"><span>Textiles</span></label>
               <label class="pt-chk"><input type="checkbox" name="materias" value="Maquinarias, repuestos o partes y piezas"><span>Maquinarias, repuestos o partes y piezas</span></label>
               <label class="pt-chk"><input type="checkbox" name="materias" value="Herramientas"><span>Herramientas</span></label>
-              <label class="pt-chk"><input type="checkbox" name="materias" value="Materiales de Construcción y metalurgia"><span>Materiales de Construcción y metalurgia</span></label>
+              <label class="pt-chk"><input type="checkbox" name="materias" value="Materiales de Construcción y metalurgia"><span>Materiales de construcción y metalurgia</span></label>
               <label class="pt-chk"><input type="checkbox" name="materias" value="Elementos de publicidad"><span>Elementos de publicidad</span></label>
               </div>
               <div class="pt-lista pt-chips pt-mas-materias" id="mas-materias" hidden>
               <label class="pt-chk"><input type="checkbox" name="materias" value="Alimentos a granel"><span>Alimentos a granel</span></label>
-              <label class="pt-chk"><input type="checkbox" name="materias" value="Aparatos Electrónicos"><span>Aparatos Electrónicos</span></label>
+              <label class="pt-chk"><input type="checkbox" name="materias" value="Aparatos Electrónicos"><span>Aparatos electrónicos</span></label>
               <label class="pt-chk"><input type="checkbox" name="materias" value="Armas y municiones"><span>Armas y municiones</span></label>
               <label class="pt-chk"><input type="checkbox" name="materias" value="Artículos de cosmética"><span>Artículos de cosmética</span></label>
               <label class="pt-chk"><input type="checkbox" name="materias" value="Aviones y helicópteros"><span>Aviones y helicópteros</span></label>
-              <label class="pt-chk"><input type="checkbox" name="materias" value="Carga Viva"><span>Carga Viva</span></label>
+              <label class="pt-chk"><input type="checkbox" name="materias" value="Carga Viva"><span>Carga viva</span></label>
               <label class="pt-chk"><input type="checkbox" name="materias" value="Cargas peligrosas, explosivos"><span>Cargas peligrosas, explosivos</span></label>
               <label class="pt-chk"><input type="checkbox" name="materias" value="Combustibles"><span>Combustibles</span></label>
               <label class="pt-chk"><input type="checkbox" name="materias" value="Dinero en efectivo"><span>Dinero en efectivo</span></label>
@@ -216,10 +219,10 @@
               <label class="pt-chk"><input type="checkbox" name="materias" value="Obras de arte, antigüedades y/u objetos valiosos"><span>Obras de arte, antigüedades y/u objetos valiosos</span></label>
               <label class="pt-chk"><input type="checkbox" name="materias" value="Perfumes"><span>Perfumes</span></label>
               <label class="pt-chk"><input type="checkbox" name="materias" value="Piedras preciosas o semi preciosas"><span>Piedras preciosas o semi preciosas</span></label>
-              <label class="pt-chk"><input type="checkbox" name="materias" value="Productos Farmacéuticos"><span>Productos Farmacéuticos</span></label>
+              <label class="pt-chk"><input type="checkbox" name="materias" value="Productos Farmacéuticos"><span>Productos farmacéuticos</span></label>
               <label class="pt-chk"><input type="checkbox" name="materias" value="Tabaco, cigarros, cigarrillos y puros"><span>Tabaco, cigarros, cigarrillos y puros</span></label>
-              <label class="pt-chk"><input type="checkbox" name="materias" value="Vehículos Motorizados"><span>Vehículos Motorizados</span></label>
-              <label class="pt-chk"><input type="checkbox" name="materias" value="Vidrios y Cristales"><span>Vidrios y Cristales</span></label>
+              <label class="pt-chk"><input type="checkbox" name="materias" value="Vehículos Motorizados"><span>Vehículos motorizados</span></label>
+              <label class="pt-chk"><input type="checkbox" name="materias" value="Vidrios y Cristales"><span>Vidrios y cristales</span></label>
               <label class="pt-chk"><input type="checkbox" name="materias" value="Yates y lanchas"><span>Yates y lanchas</span></label>
                 <label class="pt-chk pt-otra"><input type="checkbox" name="otra" value="si" id="c-otra"><span>Otra</span></label>
               </div>
@@ -235,9 +238,9 @@
             <details class="pt-mas" id="mas-carga">
               <summary>Más detalles <small>(opcional)</small><svg class="ico" aria-hidden="true"><use href="#chev"/></svg></summary>
               <div class="pt-mas-cuerpo">
-                <div class="campo t-input-wrap"><label for="c-embalaje"><span data-nacional="Embalaje" data-internacional="Embalaje o contenedor">Embalaje</span> <small>(opcional)</small></label><select class="t-input" id="c-embalaje" name="embalaje"><option value="">Elige una opción</option><option>Atados</option><option>Bajo cubierta</option><option>Bobinas</option><option>Bolsas</option><option>Bolsas de polietileno</option><option>Bultos</option><option>Cajas de cartón</option><option>Cajas de madera</option><option>Camión cerrado</option><option>Camión encarpado</option><option>Container consolidado</option><option>Container refrigerado</option><option>Fardos</option><option>Full container</option><option>Graneles</option><option>Jabas</option><option>Pallets</option><option>Rollos</option><option>Sacos</option><option>Según detalle</option><option>Sobre camión</option><option>Sobre cubierta</option><option>Tambores</option></select><span class="t-error-msg"></span></div>
+                <div class="campo t-input-wrap"><label for="c-embalaje"><span data-nacional="Embalaje" data-internacional="Embalaje o contenedor">Embalaje</span></label><select class="t-input" id="c-embalaje" name="embalaje"><option value="">Elegir</option><option>Atados</option><option>Bajo cubierta</option><option>Bobinas</option><option>Bolsas</option><option>Bolsas de polietileno</option><option>Bultos</option><option>Cajas de cartón</option><option>Cajas de madera</option><option>Camión cerrado</option><option>Camión encarpado</option><option>Container consolidado</option><option>Container refrigerado</option><option>Fardos</option><option>Full container</option><option>Graneles</option><option>Jabas</option><option>Pallets</option><option>Rollos</option><option>Sacos</option><option>Según detalle</option><option>Sobre camión</option><option>Sobre cubierta</option><option>Tambores</option></select><span class="t-error-msg"></span></div>
                 <fieldset class="campo t-input-wrap" data-ramas="anual">
-                  <legend>Coberturas adicionales <small>(opcional)</small></legend>
+                  <legend>Coberturas adicionales</legend>
                   <div class="pt-lista pt-chips">
                   <label class="pt-chk"><input type="checkbox" name="coberturas" value="Contenedor dry 20'/40'"><span>Contenedor dry 20'/40'</span></label>
                   <label class="pt-chk"><input type="checkbox" name="coberturas" value="Contenedor reefer con gen set"><span>Contenedor reefer con gen set</span></label>
@@ -252,11 +255,12 @@
           <!-- Paso: camiones (póliza anual) -->
           <div class="pt-paso" data-paso="camiones" hidden>
             <p class="pt-tit" tabindex="-1"><span class="pt-n"></span> <b>Tus camiones</b></p>
+            <p class="pt-ayuda pt-intro">«Carga máxima por camión» es lo máximo que lleva en carga, no el valor del camión. Aproximado está bien.</p>
             <div class="pt-unidades" id="unidades" aria-live="polite"></div>
             <button type="button" class="pt-agregar" id="agregar-unidad"><span aria-hidden="true">+</span> Agregar otro tipo de unidad</button>
             <div class="dos pt-dos">
               <div class="campo t-input-wrap"><label for="c-viaje">Máximo por viaje <small>(UF)</small></label><input class="t-input" id="c-viaje" name="monto_viaje_uf" type="text" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="Ej.: 3.000" required data-tipo="uf" data-msg="Escribe el monto máximo por viaje en UF (solo números)."><span class="t-error-msg"></span></div>
-              <div class="campo t-input-wrap"><label for="c-anual">Total anual movilizado <small>(UF)</small></label><input class="t-input" id="c-anual" name="monto_anual_uf" type="text" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="Ej.: 120.000" required data-tipo="uf" data-msg="Escribe el monto anual en UF (solo números)."><span class="t-error-msg"></span></div>
+              <div class="campo t-input-wrap"><label for="c-anual">Total en el año <small>(UF)</small></label><input class="t-input" id="c-anual" name="monto_anual_uf" type="text" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="Ej.: 120.000" required data-tipo="uf" data-msg="Escribe el monto anual en UF (solo números)."><span class="t-error-msg"></span></div>
             </div>
             <div class="campo t-input-wrap"><label for="c-inicio">Inicio de vigencia</label><input class="t-input" id="c-inicio" name="vigencia_inicio" type="date" required data-dias="180" data-msg="Elige una fecha desde hoy y dentro de los próximos 6 meses."><span class="pt-ayuda" id="c-termino"></span><span class="t-error-msg"></span></div>
           </div>
@@ -265,18 +269,18 @@
           <div class="pt-paso" data-paso="viaje" hidden>
             <p class="pt-tit" tabindex="-1"><span class="pt-n"></span> <b>El viaje</b></p>
             <div class="dos pt-dos">
-              <div class="campo t-input-wrap"><label for="c-o-region">Región de origen</label><select class="t-input" id="c-o-region" name="origen_region" required data-msg="Elige la región de origen."><option value="">Elige una opción</option><option value="Arica y Parinacota">Arica y Parinacota</option><option value="Tarapacá">Tarapacá</option><option value="Antofagasta">Antofagasta</option><option value="Atacama">Atacama</option><option value="Coquimbo">Coquimbo</option><option value="Valparaíso">Valparaíso</option><option value="Metropolitana">Metropolitana</option><option value="O'Higgins">O'Higgins</option><option value="Maule">Maule</option><option value="Ñuble">Ñuble</option><option value="Biobío">Biobío</option><option value="La Araucanía">La Araucanía</option><option value="Los Ríos">Los Ríos</option><option value="Los Lagos">Los Lagos</option><option value="Aysén">Aysén</option><option value="Magallanes">Magallanes</option></select><span class="t-error-msg"></span></div>
+              <div class="campo t-input-wrap"><label for="c-o-region">Región de origen</label><select class="t-input" id="c-o-region" name="origen_region" required data-msg="Elige la región de origen."><option value="">Elegir</option><option value="Arica y Parinacota">Arica y Parinacota</option><option value="Tarapacá">Tarapacá</option><option value="Antofagasta">Antofagasta</option><option value="Atacama">Atacama</option><option value="Coquimbo">Coquimbo</option><option value="Valparaíso">Valparaíso</option><option value="Metropolitana">Metropolitana</option><option value="O'Higgins">O'Higgins</option><option value="Maule">Maule</option><option value="Ñuble">Ñuble</option><option value="Biobío">Biobío</option><option value="La Araucanía">La Araucanía</option><option value="Los Ríos">Los Ríos</option><option value="Los Lagos">Los Lagos</option><option value="Aysén">Aysén</option><option value="Magallanes">Magallanes</option></select><span class="t-error-msg"></span></div>
               <div class="campo t-input-wrap"><label for="c-o-ciudad">Ciudad de origen <small>(opcional)</small></label><input class="t-input" id="c-o-ciudad" name="origen_ciudad" maxlength="60" autocomplete="off" placeholder="Ej.: Quilicura"><span class="t-error-msg"></span></div>
             </div>
             <div class="dos pt-dos">
-              <div class="campo t-input-wrap"><label for="c-d-region">Región de destino</label><select class="t-input" id="c-d-region" name="destino_region" required data-msg="Elige la región de destino."><option value="">Elige una opción</option><option value="Arica y Parinacota">Arica y Parinacota</option><option value="Tarapacá">Tarapacá</option><option value="Antofagasta">Antofagasta</option><option value="Atacama">Atacama</option><option value="Coquimbo">Coquimbo</option><option value="Valparaíso">Valparaíso</option><option value="Metropolitana">Metropolitana</option><option value="O'Higgins">O'Higgins</option><option value="Maule">Maule</option><option value="Ñuble">Ñuble</option><option value="Biobío">Biobío</option><option value="La Araucanía">La Araucanía</option><option value="Los Ríos">Los Ríos</option><option value="Los Lagos">Los Lagos</option><option value="Aysén">Aysén</option><option value="Magallanes">Magallanes</option></select><span class="t-error-msg"></span></div>
+              <div class="campo t-input-wrap"><label for="c-d-region">Región de destino</label><select class="t-input" id="c-d-region" name="destino_region" required data-msg="Elige la región de destino."><option value="">Elegir</option><option value="Arica y Parinacota">Arica y Parinacota</option><option value="Tarapacá">Tarapacá</option><option value="Antofagasta">Antofagasta</option><option value="Atacama">Atacama</option><option value="Coquimbo">Coquimbo</option><option value="Valparaíso">Valparaíso</option><option value="Metropolitana">Metropolitana</option><option value="O'Higgins">O'Higgins</option><option value="Maule">Maule</option><option value="Ñuble">Ñuble</option><option value="Biobío">Biobío</option><option value="La Araucanía">La Araucanía</option><option value="Los Ríos">Los Ríos</option><option value="Los Lagos">Los Lagos</option><option value="Aysén">Aysén</option><option value="Magallanes">Magallanes</option></select><span class="t-error-msg"></span></div>
               <div class="campo t-input-wrap"><label for="c-d-ciudad">Ciudad de destino <small>(opcional)</small></label><input class="t-input" id="c-d-ciudad" name="destino_ciudad" maxlength="60" autocomplete="off" placeholder="Ej.: Puerto Montt"><span class="t-error-msg"></span></div>
             </div>
             <div class="dos pt-dos">
               <div class="campo t-input-wrap"><label for="c-fecha-viaje">Fecha estimada</label><input class="t-input" id="c-fecha-viaje" name="fecha_viaje" type="date" required data-dias="183" data-msg="Elige una fecha desde hoy y dentro de los próximos 6 meses."><span class="t-error-msg"></span></div>
               <div class="campo t-input-wrap"><label for="c-monto">Monto del envío <small>(UF)</small></label><input class="t-input" id="c-monto" name="monto_uf" type="text" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="Ej.: 1.500" required data-tipo="uf" data-msg="Escribe el monto asegurado en UF (solo números)."><span class="t-error-msg"></span></div>
             </div>
-            <div class="campo t-input-wrap"><label for="c-vehiculo">Tipo de vehículo</label><select class="t-input" id="c-vehiculo" name="vehiculo" required data-msg="Elige el tipo de vehículo."><option value="">Elige una opción</option><option>Camión</option><option>Tractocamión</option><option>Acoplado</option><option>Rampla</option><option>Furgón de carga</option><option>Remolque</option><option>Semirremolque</option><option>Batea</option><option>Semitrailer</option><option>Camioneta</option><option>Todo terreno</option></select><span class="t-error-msg"></span></div>
+            <div class="campo t-input-wrap"><label for="c-vehiculo">Tipo de vehículo</label><select class="t-input" id="c-vehiculo" name="vehiculo" required data-msg="Elige el tipo de vehículo."><option value="">Elegir</option><option>Camión</option><option>Tractocamión</option><option>Acoplado</option><option>Rampla</option><option>Furgón de carga</option><option>Remolque</option><option>Semirremolque</option><option>Batea</option><option>Semitrailer</option><option>Camioneta</option><option>Todo terreno</option></select><span class="t-error-msg"></span></div>
           </div>
 
           <!-- Paso: el embarque (importación y exportación) -->
@@ -287,58 +291,72 @@
               <div class="opciones op-cortas"><label class="op"><input type="radio" name="medio" value="Marítimo"><span>Marítimo</span></label><label class="op"><input type="radio" name="medio" value="Aéreo"><span>Aéreo</span></label><label class="op"><input type="radio" name="medio" value="Terrestre"><span>Terrestre</span></label></div>
               <span class="t-error-msg"></span>
             </fieldset>
-            <div class="dos pt-dos">
+            <div class="dos pt-dos pt-una-movil">
               <div class="campo t-input-wrap"><label for="c-pais"><span data-importacion="País de origen" data-exportacion="País de destino">País de origen</span></label><input class="t-input" id="c-pais" name="pais" maxlength="60" autocomplete="off" placeholder="Ej.: China" required data-minimo="2" data-msg="Escribe el país."><span class="t-error-msg"></span></div>
-              <div class="campo t-input-wrap" data-ramas="exportacion"><label for="c-incoterm">Incoterm</label><select class="t-input" id="c-incoterm" name="incoterm" required data-msg="Elige el Incoterm (o «No sé»)."><option value="">Elige una opción</option><option value="EXW">EXW</option><option value="FOB">FOB</option><option value="CFR">CFR</option><option value="CIF">CIF</option><option value="DAP">DAP</option><option value="DDP">DDP</option><option value="No sé">No sé</option></select><span class="t-error-msg"></span></div>
+              <div class="campo t-input-wrap" data-ramas="exportacion"><label for="c-incoterm">Condición de venta <small>(Incoterm)</small></label><select class="t-input" id="c-incoterm" name="incoterm" required data-msg="Elige el Incoterm (o «No sé»)."><option value="">Elegir</option><option value="EXW">EXW</option><option value="FOB">FOB</option><option value="CFR">CFR</option><option value="CIF">CIF</option><option value="DAP">DAP</option><option value="DDP">DDP</option><option value="No sé">No sé</option></select><span class="pt-ayuda">Está en tu factura. Si no la sabes, elige «No sé».</span><span class="t-error-msg"></span></div>
             </div>
             <fieldset class="campo t-input-wrap" id="g-frecuencia">
               <legend>¿Un embarque o varios al año?</legend>
               <div class="opciones op-cortas"><label class="op"><input type="radio" name="frecuencia" value="uno"><span>Un embarque</span></label><label class="op"><input type="radio" name="frecuencia" value="varios"><span>Varios al año</span></label></div>
               <span class="t-error-msg"></span>
             </fieldset>
-            <div class="dos pt-dos">
-              <div class="campo t-input-wrap"><label for="c-valor"><span data-uno="Valor de la carga" data-varios="Valor por embarque">Valor de la carga</span> <small>(US$, CIF o FOB aprox.)</small></label><input class="t-input" id="c-valor" name="valor_usd" type="text" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="Ej.: 25.000" required data-tipo="usd" data-msg="Escribe el valor aproximado en US$ (solo números)."><span class="t-error-msg"></span></div>
-              <div class="campo t-input-wrap" data-frecuencia="uno"><label for="c-fecha-emb">Fecha estimada</label><input class="t-input" id="c-fecha-emb" name="fecha_embarque" type="date" required data-dias="365" data-msg="Elige una fecha desde hoy y dentro de los próximos 12 meses."><span class="t-error-msg"></span></div>
-              <div class="campo t-input-wrap" data-frecuencia="varios"><label for="c-embarques">Embarques al año</label><select class="t-input" id="c-embarques" name="embarques" required data-msg="Elige cuántos embarques al año."><option value="">Elige una opción</option><option>1 a 5</option><option>6 a 12</option><option>13 a 30</option><option>Más de 30</option></select><span class="t-error-msg"></span></div>
+            <div class="ct-instante" id="ct-instante" data-frecuencia="uno" hidden>
+              <p><b>¿Es un solo embarque? Ve el precio al instante.</b> Con 6 datos te llega el valor por WhatsApp y correo. O sigue aquí y te escribimos con la cotización.</p>
+              <a class="btn btn-borde ct-instante-btn" id="ct-instante-btn" href="/seguros/transporte/certificado">Ver precio al instante <svg class="ico" aria-hidden="true"><use href="#der"/></svg></a>
             </div>
-            <div class="campo t-input-wrap" data-frecuencia="varios"><label for="c-valor-anual">Valor anual estimado <small>(US$)</small></label><input class="t-input" id="c-valor-anual" name="valor_anual_usd" type="text" inputmode="numeric" autocomplete="off" maxlength="13" placeholder="Ej.: 300.000" required data-tipo="usd-anual" data-msg="Escribe el valor anual en US$ (solo números)."><span class="pt-ayuda">Para una póliza flotante, que cubre todos tus embarques del año.</span><span class="t-error-msg"></span></div>
+            <div class="dos pt-dos pt-una-movil">
+              <div class="campo t-input-wrap"><label for="c-valor"><span data-uno="Valor de la mercadería" data-varios="Valor por embarque">Valor de la mercadería</span> <small>(US$, el de tu factura)</small></label><input class="t-input" id="c-valor" name="valor_usd" type="text" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="Ej.: 25.000" required data-tipo="usd" data-msg="Escribe el valor aproximado en US$ (solo números)."><span class="t-error-msg"></span></div>
+              <div class="campo t-input-wrap" data-frecuencia="uno"><label for="c-fecha-emb">Fecha estimada</label><input class="t-input" id="c-fecha-emb" name="fecha_embarque" type="date" required data-dias="365" data-msg="Elige una fecha desde hoy y dentro de los próximos 12 meses."><span class="t-error-msg"></span></div>
+              <div class="campo t-input-wrap" data-frecuencia="varios"><label for="c-embarques">Embarques al año</label><select class="t-input" id="c-embarques" name="embarques" required data-msg="Elige cuántos embarques al año."><option value="">Elegir</option><option>1 a 5</option><option>6 a 12</option><option>13 a 30</option><option>Más de 30</option></select><span class="t-error-msg"></span></div>
+            </div>
+            <div class="campo t-input-wrap" data-frecuencia="varios"><label for="c-valor-anual">Valor anual estimado <small>(US$)</small></label><input class="t-input" id="c-valor-anual" name="valor_anual_usd" type="text" inputmode="numeric" autocomplete="off" maxlength="13" placeholder="Ej.: 300.000" required data-tipo="usd-anual" data-msg="Escribe el valor anual en US$ (solo números)."><span class="pt-ayuda">Para una sola póliza que cubre todos tus embarques del año.</span><span class="t-error-msg"></span></div>
           </div>
 
-          <!-- Paso: contratante (todas las ramas) -->
+          <!-- Paso: tus datos / contratante (todas las ramas) -->
           <div class="pt-paso" data-paso="contratante" hidden>
-            <p class="pt-tit" tabindex="-1"><span class="pt-n"></span> <b>Contratante</b></p>
+            <p class="pt-tit" tabindex="-1"><span class="pt-n"></span> <b>Tus datos</b></p>
             <fieldset class="campo t-input-wrap" id="g-persona">
               <legend>Tipo de persona</legend>
               <div class="opciones op-cortas"><label class="op"><input type="radio" name="tipo_persona" value="juridica" checked><span>Empresa</span></label><label class="op"><input type="radio" name="tipo_persona" value="natural"><span>Persona natural</span></label></div>
               <span class="t-error-msg"></span>
             </fieldset>
-            <div class="dos pt-dos">
-              <div class="campo t-input-wrap"><label for="c-rut" data-juridica="RUT de la empresa" data-natural="RUT">RUT de la empresa</label><input class="t-input" id="c-rut" name="rut" inputmode="text" autocomplete="off" maxlength="12" placeholder="76.123.456-7" required data-tipo="rut" data-msg="Revisa el RUT: el dígito verificador no calza."><span class="t-error-msg"></span></div>
-              <div class="campo t-input-wrap"><label for="c-empresa" data-juridica="Razón social" data-natural="Nombre completo">Razón social</label><input class="t-input" id="c-empresa" name="empresa" autocomplete="organization" maxlength="160" required data-msg="Escribe la razón social o el nombre del contratante."><span class="t-error-msg"></span></div>
+            <div class="dos pt-dos pt-una-movil">
+              <div class="campo t-input-wrap"><label for="c-rut" data-juridica="RUT de la empresa" data-natural="RUT">RUT de la empresa</label><input class="t-input" id="c-rut" name="rut" inputmode="text" autocomplete="off" maxlength="12" placeholder="76.123.456-7" required data-tipo="rut" data-vacio="Escribe el RUT." data-msg="Revisa el RUT: el dígito verificador no calza."><span class="pt-ayuda" data-juridica="Para cotizar a nombre de tu empresa." data-natural="Para cotizar a tu nombre.">Para cotizar a nombre de tu empresa.</span><span class="t-error-msg"></span></div>
+              <div class="campo t-input-wrap"><label for="c-empresa" data-juridica="Razón social" data-natural="Nombre completo">Razón social</label><input class="t-input" id="c-empresa" name="empresa" autocomplete="organization" maxlength="160" required data-msg="Escribe la razón social o tu nombre completo."><span class="t-error-msg"></span></div>
             </div>
-            <div class="dos pt-dos">
-              <div class="campo t-input-wrap"><label for="c-nombre">Nombre de contacto</label><input class="t-input" id="c-nombre" name="nombre" autocomplete="name" maxlength="120" required data-msg="Escribe tu nombre."><span class="t-error-msg"></span></div>
-              <div class="campo t-input-wrap"><label for="c-tel">Celular</label><input class="t-input" id="c-tel" name="telefono" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="+56 9 1234 5678" required data-tipo="tel" data-msg="Revisa el celular: 9 dígitos que empiezan con 9, por ejemplo +56 9 1234 5678."><span class="t-error-msg"></span></div>
+            <div class="dos pt-dos pt-una-movil">
+              <div class="campo t-input-wrap" id="w-nombre"><label for="c-nombre">Nombre de contacto</label><input class="t-input" id="c-nombre" name="nombre" autocomplete="name" maxlength="120" required data-msg="Escribe tu nombre."><span class="t-error-msg"></span></div>
+              <div class="campo t-input-wrap"><label for="c-tel">Celular</label><input class="t-input" id="c-tel" name="telefono" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="+56 9 1234 5678" required data-tipo="tel" data-vacio="Escribe tu celular." data-msg="Revisa el celular: 9 dígitos que empiezan con 9, por ejemplo +56 9 1234 5678."><span class="t-error-msg"></span></div>
             </div>
-            <div class="campo t-input-wrap"><label for="c-correo">Correo</label><input class="t-input" id="c-correo" name="correo" type="email" autocomplete="email" maxlength="120" required data-msg="Revisa el correo: no es válido."><span class="t-error-msg"></span></div>
-            <div class="campo t-input-wrap"><label for="c-aseg">¿Cómo aseguras hoy? <small>(opcional)</small></label><select class="t-input" id="c-aseg" name="asegura_hoy"><option value="">Elige una opción</option><option>Tengo póliza propia</option><option>Agente de aduana</option><option>Forwarder</option><option>Lo incluye mi proveedor</option><option>No aseguro</option></select><span class="t-error-msg"></span></div>
+            <div class="campo t-input-wrap"><label for="c-correo">Correo</label><input class="t-input" id="c-correo" name="correo" type="email" autocomplete="email" maxlength="120" required data-vacio="Escribe tu correo." data-msg="Revisa el correo: no es válido."><span class="t-error-msg"></span></div>
+            <div class="campo t-input-wrap"><label for="c-aseg">¿Cómo aseguras hoy? <small>(opcional)</small></label><select class="t-input" id="c-aseg" name="asegura_hoy"><option value="">Elegir</option><option>Tengo póliza propia</option><option>Agente de aduana</option><option>Forwarder</option><option>Lo incluye mi proveedor</option><option>No aseguro</option></select><span class="t-error-msg"></span></div>
             <div class="trampa" aria-hidden="true"><label for="c-sitio">No llenar</label><input id="c-sitio" name="sitio_web" tabindex="-1" autocomplete="off"></div>
           </div>
 
-          <p class="aviso" role="alert" hidden><svg class="ico" aria-hidden="true"><use href="#alerta"/></svg><span><span class="aviso-txt">No pudimos enviar tus datos.</span> Intenta de nuevo o <a href="https://wa.me/56939319546" target="_blank" rel="noopener">escríbenos por WhatsApp</a>; no perdiste lo que escribiste.</span></p>
+          <!-- Paso: salida corta «prefiero que me escriban» (ref TRANSPORTE-CONTACTO): empresa y celular -->
+          <div class="pt-paso" data-paso="contacto" hidden>
+            <p class="pt-tit" tabindex="-1"><span class="pt-n"></span> <b>Te escribimos y te ayudamos</b></p>
+            <p class="pt-ayuda pt-intro">Déjanos tu empresa y tu celular. Te escribimos por WhatsApp en horario hábil (lun–vie 9:00–18:30) para ver qué seguro te sirve.</p>
+            <div class="campo t-input-wrap"><label for="k-empresa">Empresa</label><input class="t-input" id="k-empresa" name="k_empresa" autocomplete="organization" maxlength="160" required data-msg="Escribe el nombre de tu empresa."><span class="t-error-msg"></span></div>
+            <div class="campo t-input-wrap"><label for="k-tel">Celular</label><input class="t-input" id="k-tel" name="k_telefono" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="+56 9 1234 5678" required data-tipo="tel" data-vacio="Escribe tu celular." data-msg="Revisa el celular: 9 dígitos que empiezan con 9, por ejemplo +56 9 1234 5678."><span class="t-error-msg"></span></div>
+            <div class="campo t-input-wrap"><label for="k-necesidad">¿Qué te gustaría asegurar? <small>(opcional)</small></label><select class="t-input" id="k-necesidad" name="necesidad"><option value="">Elegir</option><option>Despacho seguido con transportistas externos</option><option>La carga de mis camiones</option><option>Un viaje o envío puntual</option><option>Importación o exportación</option><option>No estoy seguro</option></select><span class="t-error-msg"></span></div>
+          </div>
+
+          <p class="aviso" role="alert" tabindex="-1" hidden><svg class="ico" aria-hidden="true"><use href="#alerta"/></svg><span><span class="aviso-txt">No pudimos enviar tus datos.</span> Intenta de nuevo o <a class="aviso-wa" href="https://wa.me/56939319546" target="_blank" rel="noopener">escríbenos por WhatsApp</a>; no perdiste lo que escribiste.</span></p>
           <div class="pt-botones">
             <button class="btn btn-borde pt-volver" type="button" hidden>Volver</button>
             <button class="btn btn-azul enviar" type="submit"><span class="letra">Continuar</span></button>
           </div>
-          <p class="nota" data-solo-paso="contratante" hidden>Al enviar, aceptas que te respondamos por WhatsApp al número que indiques. Usamos tus datos para preparar esta cotización y contactarte, y compartimos tu solicitud de forma cifrada con Meta para medir nuestros anuncios. <a href="/politica-privacidad">Política de privacidad</a>.</p>
+          <p class="ct-corto" id="ct-corto">¿Prefieres que te escribamos? <button type="button" class="ct-corto-btn" id="ct-corto-btn">Deja empresa y celular</button></p>
+          <p class="nota" data-solo-paso="contratante contacto" hidden>Al enviar, aceptas que te respondamos por WhatsApp al número que indiques. Usamos tus datos para preparar esta cotización y contactarte, y compartimos tu solicitud de forma cifrada con Meta para medir nuestros anuncios. <a href="/politica-privacidad">Política de privacidad</a>.</p>
         </form>
         <template id="tpl-unidad">
           <fieldset class="pt-unidad">
             <legend class="pt-u-tit">Unidad <span class="pt-u-n">1</span></legend>
             <button type="button" class="pt-quitar" aria-label="Quitar unidad">Quitar</button>
             <div class="dos">
-              <div class="campo t-input-wrap"><label>Tipo</label><select class="t-input" name="u_tipo" required data-msg="Elige el tipo de unidad."><option value="">Elige una opción</option><option>Camión</option><option>Tractocamión</option><option>Acoplado</option><option>Rampla</option><option>Furgón de carga</option><option>Remolque</option><option>Semirremolque</option><option>Batea</option><option>Semitrailer</option><option>Camioneta</option><option>Todo terreno</option></select><span class="t-error-msg"></span></div>
-              <div class="campo t-input-wrap"><label>Monto por unidad</label><select class="t-input" name="u_monto" required data-msg="Elige el monto por unidad."><option value="">Elige una opción</option><option value="500">UF 500</option><option value="750">UF 750</option><option value="1000">UF 1.000</option><option value="1500">UF 1.500</option><option value="2000">UF 2.000</option><option value="2500">UF 2.500</option><option value="3000">UF 3.000</option><option value="3500">UF 3.500</option><option value="4000">UF 4.000</option><option value="4500">UF 4.500</option><option value="5000">UF 5.000</option></select><span class="t-error-msg"></span></div>
+              <div class="campo t-input-wrap"><label>Tipo</label><select class="t-input" name="u_tipo" required data-msg="Elige el tipo de unidad."><option value="">Elegir</option><option>Camión</option><option>Tractocamión</option><option>Acoplado</option><option>Rampla</option><option>Furgón de carga</option><option>Remolque</option><option>Semirremolque</option><option>Batea</option><option>Semitrailer</option><option>Camioneta</option><option>Todo terreno</option></select><span class="t-error-msg"></span></div>
+              <div class="campo t-input-wrap"><label>Carga máxima por camión <small>(UF)</small></label><select class="t-input" name="u_monto" required data-msg="Elige lo máximo que lleva en carga cada camión."><option value="">Elegir</option><option value="500">UF 500</option><option value="750">UF 750</option><option value="1000">UF 1.000</option><option value="1500">UF 1.500</option><option value="2000">UF 2.000</option><option value="2500">UF 2.500</option><option value="3000">UF 3.000</option><option value="3500">UF 3.500</option><option value="4000">UF 4.000</option><option value="4500">UF 4.500</option><option value="5000">UF 5.000</option></select><span class="t-error-msg"></span></div>
             </div>
             <div class="pt-tres">
               <div class="campo t-input-wrap"><label>Marca</label><input class="t-input" name="u_marca" maxlength="40" autocomplete="off" placeholder="Ej.: Volvo" required data-msg="Escribe la marca."><span class="t-error-msg"></span></div>
@@ -350,8 +368,9 @@
         <div class="exito" hidden>
           <span class="t-success-check" aria-hidden="true"><svg viewBox="0 0 24 24" class="ico" style="stroke-width:2.6"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
           <h3 tabindex="-1">Listo.</h3>
-          <p class="pt-exito-txt" data-online="Te enviamos tu cotización por WhatsApp hoy." data-suscripcion="Tu carga requiere evaluación de la compañía; te escribimos por WhatsApp con los próximos pasos." data-otro="Recibimos tus datos. Te escribimos por WhatsApp con la cotización o los próximos pasos."></p>
-          <a class="btn btn-borde wa-cotizacion" href="https://wa.me/56939319546?text=Hola%20Mercurial%2C%20ya%20dej%C3%A9%20mis%20datos%20para%20cotizar%20un%20seguro%20de%20transporte." target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#wa"/></svg>Escríbenos por WhatsApp</a>
+          <p class="pt-exito-txt" data-online="Tu carga se puede cotizar en línea: te escribimos por WhatsApp con la cotización en horario hábil (lun–vie 9:00–18:30)." data-suscripcion="Tu carga requiere evaluación de la compañía; te escribimos por WhatsApp con los próximos pasos en horario hábil (lun–vie 9:00–18:30)." data-otro="Recibimos tus datos. Te escribimos por WhatsApp con la cotización o los próximos pasos en horario hábil (lun–vie 9:00–18:30)." data-contacto="Recibimos tus datos. Te escribimos por WhatsApp en horario hábil (lun–vie 9:00–18:30) para ver qué seguro te sirve."></p>
+          <p class="pt-exito-num" hidden></p>
+          <a class="btn btn-borde wa-cotizacion" href="https://wa.me/56939319546?text=Hola%20Mercurial%2C%20ya%20dej%C3%A9%20mis%20datos%20para%20cotizar%20un%20seguro%20de%20transporte." target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#wa"/></svg>¿Es urgente? Escríbenos por WhatsApp</a>
         </div>
         <p class="sr estado" role="status"></p>
       </div>
@@ -378,7 +397,7 @@
   <script src="/src/vendor/gsap.min.js"></script>
   <script src="/src/vendor/ScrollTrigger.min.js"></script>
   <!-- Antes de sitio.js: arma las filas de camiones para que sitio.js les ponga el desplegable del sitio -->
-  <script src="/src/js/cotizar-transporte.js?v=1"></script>
+  <script src="/src/js/cotizar-transporte.js?v=2"></script>
   <script src="/src/js/sitio.js?v=20261218"></script>
 </body>
 
