@@ -9,11 +9,11 @@
   <link rel="apple-touch-icon" href="/src/img/icono-180.png">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="index, follow">
-  <title>Póliza anual de transporte para empresas | Mercurial</title>
-  <meta name="description" content="Póliza anual de transporte a nombre de tu empresa: flotante con límite por embarque o STP, para importación, exportación o carga dentro de Chile.">
+  <title>Póliza anual de transporte terrestre para empresas | Mercurial</title>
+  <meta name="description" content="Póliza anual de transporte terrestre a nombre de tu empresa, con responsabilidad máxima por viaje para la carga de tus camiones en Chile.">
   <link rel="canonical" href="https://mercurial.cl/seguros/transporte/poliza-anual">
-  <meta property="og:title" content="Póliza anual de transporte para empresas | Mercurial">
-  <meta property="og:description" content="Póliza anual de transporte a nombre de tu empresa: flotante con límite por embarque o STP, para importación, exportación o carga dentro de Chile.">
+  <meta property="og:title" content="Póliza anual de transporte terrestre para empresas | Mercurial">
+  <meta property="og:description" content="Póliza anual de transporte terrestre a nombre de tu empresa, con responsabilidad máxima por viaje para la carga de tus camiones en Chile.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://mercurial.cl/seguros/transporte/poliza-anual">
   <meta property="og:image" content="https://mercurial.cl/src/img/og-image-dark.png">
@@ -51,31 +51,20 @@
 
   <link rel="stylesheet" href="/src/css/marco.css?v=20261120c">
   <link rel="stylesheet" href="/src/css/sitio.css?v=20261215">
-  <link rel="stylesheet" href="/src/css/poliza-terrestre.css?v=1">
+  <link rel="stylesheet" href="/src/css/cta-transporte.css?v=1">
 <style>
-    /* Página de póliza anual de transporte */
-    /* Página de seguro de carga internacional */
-    /* «Tu operación»: 2 o 3 opciones excluyentes, visibles (guía de formularios: radios, no interruptor ni desplegable) */
-    .opciones.op-cortas { grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); }
-    .opciones.op-cortas .op span { justify-content: center; }
-    /* Hero sin barra flotante debajo: menos alto y sin espacio vacío */
-    .panel { min-height: 480px; padding-bottom: 72px; }
-    @media (max-width: 560px) { .panel { min-height: 0; padding: 36px 20px 44px; } }
-    .opciones-pol { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-top: 8px; }
-    .pol { border: 1px solid var(--borde); border-radius: 20px; padding: 32px 32px 28px; display: flex; flex-direction: column; gap: 14px; background: #fff; box-shadow: 0 24px 50px -40px rgba(13,35,64,.45); }
-    .pol .eti { align-self: flex-start; font-size: 14px; font-weight: 600; color: var(--azul-h); background: var(--celeste); padding: 6px 10px; border-radius: 999px; }
-    .pol h3 { font-size: 22px; font-weight: 600; letter-spacing: -.01em; color: var(--navy); line-height: 1.25; }
-    .pol p { color: var(--tx2); font-size: 16px; }
-    .pol ul { list-style: none; display: grid; gap: 10px; margin-top: 4px; }
-    .pol li { display: grid; grid-template-columns: 20px 1fr; gap: 10px; font-size: 16px; color: var(--tx); }
-    .pol li .ico { width: 20px; height: 20px; color: var(--azul-b); margin-top: 2px; }
-    .nota-pol { margin-top: 24px; font-size: 16px; color: var(--tx2); max-width: 72ch; }
+    /* Página de póliza anual de transporte terrestre (sin formulario: cotiza en /cotizar-transporte?tipo=anual) */
+    .panel .btn { margin-top: 24px; }
+    .panel .otro { margin-top: 14px; font-size: 15px; color: #cfdbe8; }
+    .panel .otro a { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
     .preguntas .resp a { color: var(--azul-h); text-decoration: underline; text-underline-offset: 3px; }
-    @media (min-width: 861px) { .pasos.tres { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-    .firma { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--borde); color: var(--tx2); font-size: 14px; }
-    @media (max-width: 860px) { .opciones-pol { grid-template-columns: 1fr; } .pol { padding: 26px 22px; } }
+    .firma { margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--borde); color: var(--tx2); font-size: 14px; }
+    .cierre-tr { display: flex; align-items: center; justify-content: space-between; gap: 16px 24px; flex-wrap: wrap; padding: 24px 28px; border-radius: 16px; background: var(--celeste); }
+    .cierre-tr b { display: block; font-size: 18px; font-weight: 600; color: var(--navy); }
+    .cierre-tr span { color: var(--tx2); font-size: 15px; }
+    @media (max-width: 560px) { .cierre-tr { padding: 20px 18px; } .cierre-tr .btn { width: 100%; } }
   </style>
-  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "InsuranceAgency", "@id": "https://mercurial.cl/#organization", "name": "Mercurial Corredores de Seguros Ltda.", "url": "https://mercurial.cl", "telephone": "+56939319546", "address": {"@type": "PostalAddress", "addressLocality": "Santiago", "addressCountry": "CL"}, "identifier": {"@type": "PropertyValue", "name": "Registro CMF", "value": "8929"}}, {"@type": "Service", "name": "Póliza anual de transporte de carga", "serviceType": "Seguro de transporte de carga para empresas", "url": "https://mercurial.cl/seguros/transporte/poliza-anual", "provider": {"@id": "https://mercurial.cl/#organization"}, "areaServed": "CL", "description": "Evaluación y cotización de pólizas anuales de transporte a nombre de la empresa: flotante con límite máximo de responsabilidad por embarque o Stock Throughput (STP), para importación, exportación y transporte nacional."}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "¿En qué se diferencia del certificado por embarque?", "acceptedAnswer": {"@type": "Answer", "text": "El certificado por embarque se compra viaje a viaje dentro del programa de Mercurial, sin contrato. La póliza anual queda a nombre de tu empresa, con condiciones pensadas para tu operación, y conviene cuando mueves carga todo el año o necesitas asegurar mercaderías que el programa por embarque no cubre."}}, {"@type": "Question", "name": "¿Qué información necesitan para cotizar?", "acceptedAnswer": {"@type": "Answer", "text": "Para una póliza de transporte terrestre, lo del formulario: qué cargas, el embalaje, si necesitas cobertura de robo, tus camiones (tipo, marca, año y monto por unidad), el monto máximo por viaje, el monto estimado anual y los datos del contratante. Si la compañía necesita más detalle, te lo pedimos por WhatsApp."}}, {"@type": "Question", "name": "¿Cuánto demora la propuesta?", "acceptedAnswer": {"@type": "Answer", "text": "Depende de la compañía y de la información de tu operación. Te avisamos el plazo apenas recibimos tus datos."}}, {"@type": "Question", "name": "¿Pueden asegurar mercaderías como electrónica?", "acceptedAnswer": {"@type": "Answer", "text": "Sí se pueden evaluar en una póliza anual, aunque el programa por embarque las excluya. La aceptación y las condiciones las define la compañía de seguros."}}]}]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "InsuranceAgency", "@id": "https://mercurial.cl/#organization", "name": "Mercurial Corredores de Seguros Ltda.", "url": "https://mercurial.cl", "telephone": "+56939319546", "address": {"@type": "PostalAddress", "addressLocality": "Santiago", "addressCountry": "CL"}, "identifier": {"@type": "PropertyValue", "name": "Registro CMF", "value": "8929"}}, {"@type": "Service", "name": "Póliza anual de transporte terrestre", "serviceType": "Seguro de transporte de carga para empresas", "url": "https://mercurial.cl/seguros/transporte/poliza-anual", "provider": {"@id": "https://mercurial.cl/#organization"}, "areaServed": "CL", "description": "Cotización de pólizas anuales de transporte terrestre a nombre de la empresa, con responsabilidad máxima por viaje, para la carga que se mueve en camiones dentro de Chile."}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "¿En qué se diferencia del certificado por embarque?", "acceptedAnswer": {"@type": "Answer", "text": "El certificado por embarque se compra viaje a viaje dentro del programa de Mercurial, sin contrato. La póliza anual queda a nombre de tu empresa, con condiciones pensadas para tu operación, y conviene cuando mueves carga todo el año o necesitas asegurar mercaderías que el programa por embarque no cubre."}}, {"@type": "Question", "name": "¿Qué información necesitan para cotizar?", "acceptedAnswer": {"@type": "Answer", "text": "Para una póliza de transporte terrestre, lo del formulario de cotización: qué cargas, el embalaje, si necesitas cobertura de robo, tus camiones (tipo, marca, año y monto por unidad), el monto máximo por viaje, el monto estimado anual y los datos del contratante. Si la compañía necesita más detalle, te lo pedimos por WhatsApp."}}, {"@type": "Question", "name": "¿Cuánto demora la propuesta?", "acceptedAnswer": {"@type": "Answer", "text": "Depende de la compañía y de la información de tu operación. Te avisamos el plazo apenas recibimos tus datos."}}, {"@type": "Question", "name": "¿Pueden asegurar mercaderías como electrónica?", "acceptedAnswer": {"@type": "Answer", "text": "Sí se pueden evaluar en una póliza anual, aunque el programa por embarque las excluya. La aceptación y las condiciones las define la compañía de seguros."}}]}]}</script>
   <!-- Atribución de leads (UTM, clics de anuncios, referencia; ver src/js/atribucion.js): antes de sitio.js -->
   <script src="/src/js/atribucion.js?v=2"></script>
 </head>
@@ -145,7 +134,7 @@
         <li><a href="/#mercurial">Quiénes somos</a></li>
       </ul>
     </nav>
-    <div class="acc"><a class="btn btn-borde" href="https://wa.me/56939319546?text=Hola%20Mercurial%2C%20quiero%20cotizar%20una%20p%C3%B3liza%20anual%20de%20transporte." target="_blank" rel="noopener">Hablar con un ejecutivo</a><a class="btn btn-azul" href="#contacto">Cotizar</a></div>
+    <div class="acc"><a class="btn btn-borde" href="https://wa.me/56939319546?text=Hola%20Mercurial%2C%20quiero%20cotizar%20una%20p%C3%B3liza%20anual%20de%20transporte." target="_blank" rel="noopener">Hablar con un ejecutivo</a><a class="btn btn-azul" href="/cotizar-transporte?tipo=anual">Cotizar</a></div>
     <button class="hamb" type="button" id="hamb" aria-label="Menú" aria-expanded="false" aria-controls="panel-movil"><svg class="ico ico-abrir" aria-hidden="true"><use href="#menu"/></svg><svg class="ico ico-cerrar" aria-hidden="true"><use href="#x"/></svg></button>
   </div></header>
 
@@ -174,209 +163,58 @@
   </div>
 
   <main id="contenido" tabindex="-1">
-    <!-- 1. Primera pantalla -->
+    <!-- 1. Primera pantalla (sin formulario: el cotizador está en /cotizar-transporte?tipo=anual, desde el 16-12-2026) -->
     <section class="hero oscuro" aria-labelledby="titular"><div class="wrap">
-      <div class="panel">
+      <div class="panel sin-barra">
         <picture>
           <source type="image/avif" srcset="/src/img/fotos/valparaiso-puerto-640.avif 640w, /src/img/fotos/valparaiso-puerto-1024.avif 1024w, /src/img/fotos/valparaiso-puerto-1600.avif 1600w" sizes="(max-width: 560px) calc(100vw - 16px), (max-width: 1100px) calc(100vw - 48px), min(845px, calc(66vw - 32px))">
           <source type="image/webp" srcset="/src/img/fotos/valparaiso-puerto-640.webp 640w, /src/img/fotos/valparaiso-puerto-1024.webp 1024w, /src/img/fotos/valparaiso-puerto-1600.webp 1600w" sizes="(max-width: 560px) calc(100vw - 16px), (max-width: 1100px) calc(100vw - 48px), min(845px, calc(66vw - 32px))">
           <img src="/src/img/fotos/valparaiso-puerto-1024.jpg" alt="" fetchpriority="high" style="object-position: 40% 55%" width="1024" height="768">
         </picture>
         <div class="txt">
-          <span class="sello"><svg class="ico" aria-hidden="true"><use href="#barco"/></svg>Seguro de transporte para empresas</span>
-          <h1 id="titular">Póliza anual de transporte, <b>a nombre de tu empresa</b></h1>
-          <p class="sub">Para empresas que mueven carga todo el año: importación, exportación o dentro de Chile. Una sola póliza, cotizada con las compañías.</p>
-          <a class="btn btn-azul" href="#contacto" style="margin-top:26px">Cotizar <svg class="ico" aria-hidden="true"><use href="#der"/></svg></a>
+          <span class="sello"><svg class="ico" aria-hidden="true"><use href="#camion"/></svg>Seguro de transporte terrestre para empresas</span>
+          <h1 id="titular">Póliza anual de transporte terrestre, <b>a nombre de tu empresa</b></h1>
+          <p class="sub">Para la carga que mueven tus camiones dentro de Chile durante todo el año, con un monto máximo por viaje.</p>
+          <a class="btn btn-azul" href="/cotizar-transporte?tipo=anual">Cotizar póliza anual <svg class="ico" aria-hidden="true"><use href="#der"/></svg></a>
+          <p class="otro">¿Un solo viaje, una importación o una exportación? <a href="/cotizar-transporte">Elige otro tipo de seguro</a>.</p>
         </div>
       </div>
     </div></section>
-    <!-- 2. Opciones -->
-    <section class="sec"><div class="wrap">
-      <div class="cabeza"><h2 class="grande">Qué opciones <b>evaluamos</b></h2><p>Revisamos tu operación y te recomendamos la que calza mejor.</p></div>
-      <div class="opciones-pol">
-        <article class="pol">
-          <span class="eti">Póliza flotante anual</span>
-          <h3>Con límite máximo de responsabilidad por embarque</h3>
-          <p>Una póliza anual a nombre de tu empresa. Declaras cada embarque y queda cubierto hasta el límite acordado.</p>
-          <ul>
-            <li><svg class="ico" aria-hidden="true"><use href="#check"/></svg>Importación, exportación y transporte nacional</li>
-            <li><svg class="ico" aria-hidden="true"><use href="#check"/></svg>Condiciones definidas para tu tipo de carga y trayectos</li>
-          </ul>
-        </article>
-        <article class="pol">
-          <span class="eti">Tránsito y bodega (STP)</span>
-          <h3>Tránsito y almacenamiento en una sola póliza</h3>
-          <p>Cubre la mercadería mientras viaja y mientras está guardada, desde el origen hasta su destino final.</p>
-          <ul>
-            <li><svg class="ico" aria-hidden="true"><use href="#check"/></svg>Pensada para empresas con inventario en bodegas propias o de terceros</li>
-            <li><svg class="ico" aria-hidden="true"><use href="#check"/></svg>Evita tener una póliza para el transporte y otra para el stock</li>
-          </ul>
-        </article>
-      </div>
-      <p class="nota-pol">También evaluamos mercaderías que el programa por embarque no cubre, como electrónica o computadores, sujeto a la aceptación de la compañía.</p>
+    <!-- 2. Qué incluye -->
+    <section class="sec corta"><div class="wrap">
+      <div class="cabeza"><h2 class="grande">Qué incluye <b>la póliza anual</b></h2></div>
+      <ul class="puntos-tr">
+        <li><svg class="ico" aria-hidden="true"><use href="#escudo"/></svg><div><b>Responsabilidad máxima por viaje</b><span>Defines un monto máximo por viaje y un total anual estimado para la carga de tus camiones.</span></div></li>
+        <li><svg class="ico" aria-hidden="true"><use href="#balanza"/></svg><div><b>Varias compañías</b><span>Cotizamos con las compañías que aseguran tu tipo de carga y te mostramos las alternativas.</span></div></li>
+        <li><svg class="ico" aria-hidden="true"><use href="#reloj"/></svg><div><b>Respuesta rápida</b><span>Te escribimos por WhatsApp en horario hábil (lun–vie 9:00–18:30) con la cotización o los próximos pasos.</span></div></li>
+      </ul>
     </div></section>
     <!-- 3. Cómo funciona -->
-    <section class="sec"><div class="wrap">
+    <section class="sec corta"><div class="wrap">
       <div class="cabeza"><h2 class="grande">Cómo <b>funciona</b></h2></div>
-      <div class="pasos-caja"><span class="trazo" aria-hidden="true"></span>
-        <ol class="pasos tres">
-          <li class="paso"><span class="n">1</span><h3>Nos cuentas tu operación</h3><p>Qué cargas, tus camiones y los montos por viaje y al año. Toma un par de minutos.</p></li>
-          <li class="paso"><span class="n">2</span><h3>Cotizamos con las compañías</h3><p>Preparamos la información y pedimos propuestas a las compañías que aseguran este tipo de carga.</p></li>
-          <li class="paso"><span class="n">3</span><h3>Te presentamos la propuesta</h3><p>Con coberturas, deducibles y condiciones comparadas, para que decidas.</p></li>
-        </ol>
-      </div>
+      <ol class="franja-pasos">
+        <li><span><b>Nos cuentas tu operación</b>Qué cargas, tus camiones y los montos. Toma un par de minutos.</span></li>
+        <li><span><b>Cotizamos con las compañías</b>Pedimos propuestas a las que aseguran tu tipo de carga.</span></li>
+        <li><span><b>Te enviamos la propuesta</b>Por WhatsApp, con coberturas, deducibles y condiciones comparadas.</span></li>
+      </ol>
     </div></section>
-    <!-- 4. Formulario: póliza anual de transporte terrestre (responsabilidad máxima), en 3 pasos.
-         Listas de los cotizadores de ANS y BCI (transporte-terrestre.js en el servidor; deben calzar con este HTML).
-         Lo maneja src/js/poliza-terrestre.js → POST /api/contacto (tipo «carga», ref POLIZA-ANUAL). -->
-    <section class="sec" id="contacto"><div class="wrap contacto">
-      <div class="lado">
-        <h2 class="grande">Cotiza tu póliza de <b>transporte terrestre</b></h2>
-        <p>Póliza anual con responsabilidad máxima por viaje, para la carga que mueven tus camiones dentro de Chile. Son tres pasos cortos: tu carga, tus camiones y los datos del contratante.</p>
-        <p>¿Importas o exportas? Mira el <a class="pt-enlace" href="/seguros/transporte/importaciones-exportaciones">seguro de carga internacional</a>.</p>
-        <div class="alt">
-          <a href="https://wa.me/56939319546?text=Hola%2C%20quiero%20cotizar%20una%20p%C3%B3liza%20anual%20de%20transporte%20terrestre" target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#wa"/></svg><div><b>WhatsApp +56 9 3931 9546</b><span>Lunes a viernes, de 9:00 a 18:30 h</span></div></a>
-        </div>
-      </div>
-      <div class="tarjeta-form">
-        <ol class="pt-pasos" aria-label="Pasos del formulario">
-          <li aria-current="step"><span class="n">1</span><span class="t">Carga</span></li>
-          <li><span class="n">2</span><span class="t">Camiones</span></li>
-          <li><span class="n">3</span><span class="t">Contratante</span></li>
-        </ol>
-        <form class="form pt-form" id="form-terrestre" novalidate>
-          <input type="hidden" name="ref" value="POLIZA-ANUAL">
-
-          <!-- Paso 1: carga -->
-          <div class="pt-paso" data-paso="1">
-            <p class="pt-tit" tabindex="-1">Paso 1 de 3 <b>Tu carga</b></p>
-            <fieldset class="campo t-input-wrap" id="g-materias">
-              <legend>¿Qué transportas? <small>(elige todas las que correspondan)</small></legend>
-              <div class="pt-lista">
-              <label class="pt-chk"><input type="checkbox" name="materias" value="Alimentos"><span>Alimentos</span></label>
-              <label class="pt-chk"><input type="checkbox" name="materias" value="Alimentos a granel"><span>Alimentos a granel</span></label>
-              <label class="pt-chk"><input type="checkbox" name="materias" value="Alimentos Congelados"><span>Alimentos Congelados</span></label>
-              <label class="pt-chk"><input type="checkbox" name="materias" value="Alimentos Frescos"><span>Alimentos Frescos</span></label>
-              <label class="pt-chk"><input type="checkbox" name="materias" value="Aparatos Electrónicos"><span>Aparatos Electrónicos</span></label>
-              <label class="pt-chk"><input type="checkbox" name="materias" value="Armas y municiones"><span>Armas y municiones</span></label>
-              <label class="pt-chk"><input type="checkbox" name="materias" value="Artículos de cosmética"><span>Artículos de cosmética</span></label>
-              <label class="pt-chk"><input type="checkbox" name="materias" value="Aviones y helicópteros"><span>Aviones y helicópteros</span></label>
-              <label class="pt-chk"><input type="checkbox" name="materias" value="Carga Viva"><span>Carga Viva</span></label>
-              <label class="pt-chk"><input type="checkbox" name="materias" value="Cargas peligrosas, explosivos"><span>Cargas peligrosas, explosivos</span></label>
-              <label class="pt-chk"><input type="checkbox" name="materias" value="Combustibles"><span>Combustibles</span></label>
-              <label class="pt-chk"><input type="checkbox" name="materias" value="Dinero en efectivo"><span>Dinero en efectivo</span></label>
-              <label class="pt-chk"><input type="checkbox" name="materias" value="Efectos personales y mudanzas"><span>Efectos personales y mudanzas</span></label>
-              <label class="pt-chk"><input type="checkbox" name="materias" value="Elementos de publicidad"><span>Elementos de publicidad</span></label>
-              <label class="pt-chk"><input type="checkbox" name="materias" value="Herramientas"><span>Herramientas</span></label>
-              <label class="pt-chk"><input type="checkbox" name="materias" value="Instrumentos financieros"><span>Instrumentos financieros</span></label>
-              <label class="pt-chk"><input type="checkbox" name="materias" value="Joyas"><span>Joyas</span></label>
-              <label class="pt-chk"><input type="checkbox" name="materias" value="Maquinarias, repuestos o partes y piezas"><span>Maquinarias, repuestos o partes y piezas</span></label>
-              <label class="pt-chk"><input type="checkbox" name="materias" value="Materiales de Construcción y metalurgia"><span>Materiales de Construcción y metalurgia</span></label>
-              <label class="pt-chk"><input type="checkbox" name="materias" value="Metales preciosos y semi preciosos"><span>Metales preciosos y semi preciosos</span></label>
-              <label class="pt-chk"><input type="checkbox" name="materias" value="Obras de arte, antigüedades y/u objetos valiosos"><span>Obras de arte, antigüedades y/u objetos valiosos</span></label>
-              <label class="pt-chk"><input type="checkbox" name="materias" value="Perfumes"><span>Perfumes</span></label>
-              <label class="pt-chk"><input type="checkbox" name="materias" value="Piedras preciosas o semi preciosas"><span>Piedras preciosas o semi preciosas</span></label>
-              <label class="pt-chk"><input type="checkbox" name="materias" value="Productos Farmacéuticos"><span>Productos Farmacéuticos</span></label>
-              <label class="pt-chk"><input type="checkbox" name="materias" value="Tabaco, cigarros, cigarrillos y puros"><span>Tabaco, cigarros, cigarrillos y puros</span></label>
-              <label class="pt-chk"><input type="checkbox" name="materias" value="Textiles"><span>Textiles</span></label>
-              <label class="pt-chk"><input type="checkbox" name="materias" value="Vehículos Motorizados"><span>Vehículos Motorizados</span></label>
-              <label class="pt-chk"><input type="checkbox" name="materias" value="Vidrios y Cristales"><span>Vidrios y Cristales</span></label>
-              <label class="pt-chk"><input type="checkbox" name="materias" value="Yates y lanchas"><span>Yates y lanchas</span></label>
-              <label class="pt-chk pt-otra"><input type="checkbox" name="otra" value="si" id="c-otra"><span>Otra</span></label>
-              </div>
-              <span class="t-error-msg"></span>
-            </fieldset>
-            <div class="campo t-input-wrap" id="w-otra" hidden><label for="c-materia-otra">¿Qué otra carga?</label><input class="t-input" id="c-materia-otra" name="materia_otra" maxlength="160" placeholder="Ej.: insumos agrícolas" data-msg="Cuéntanos qué otra carga transportas."><span class="t-error-msg"></span></div>
-            <div class="campo t-input-wrap"><label for="c-embalaje">Embalaje <small>(opcional)</small></label><select class="t-input" id="c-embalaje" name="embalaje"><option value="">Elige una opción</option><option>Atados</option><option>Bajo cubierta</option><option>Bobinas</option><option>Bolsas</option><option>Bolsas de polietileno</option><option>Bultos</option><option>Cajas de cartón</option><option>Cajas de madera</option><option>Camión cerrado</option><option>Camión encarpado</option><option>Container consolidado</option><option>Container refrigerado</option><option>Fardos</option><option>Full container</option><option>Graneles</option><option>Jabas</option><option>Pallets</option><option>Rollos</option><option>Sacos</option><option>Según detalle</option><option>Sobre camión</option><option>Sobre cubierta</option><option>Tambores</option></select><span class="t-error-msg"></span></div>
-            <fieldset class="campo t-input-wrap" id="g-robo">
-              <legend>¿Necesitas cobertura de robo?</legend>
-              <div class="opciones op-cortas"><label class="op"><input type="radio" name="robo" value="Sí"><span>Sí</span></label><label class="op"><input type="radio" name="robo" value="No"><span>No</span></label></div>
-              <span class="t-error-msg"></span>
-            </fieldset>
-            <fieldset class="campo t-input-wrap">
-              <legend>Coberturas adicionales <small>(opcional)</small></legend>
-              <div class="pt-lista pt-una">
-              <label class="pt-chk"><input type="checkbox" name="coberturas" value="Contenedor dry 20'/40'"><span>Contenedor dry 20'/40'</span></label>
-              <label class="pt-chk"><input type="checkbox" name="coberturas" value="Contenedor reefer con gen set"><span>Contenedor reefer con gen set</span></label>
-              <label class="pt-chk"><input type="checkbox" name="coberturas" value="Bamboleo / soltura de amarras"><span>Bamboleo / soltura de amarras</span></label>
-              </div>
-              <span class="t-error-msg"></span>
-            </fieldset>
-          </div>
-
-          <!-- Paso 2: camiones -->
-          <div class="pt-paso" data-paso="2" hidden>
-            <p class="pt-tit" tabindex="-1">Paso 2 de 3 <b>Tus camiones</b></p>
-            <div class="pt-unidades" id="unidades" aria-live="polite"></div>
-            <button type="button" class="pt-agregar" id="agregar-unidad"><span aria-hidden="true">+</span> Agregar otro tipo de unidad</button>
-            <div class="dos">
-              <div class="campo t-input-wrap"><label for="c-viaje">Monto máximo por viaje <small>(UF)</small></label><input class="t-input" id="c-viaje" name="monto_viaje_uf" type="text" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="Ej.: 3.000" required data-tipo="uf" data-msg="Escribe el monto máximo por viaje en UF (solo números)."><span class="t-error-msg"></span></div>
-              <div class="campo t-input-wrap"><label for="c-anual">Monto estimado anual movilizado <small>(UF)</small></label><input class="t-input" id="c-anual" name="monto_anual_uf" type="text" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="Ej.: 120.000" required data-tipo="uf" data-msg="Escribe el monto anual en UF (solo números)."><span class="t-error-msg"></span></div>
-            </div>
-            <div class="campo t-input-wrap"><label for="c-inicio">Inicio de vigencia</label><input class="t-input" id="c-inicio" name="vigencia_inicio" type="date" required data-msg="Elige una fecha desde hoy y dentro de los próximos 6 meses."><span class="pt-ayuda" id="c-termino"></span><span class="t-error-msg"></span></div>
-          </div>
-
-          <!-- Paso 3: contratante -->
-          <div class="pt-paso" data-paso="3" hidden>
-            <p class="pt-tit" tabindex="-1">Paso 3 de 3 <b>Contratante</b></p>
-            <fieldset class="campo t-input-wrap" id="g-persona">
-              <legend>Tipo de persona</legend>
-              <div class="opciones op-cortas"><label class="op"><input type="radio" name="tipo_persona" value="juridica" checked><span>Empresa</span></label><label class="op"><input type="radio" name="tipo_persona" value="natural"><span>Persona natural</span></label></div>
-              <span class="t-error-msg"></span>
-            </fieldset>
-            <div class="dos">
-              <div class="campo t-input-wrap"><label for="c-rut" data-juridica="RUT de la empresa" data-natural="RUT">RUT de la empresa</label><input class="t-input" id="c-rut" name="rut" inputmode="text" autocomplete="off" maxlength="12" placeholder="76.123.456-7" required data-tipo="rut" data-msg="Revisa el RUT: el dígito verificador no calza."><span class="t-error-msg"></span></div>
-              <div class="campo t-input-wrap"><label for="c-empresa" data-juridica="Razón social" data-natural="Nombre completo">Razón social</label><input class="t-input" id="c-empresa" name="empresa" autocomplete="organization" maxlength="160" required data-msg="Escribe la razón social o el nombre del contratante."><span class="t-error-msg"></span></div>
-            </div>
-            <div class="campo t-input-wrap"><label for="c-nombre">Nombre de contacto</label><input class="t-input" id="c-nombre" name="nombre" autocomplete="name" maxlength="120" required data-msg="Escribe tu nombre."><span class="t-error-msg"></span></div>
-            <div class="dos">
-              <div class="campo t-input-wrap"><label for="c-correo">Correo</label><input class="t-input" id="c-correo" name="correo" type="email" autocomplete="email" maxlength="120" required data-msg="Revisa el correo: no es válido."><span class="t-error-msg"></span></div>
-              <div class="campo t-input-wrap"><label for="c-tel">Celular</label><input class="t-input" id="c-tel" name="telefono" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="+56 9 1234 5678" required data-tipo="tel" data-msg="Revisa el celular: 9 dígitos que empiezan con 9, por ejemplo +56 9 1234 5678."><span class="t-error-msg"></span></div>
-            </div>
-            <div class="trampa" aria-hidden="true"><label for="c-sitio">No llenar</label><input id="c-sitio" name="sitio_web" tabindex="-1" autocomplete="off"></div>
-          </div>
-
-          <p class="aviso" role="alert" hidden><svg class="ico" aria-hidden="true"><use href="#alerta"/></svg><span><span class="aviso-txt">No pudimos enviar tus datos.</span> Intenta de nuevo o <a href="https://wa.me/56939319546" target="_blank" rel="noopener">escríbenos por WhatsApp</a>; no perdiste lo que escribiste.</span></p>
-          <div class="pt-botones">
-            <button class="btn btn-borde pt-volver" type="button" hidden>Volver</button>
-            <button class="btn btn-azul enviar" type="submit"><span class="letra">Continuar</span></button>
-          </div>
-          <p class="nota" data-solo-paso="3" hidden>Al enviar, aceptas que te respondamos por WhatsApp al número que indiques. Usamos tus datos para preparar esta cotización y contactarte, y compartimos tu solicitud de forma cifrada con Meta para medir nuestros anuncios. <a href="/politica-privacidad">Política de privacidad</a>.</p>
-        </form>
-        <template id="tpl-unidad">
-          <fieldset class="pt-unidad">
-            <legend class="pt-u-tit">Unidad <span class="pt-u-n">1</span></legend>
-            <button type="button" class="pt-quitar" aria-label="Quitar unidad">Quitar</button>
-            <div class="campo t-input-wrap"><label>Tipo</label><select class="t-input" name="u_tipo" required data-msg="Elige el tipo de unidad."><option value="">Elige una opción</option><option>Camión</option><option>Tractocamión</option><option>Acoplado</option><option>Rampla</option><option>Furgón de carga</option><option>Remolque</option><option>Semirremolque</option><option>Batea</option><option>Semitrailer</option><option>Camioneta</option><option>Todo terreno</option></select><span class="t-error-msg"></span></div>
-            <div class="dos">
-              <div class="campo t-input-wrap"><label>Marca</label><input class="t-input" name="u_marca" maxlength="40" autocomplete="off" placeholder="Ej.: Volvo" required data-msg="Escribe la marca."><span class="t-error-msg"></span></div>
-              <div class="campo t-input-wrap"><label>Año</label><input class="t-input" name="u_anio" type="text" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="Ej.: 2019" required data-tipo="anio-u" data-msg="Escribe el año con 4 dígitos."><span class="t-error-msg"></span></div>
-            </div>
-            <div class="dos">
-              <div class="campo t-input-wrap"><label>Cantidad</label><input class="t-input" name="u_cantidad" type="text" inputmode="numeric" maxlength="2" autocomplete="off" value="1" required data-tipo="cantidad" data-msg="Escribe cuántas unidades (1 a 99)."><span class="t-error-msg"></span></div>
-              <div class="campo t-input-wrap"><label>Monto asegurado por unidad</label><select class="t-input" name="u_monto" required data-msg="Elige el monto por unidad."><option value="">Elige una opción</option><option value="500">UF 500</option><option value="750">UF 750</option><option value="1000">UF 1.000</option><option value="1500">UF 1.500</option><option value="2000">UF 2.000</option><option value="2500">UF 2.500</option><option value="3000">UF 3.000</option><option value="3500">UF 3.500</option><option value="4000">UF 4.000</option><option value="4500">UF 4.500</option><option value="5000">UF 5.000</option></select><span class="t-error-msg"></span></div>
-            </div>
-          </fieldset>
-        </template>
-        <div class="exito" hidden>
-          <span class="t-success-check" aria-hidden="true"><svg viewBox="0 0 24 24" class="ico" style="stroke-width:2.6"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
-          <h3 tabindex="-1">Listo.</h3>
-          <p class="pt-exito-txt" data-online="Te enviamos tu cotización por WhatsApp hoy." data-suscripcion="Tu carga requiere evaluación de la compañía; te escribimos por WhatsApp con los próximos pasos."></p>
-          <a class="btn btn-borde wa-cotizacion" href="https://wa.me/56939319546?text=Hola%20Mercurial%2C%20ya%20dej%C3%A9%20mis%20datos%20para%20la%20p%C3%B3liza%20anual%20de%20transporte%20terrestre." target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#wa"/></svg>Escríbenos por WhatsApp</a>
-        </div>
-        <p class="sr estado" role="status"></p>
-      </div>
-    </div></section>
-    <!-- 5. Preguntas -->
-    <section class="sec"><div class="wrap">
+    <!-- 4. Preguntas -->
+    <section class="sec corta"><div class="wrap">
       <div class="cabeza"><h2 class="grande">Preguntas <b>frecuentes</b></h2></div>
       <div class="preguntas">
         <details class="pregunta"><summary>¿En qué se diferencia del certificado por embarque?<svg class="ico" aria-hidden="true"><use href="#chev"/></svg></summary><p class="resp">El <a href="/seguros/transporte/importaciones-exportaciones">certificado por embarque</a> se compra viaje a viaje dentro de nuestro programa, sin contrato. La póliza anual queda a nombre de tu empresa, con condiciones pensadas para tu operación, y conviene cuando mueves carga todo el año o necesitas asegurar mercaderías que el programa por embarque no cubre.</p></details>
-        <details class="pregunta"><summary>¿Qué información necesitan para cotizar?<svg class="ico" aria-hidden="true"><use href="#chev"/></svg></summary><p class="resp">Para una póliza de transporte terrestre, lo del formulario: qué cargas, el embalaje, si necesitas cobertura de robo, tus camiones (tipo, marca, año y monto por unidad), el monto máximo por viaje, el monto estimado anual y los datos del contratante. Si la compañía necesita más detalle, te lo pedimos por WhatsApp.</p></details>
+        <details class="pregunta"><summary>¿Qué información necesitan para cotizar?<svg class="ico" aria-hidden="true"><use href="#chev"/></svg></summary><p class="resp">Para una póliza de transporte terrestre, lo del <a href="/cotizar-transporte?tipo=anual">formulario de cotización</a>: qué cargas, el embalaje, si necesitas cobertura de robo, tus camiones (tipo, marca, año y monto por unidad), el monto máximo por viaje, el monto estimado anual y los datos del contratante. Si la compañía necesita más detalle, te lo pedimos por WhatsApp.</p></details>
         <details class="pregunta"><summary>¿Cuánto demora la propuesta?<svg class="ico" aria-hidden="true"><use href="#chev"/></svg></summary><p class="resp">Depende de la compañía y de la información de tu operación. Te avisamos el plazo apenas recibimos tus datos.</p></details>
         <details class="pregunta"><summary>¿Pueden asegurar mercaderías como electrónica?<svg class="ico" aria-hidden="true"><use href="#chev"/></svg></summary><p class="resp">Sí se pueden evaluar en una póliza anual, aunque el programa por embarque las excluya. La aceptación y las condiciones las define la compañía de seguros.</p></details>
       </div>
-      <p class="mas-preg" style="margin-top:16px"><a style="display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:600;color:var(--azul-h);text-decoration:underline;text-underline-offset:3px" href="/seguros/transporte/preguntas-frecuentes">Ver todas las preguntas de transporte <span aria-hidden="true">→</span></a></p>
+      <p class="mas-preg" style="margin-top:12px"><a style="display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:600;color:var(--azul-h);text-decoration:underline;text-underline-offset:3px" href="/seguros/transporte/preguntas-frecuentes">Ver todas las preguntas de transporte <span aria-hidden="true">→</span></a></p>
+    </div></section>
+    <!-- 5. Cierre -->
+    <section class="sec corta" id="contacto"><div class="wrap">
+      <div class="cierre-tr">
+        <div><b>Cotiza tu póliza anual</b><span>Tres pasos cortos: tu carga, tus camiones y los datos del contratante.</span></div>
+        <a class="btn btn-azul" href="/cotizar-transporte?tipo=anual">Cotizar <svg class="ico" aria-hidden="true"><use href="#der"/></svg></a>
+      </div>
       <p class="firma">Coberturas, deducibles y aceptación sujetos a las condiciones de la póliza y a la evaluación de la compañía de seguros.</p>
     </div></section>
   </main>
@@ -397,8 +235,6 @@
 
   <script src="/src/vendor/gsap.min.js"></script>
   <script src="/src/vendor/ScrollTrigger.min.js"></script>
-  <!-- Antes de sitio.js: arma las filas de camiones para que sitio.js les ponga el desplegable del sitio -->
-  <script src="/src/js/poliza-terrestre.js?v=1"></script>
   <script src="/src/js/sitio.js?v=20261218"></script>
 </body>
 

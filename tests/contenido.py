@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Pruebas de contenido de mercurial.cl, siempre en local (nunca contra https://mercurial.cl).
 
-Revisa las 15 páginas a 1440 y 390 px:
+Revisa las 16 páginas a 1440 y 390 px:
   - responde 200, sin errores de consola y sin desborde horizontal;
   - title, meta description y canonical presentes (y title/description únicos entre páginas);
   - Open Graph (og:title, og:description, og:image) presente;
@@ -46,10 +46,11 @@ RUT, PATENTE = '22.222.222-2', 'ZZZZ99'
 PAGINAS = [
     ('/', 'portada', 1, 'barra', False),
     ('/seguros/flotas', 'flotas', 1, 'barra', False),
-    ('/seguros/transporte', 'transporte', 1, 'barra', False),
+    ('/seguros/transporte', 'transporte', 0, None, False),  # sin formulario: lleva a /cotizar-transporte (16-dic)
     ('/seguros/transporte/importaciones-exportaciones', 'comex', 0, None, False),  # cotizar va a /certificado (Pepa, 20-nov)
     ('/seguros/transporte/certificado', 'certificado', 1, 'certificado', True),
-    ('/seguros/transporte/poliza-anual', 'poliza-anual', 1, 'poliza', False),
+    ('/seguros/transporte/poliza-anual', 'poliza-anual', 0, None, False),  # ídem, ?tipo=anual
+    ('/cotizar-transporte', 'cotizar-transporte', 1, 'poliza', False),
     ('/seguros/incendio', 'incendio', 1, 'barra', False),
     ('/seguros/responsabilidad-civil', 'responsabilidad-civil', 1, 'barra', False),
     ('/seguros/colectivos-de-salud', 'colectivos-salud', 1, 'barra', False),
@@ -115,8 +116,10 @@ def llenar(page, tipo):
         page.fill(f'{f} [name=empresa]', EMPRESA)
         page.fill(f'{f} [name=telefono]', TEL)
     elif tipo == 'poliza':
-        # Póliza anual terrestre en 3 pasos (src/js/poliza-terrestre.js): se llenan 1 y 2 y se avanza al 3.
+        # Cotizador de transporte (src/js/cotizar-transporte.js), rama póliza anual: tipo → carga → camiones → contratante.
         boton = page.locator(f'{f} button[type=submit]')
+        page.check(f'{f} input[name=rama][value="anual"]')
+        boton.click()
         page.check(f'{f} input[name=materias][value="Alimentos"]')
         page.check(f'{f} input[name=robo][value="No"]')
         boton.click()

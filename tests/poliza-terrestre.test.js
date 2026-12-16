@@ -1,5 +1,6 @@
-// Póliza anual de transporte terrestre (/seguros/transporte/poliza-anual, 16-12-2026): clasificador en línea /
-// suscripción, listas de ANS y BCI (módulo = HTML = referencia), validación y lo que llega al motor de leads.
+// Póliza anual de transporte terrestre (rama «anual» de /cotizar-transporte; hasta el 16-12-2026 el formulario estaba en
+// /seguros/transporte/poliza-anual): clasificador en línea / suscripción, listas de ANS y BCI (módulo = HTML =
+// referencia), validación y lo que llega al motor de leads. Las otras ramas: tests/cotizar-transporte.test.js.
 // Todo contra server.js local con correo simulado y un motor falso: no sale nada afuera.
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -11,7 +12,8 @@ const path = require('node:path');
 const ter = require('../transporte-terrestre');
 
 const RAIZ = path.join(__dirname, '..');
-const HTML = fs.readFileSync(path.join(RAIZ, 'seguro-transporte-poliza-anual.html'), 'utf8');
+const HTML = fs.readFileSync(path.join(RAIZ, 'cotizar-transporte.html'), 'utf8');
+const JS = fs.readFileSync(path.join(RAIZ, 'src/js/cotizar-transporte.js'), 'utf8');
 const hoy = ter.hoyChile();
 
 const valido = extra => ({
@@ -67,7 +69,11 @@ test('«Otra» materia siempre va a suscripción (las compañías de las demás 
 test('el formulario muestra exactamente las listas del módulo (materias, embalaje, unidades, montos, coberturas)', () => {
   const des = s => s.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
   const valores = re => [...HTML.matchAll(re)].map(m => des(m[1]));
-  assert.deepEqual(valores(/name="materias" value="([^"]+)"/g), ter.MATERIAS);
+  // Mismas 29 materias; las 8 más comunes van primero (el resto, tras «Ver más tipos de carga»).
+  const materias = valores(/name="materias" value="([^"]+)"/g);
+  assert.deepEqual([...materias].sort(), [...ter.MATERIAS].sort());
+  assert.deepEqual(materias.slice(0, 8), ['Alimentos', 'Alimentos Congelados', 'Alimentos Frescos', 'Textiles',
+    'Maquinarias, repuestos o partes y piezas', 'Herramientas', 'Materiales de Construcción y metalurgia', 'Elementos de publicidad']);
   assert.deepEqual(valores(/name="coberturas" value="([^"]+)"/g), ter.COBERTURAS);
   const opciones = nombre => {
     const sel = HTML.match(new RegExp(`<select[^>]*name="${nombre}"[^>]*>([\\s\\S]*?)</select>`))[1];
@@ -79,25 +85,27 @@ test('el formulario muestra exactamente las listas del módulo (materias, embala
   assert.deepEqual(ter.MONTOS_UNIDAD, [500, 750, 1000, 1500, 2000, 2500, 3000, 3500, 4000, 4500, 5000]);
   // Nunca se muestra la tabla de compañías al cliente.
   for (const c of ['Chubb', 'Zurich']) assert.ok(!HTML.includes(c), `la página no nombra a ${c}`);
-  assert.ok(!fs.readFileSync(path.join(RAIZ, 'src/js/poliza-terrestre.js'), 'utf8').match(/Chubb|Zurich/));
+  assert.ok(!JS.match(/Chubb|Zurich/));
 });
 
 test('botón «Cotizar», sin «llamada», mismos textos de éxito pedidos y medición con los nombres de siempre', () => {
-  const js = fs.readFileSync(path.join(RAIZ, 'src/js/poliza-terrestre.js'), 'utf8');
-  assert.match(js, /3: 'Cotizar'/);
+  const js = JS;
+  assert.match(js, /pasos\.length - 1 \? 'Cotizar' : 'Continuar'/);
   assert.doesNotMatch(HTML + js, /llamada|te llamamos/i);
-  assert.match(HTML, /data-online="Te enviamos tu cotización por WhatsApp hoy\."/);
-  assert.match(HTML, /data-suscripcion="Tu carga requiere evaluación de la compañía; te escribimos por WhatsApp con los próximos pasos\."/);
+  // Sin «hoy» ni «el mismo día»: el plazo es el horario hábil (revisión UX A3, 16-12-2026).
+  assert.match(HTML, /data-online="Tu carga se puede cotizar en línea: te escribimos por WhatsApp con la cotización en horario hábil \(lun–vie 9:00–18:30\)\."/);
+  assert.match(HTML, /data-suscripcion="Tu carga requiere evaluación de la compañía; te escribimos por WhatsApp con los próximos pasos en horario hábil \(lun–vie 9:00–18:30\)\."/);
+  assert.doesNotMatch(HTML, /por WhatsApp hoy|el mismo día/);
   assert.match(js, /event: 'formulario_enviado'/);
   assert.match(js, /form_tipo: 'carga'/);
-  assert.match(js, /insurance_type: 'POLIZA-ANUAL'/);
+  assert.match(js, /insurance_type: datos\.ref/);
+  assert.match(js, /anual: \{ ref: 'POLIZA-ANUAL'/);
   assert.match(js, /trackBrowser\('Lead', \{ content_name: 'Seguro de Carga' \}/);
   assert.match(js, /mercurialOpenAI\.lead\(datos\.envio_id\)/);
-  assert.match(HTML, /name="ref" value="POLIZA-ANUAL"/);
   assert.match(HTML, /name="telefono"[^>]*required data-tipo="tel"/);
   assert.match(HTML, /name="rut"[^>]*required data-tipo="rut"/);
   // El script va antes de sitio.js (arma las filas de camiones para que sitio.js les ponga el desplegable).
-  assert.ok(HTML.indexOf('/src/js/poliza-terrestre.js') < HTML.indexOf('/src/js/sitio.js'));
+  assert.ok(HTML.indexOf('/src/js/cotizar-transporte.js') > 0 && HTML.indexOf('/src/js/cotizar-transporte.js') < HTML.indexOf('/src/js/sitio.js'));
   assert.doesNotMatch(HTML, /data-envio="carga"/, 'sitio.js ya no maneja este formulario');
 });
 
@@ -261,4 +269,8 @@ test('el módulo con la tabla de compañías no es público', async () => {
   assert.equal(r.status, 404);
   const p = await fetch(srvOk.base + '/seguros/transporte/poliza-anual');
   assert.equal(p.status, 200);
+  // La página de póliza anual ya no tiene formulario: lleva al cotizador con la rama preseleccionada.
+  const html = await p.text();
+  assert.doesNotMatch(html, /<form/);
+  assert.match(html, /href="\/cotizar-transporte\?tipo=anual"/);
 });

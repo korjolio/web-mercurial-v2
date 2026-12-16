@@ -1,0 +1,317 @@
+// Cotizador de transporte (/cotizar-transporte, 16-12-2026): ramas viaje específico, importación y exportación
+// (la póliza anual tiene sus pruebas en tests/poliza-terrestre.test.js). Listas módulo = HTML, validación por rama,
+// lo que llega al motor de leads y los enlaces de las páginas de transporte. Todo local: correo simulado y motor falso.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { spawn } = require('node:child_process');
+const fs = require('node:fs');
+const http = require('node:http');
+const net = require('node:net');
+const path = require('node:path');
+const ter = require('../transporte-terrestre');
+const cot = require('../transporte-cotizar');
+
+const RAIZ = path.join(__dirname, '..');
+const leer = f => fs.readFileSync(path.join(RAIZ, f), 'utf8');
+const HTML = leer('cotizar-transporte.html');
+const JS = leer('src/js/cotizar-transporte.js');
+const hoy = ter.hoyChile();
+const enDias = d => { const t = new Date(hoy + 'T12:00:00Z'); t.setUTCDate(t.getUTCDate() + d); return t.toISOString().slice(0, 10); };
+
+const contacto = {
+  tipo_persona: 'juridica', rut: '76.826.322-1', empresa: 'Comercial Prueba SpA', nombre: 'Cliente Prueba',
+  correo: 'prueba@example.com', telefono: '+56 9 1234 5678', asegura_hoy: '', pagina: 'https://mercurial.cl/cotizar-transporte'
+};
+const VIAJE = extra => ({
+  tipo: 'carga', ref: 'VIAJE-ESPECIFICO', materias: ['Alimentos Frescos'], materia_otra: '', embalaje: 'Cajas de cartón', robo: 'No',
+  origen_region: 'Metropolitana', origen_ciudad: 'Quilicura', destino_region: 'Los Lagos', destino_ciudad: 'Puerto Montt',
+  fecha_viaje: enDias(10), vehiculo: 'Camión', monto_uf: 1500, ...contacto, ...extra
+});
+const IMPO = extra => ({
+  tipo: 'carga', ref: 'IMPORTACION', materias: ['Maquinarias, repuestos o partes y piezas'], materia_otra: '', embalaje: 'Full container',
+  medio: 'Marítimo', pais: 'China', valor_usd: 25000, frecuencia: 'uno', fecha_embarque: enDias(30), ...contacto, ...extra
+});
+const EXPO = extra => ({
+  tipo: 'carga', ref: 'EXPORTACION', materias: ['Alimentos Congelados'], materia_otra: '', embalaje: 'Container refrigerado',
+  medio: 'Marítimo', pais: 'Corea del Sur', incoterm: 'CIF', valor_usd: '80.000', frecuencia: 'varios', embarques: '6 a 12',
+  valor_anual_usd: '700.000', ...contacto, ...extra
+});
+
+/* ---------- Listas: módulo = HTML ---------- */
+
+test('el HTML usa exactamente las listas del módulo (regiones, vehículos, Incoterm, embarques, cómo asegura hoy)', () => {
+  const des = s => s.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+  const opciones = nombre => {
+    const sel = HTML.match(new RegExp(`<select[^>]*name="${nombre}"[^>]*>([\\s\\S]*?)</select>`))[1];
+    return [...sel.matchAll(/<option(?: value="([^"]*)")?>([^<]*)<\/option>/g)].map(m => des(m[1] !== undefined ? m[1] : m[2])).filter(Boolean);
+  };
+  assert.deepEqual(opciones('origen_region'), cot.REGIONES);
+  assert.deepEqual(opciones('destino_region'), cot.REGIONES);
+  assert.equal(cot.REGIONES.length, 16);
+  assert.deepEqual(opciones('vehiculo'), ter.TIPOS_UNIDAD);
+  assert.deepEqual(opciones('incoterm'), cot.INCOTERMS);
+  assert.deepEqual(opciones('embarques'), cot.EMBARQUES);
+  assert.deepEqual(opciones('asegura_hoy'), cot.ASEGURA_HOY);
+  const radios = nombre => [...HTML.matchAll(new RegExp(`name="${nombre}" value="([^"]+)"`, 'g'))].map(m => m[1]);
+  assert.deepEqual(radios('medio'), cot.MEDIOS);
+  assert.deepEqual(radios('frecuencia'), Object.keys(cot.FRECUENCIAS));
+  assert.deepEqual(radios('rama'), ['anual', 'viaje', 'importacion', 'exportacion', 'contacto']);
+  assert.deepEqual(opciones('necesidad'), cot.NECESIDADES);
+  // Cada rama del navegador manda la ref que el servidor conoce.
+  for (const [rama, ref] of [['anual', 'POLIZA-ANUAL'], ['viaje', 'VIAJE-ESPECIFICO'], ['importacion', 'IMPORTACION'], ['exportacion', 'EXPORTACION'], ['contacto', 'TRANSPORTE-CONTACTO']]) {
+    assert.match(JS, new RegExp(`${rama}: \\{ ref: '${ref}'`));
+    assert.equal(cot.RAMAS[ref].tipo, rama);
+  }
+});
+
+test('página: indexable con canonical, chips con checkbox real, «Ver más» con aria-expanded y detalles plegados', () => {
+  assert.match(HTML, /<meta name="robots" content="index, follow">/);
+  assert.match(HTML, /<link rel="canonical" href="https:\/\/mercurial\.cl\/cotizar-transporte">/);
+  assert.match(HTML, /<label class="pt-chk"><input type="checkbox" name="materias" value="Alimentos"><span>Alimentos<\/span><\/label>/);
+  assert.match(HTML, /<button type="button" class="pt-ver-mas" id="ver-mas" aria-expanded="false" aria-controls="mas-materias">/);
+  assert.match(HTML, /<div class="pt-lista pt-chips pt-mas-materias" id="mas-materias" hidden>/);
+  assert.match(HTML, /<details class="pt-mas" id="mas-carga">/);
+  assert.doesNotMatch(HTML, /<details class="pt-mas"[^>]* open/);
+  assert.match(HTML, /name="telefono"[^>]*required data-tipo="tel"/);
+  assert.doesNotMatch(HTML, /data-envio=/, 'sitio.js no maneja este formulario');
+  assert.doesNotMatch(HTML + JS, /llamada|te llamamos/i);
+  // «compañía de seguros», no «aseguradora» (salvo «no aseguradora» del pie).
+  assert.doesNotMatch(HTML.slice(HTML.indexOf('<main'), HTML.indexOf('</main>')) + JS, /aseguradora/i);
+  assert.match(JS, /insurance_type: datos\.ref/);
+});
+
+/* ---------- Validación por rama ---------- */
+
+test('viaje específico: válido, y rechaza regiones, fechas, vehículo y montos fuera de lista o rango', () => {
+  assert.deepEqual(cot.validar(VIAJE()), []);
+  assert.deepEqual(cot.validar(VIAJE({ origen_ciudad: '', destino_ciudad: '', embalaje: '' })), [], 'ciudad y embalaje son opcionales');
+  const err = extra => cot.validar(VIAJE(extra));
+  assert.deepEqual(err({ origen_region: 'Santiago' }), ['origen_region']);
+  assert.deepEqual(err({ destino_region: '' }), ['destino_region']);
+  assert.deepEqual(err({ fecha_viaje: '2020-01-01' }), ['fecha_viaje']);
+  assert.deepEqual(err({ fecha_viaje: enDias(200) }), ['fecha_viaje']);
+  assert.deepEqual(err({ fecha_viaje: '2026-02-30' }), ['fecha_viaje']);
+  assert.deepEqual(err({ vehiculo: 'Avión' }), ['vehiculo']);
+  assert.deepEqual(err({ monto_uf: 'mil' }), ['monto_uf']);
+  assert.deepEqual(err({ robo: '' }), ['robo']);
+  assert.deepEqual(err({ materias: [], materia_otra: '' }), ['materias']);
+  assert.deepEqual(err({ materias: ['Celulares'] }), ['materias']);
+  assert.deepEqual(err({ embalaje: 'Caja fuerte' }), ['embalaje']);
+  assert.deepEqual(err({ origen_ciudad: 'x'.repeat(61) }), ['origen_ciudad']);
+});
+
+test('importación y exportación: un embarque pide fecha; varios, embarques al año y valor anual ≥ valor por embarque', () => {
+  assert.deepEqual(cot.validar(IMPO()), []);
+  assert.deepEqual(cot.validar(EXPO()), []);
+  assert.deepEqual(cot.validar(IMPO({ materias: [], materia_otra: 'Paneles solares' })), []);
+  const ei = extra => cot.validar(IMPO(extra)), ee = extra => cot.validar(EXPO(extra));
+  assert.deepEqual(ei({ medio: 'Ferroviario' }), ['medio']);
+  assert.deepEqual(ei({ pais: 'C' }), ['pais']);
+  assert.deepEqual(ei({ valor_usd: 0 }), ['valor_usd']);
+  assert.deepEqual(ei({ valor_usd: 60000000 }), ['valor_usd']);
+  assert.deepEqual(ei({ frecuencia: 'muchos' }), ['frecuencia']);
+  assert.deepEqual(ei({ fecha_embarque: '' }), ['fecha_embarque']);
+  assert.deepEqual(ei({ frecuencia: 'varios' }), ['embarques', 'valor_anual_usd']);
+  assert.deepEqual(ee({ incoterm: 'FCA' }), ['incoterm']);
+  assert.deepEqual(ee({ incoterm: undefined }), ['incoterm']);
+  assert.deepEqual(cot.validar(IMPO({ incoterm: undefined })), [], 'la importación no pide Incoterm');
+  assert.deepEqual(ee({ embarques: '2 a 4' }), ['embarques']);
+  assert.deepEqual(ee({ valor_anual_usd: '50.000' }), ['valor_anual_usd'], 'el anual no puede ser menor que el valor por embarque');
+  assert.deepEqual(cot.validar({ ...IMPO(), ref: 'OTRA' }), ['ref']);
+  assert.ok(cot.aseguraHoyOk('') && cot.aseguraHoyOk(undefined) && cot.aseguraHoyOk('Forwarder') && !cot.aseguraHoyOk('Banco'));
+});
+
+test('resumen: datos del motor (todo texto, ≤ 300) y líneas del correo por rama', () => {
+  const v = cot.resumen(VIAJE());
+  assert.equal(v.operacion, 'Nacional terrestre (viaje específico)');
+  assert.deepEqual(Object.keys(v.datos), ['materias', 'embalaje', 'robo', 'origen', 'destino', 'fecha_viaje', 'vehiculo', 'monto_envio', 'referencia_bci', 'tipo_persona']);
+  assert.equal(v.datos.origen, 'Quilicura, Metropolitana');
+  assert.equal(v.datos.monto_envio, 'UF 1.500');
+  assert.match(v.datos.referencia_bci, /^BCI la acepta/);
+  assert.match(cot.resumen(VIAJE({ robo: 'Sí' })).datos.referencia_bci, /BCI no da robo/);
+  const i = cot.resumen(IMPO());
+  assert.deepEqual(Object.keys(i.datos), ['medio', 'pais_origen', 'materias', 'embalaje', 'valor_embarque', 'frecuencia', 'fecha_embarque', 'tipo_persona']);
+  assert.equal(i.datos.valor_embarque, 'US$25.000');
+  assert.equal(i.etiqueta, 'importación, un embarque');
+  const e = cot.resumen(EXPO());
+  assert.deepEqual(Object.keys(e.datos), ['medio', 'pais_destino', 'incoterm', 'materias', 'embalaje', 'valor_embarque', 'frecuencia', 'embarques', 'valor_anual', 'tipo_persona']);
+  assert.equal(e.datos.valor_anual, 'US$700.000');
+  assert.equal(e.datos.frecuencia, 'Varios al año (póliza flotante)');
+  assert.ok(e.lineas.includes('Incoterm: CIF'));
+  const largo = cot.resumen(IMPO({ materias: ter.MATERIAS, materia_otra: 'x'.repeat(160) }));
+  for (const r of [v, i, e, largo]) for (const [k, val] of Object.entries(r.datos)) { assert.equal(typeof val, 'string', k); assert.ok(val.length <= 300, k); }
+});
+
+test('salida corta (TRANSPORTE-CONTACTO): necesidad de la lista y resumen sin RUT ni carga', () => {
+  assert.deepEqual(cot.validarContacto({ necesidad: '' }), []);
+  assert.deepEqual(cot.validarContacto({ necesidad: 'Despacho seguido con transportistas externos' }), []);
+  assert.deepEqual(cot.validarContacto({ necesidad: 'Seguro de vida' }), ['necesidad']);
+  assert.deepEqual(cot.validar({ ref: 'TRANSPORTE-CONTACTO' }), ['ref'], 'la salida corta no pasa por la validación de ramas');
+  const r = cot.resumen({ ref: 'TRANSPORTE-CONTACTO', necesidad: 'No estoy seguro' });
+  assert.deepEqual(r.datos, { necesidad: 'No estoy seguro' });
+  assert.equal(r.etiqueta, 'no estoy seguro');
+});
+
+test('página: rama visible arriba, salida corta, «No estoy seguro», precio al instante y plazos en horario hábil', () => {
+  assert.match(HTML, /<p class="ct-elegida" id="ct-elegida" hidden>/);
+  assert.match(HTML, /¿Prefieres que te escribamos\? <button type="button" class="ct-corto-btn" id="ct-corto-btn">Deja empresa y celular<\/button>/);
+  assert.match(HTML, /name="rama" value="contacto"><span>[\s\S]*?<b>No estoy seguro<\/b>/);
+  assert.match(HTML, /transportistas externos/);
+  assert.match(HTML, /id="ct-instante-btn" href="\/seguros\/transporte\/certificado">Ver precio al instante/);
+  assert.match(JS, /contacto: \{ ref: 'TRANSPORTE-CONTACTO', pasos: \['tipo', 'contacto'\]/);
+  assert.match(JS, /'Quiero que me contacten'/);
+  assert.doesNotMatch(HTML, /<b>Contratante<\/b>|"t">Contratante</);
+  assert.match(HTML, /data-juridica="Para cotizar a nombre de tu empresa\."/);
+  assert.match(HTML, /Carga máxima por camión <small>\(UF\)<\/small>/);
+  assert.doesNotMatch(HTML, /por WhatsApp hoy|el mismo día/);
+  assert.doesNotMatch(leer('seguro-transporte-poliza-anual.html'), /el mismo día/);
+  assert.match(HTML, /horario hábil \(lun–vie 9:00–18:30\)/);
+});
+
+/* ---------- server.js: /api/contacto → motor de leads ---------- */
+
+const puertoLibre = () => new Promise((ok, mal) => {
+  const s = net.createServer();
+  s.once('error', mal);
+  s.listen(0, '127.0.0.1', () => { const { port } = s.address(); s.close(() => ok(port)); });
+});
+let srv, motorFalso, motorRespuesta = 200;
+const recibidos = [];
+test.before(async () => {
+  const pm = await puertoLibre();
+  motorFalso = http.createServer((req, res) => {
+    let b = ''; req.on('data', c => { b += c; }); req.on('end', () => {
+      recibidos.push(JSON.parse(b || '{}'));
+      res.writeHead(motorRespuesta, { 'content-type': 'application/json' });
+      res.end(JSON.stringify(motorRespuesta === 200 ? { ok: true, chatwoot: true, codigo: 'L-PRUEBA', conversacion_id: 1 } : { detail: 'caído' }));
+    });
+  }).listen(pm, '127.0.0.1');
+  const puerto = await puertoLibre();
+  const proceso = spawn(process.execPath, [path.join(RAIZ, 'server.js')], {
+    env: { PATH: process.env.PATH, PORT: String(puerto), MAIL_DRY_RUN: '1', MOTOR_LEADS_URL: `http://127.0.0.1:${pm}`, MOTOR_LEADS_TOKEN: 'prueba' },
+    stdio: ['ignore', 'pipe', 'pipe']
+  });
+  proceso.log = '';
+  proceso.stdout.on('data', d => { proceso.log += d; });
+  proceso.stderr.on('data', d => { proceso.log += d; });
+  srv = { base: `http://127.0.0.1:${puerto}`, proceso };
+  for (let i = 0; i < 50; i++) {
+    try { await fetch(srv.base + '/robots.txt'); return; } catch (e) { await new Promise(r => setTimeout(r, 100)); }
+  }
+  throw new Error('server.js no levantó');
+});
+test.after(() => { if (srv) srv.proceso.kill(); if (motorFalso) motorFalso.close(); });
+let ip = 0;
+const enviar = cuerpo => fetch(srv.base + '/api/contacto', {
+  method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Forwarded-For': `10.8.0.${++ip}` }, body: JSON.stringify(cuerpo)
+});
+
+test('/api/contacto: viaje específico llega al motor como «transporte» con ref, RUT y datos del viaje; sin clasificación', async () => {
+  recibidos.length = 0; motorRespuesta = 200;
+  const r = await enviar(VIAJE({ asegura_hoy: 'No aseguro', envio_id: 'viaje-prueba-0001' }));
+  assert.equal(r.status, 200);
+  assert.deepEqual(await r.json(), { success: true });
+  assert.equal(recibidos.length, 1);
+  const c = recibidos[0];
+  assert.equal(c.producto, 'transporte');
+  assert.equal(c.rut, '76.826.322-1');
+  assert.equal(c.procedencia, 'Cotizador de transporte (/cotizar-transporte): seguro de transporte por viaje');
+  assert.equal(c.datos.ref, 'VIAJE-ESPECIFICO');
+  assert.equal(c.datos.operacion, 'Nacional terrestre (viaje específico)');
+  assert.equal(c.datos.destino, 'Puerto Montt, Los Lagos');
+  assert.equal(c.datos.asegura_hoy, 'No aseguro');
+  for (const [k, v] of Object.entries(c.datos)) assert.equal(typeof v, 'string', k);
+  assert.match(srv.proceso.log, /\[Correo DRY-RUN\] → contacto@mercurial\.cl · \[Web\] Seguro de transporte por viaje \(viaje específico\) · Comercial Prueba SpA · ya está en Chatwoot/);
+});
+
+test('/api/contacto: importación y exportación llegan con su ref y los datos del embarque', async () => {
+  recibidos.length = 0; motorRespuesta = 200;
+  const ri = await enviar(IMPO({ telefono: '+56 9 2222 3333' }));
+  assert.deepEqual(await ri.json(), { success: true });
+  const re = await enviar(EXPO({ telefono: '+56 9 4444 5555', asegura_hoy: 'Forwarder' }));
+  assert.deepEqual(await re.json(), { success: true });
+  assert.equal(recibidos.length, 2);
+  const [i, e] = recibidos;
+  assert.equal(i.datos.ref, 'IMPORTACION');
+  assert.equal(i.datos.operacion, 'Importación');
+  assert.equal(i.datos.pais_origen, 'China');
+  assert.equal(i.datos.fecha_embarque.split('-').reverse().join('-'), enDias(30));
+  assert.equal(e.datos.ref, 'EXPORTACION');
+  assert.equal(e.datos.incoterm, 'CIF');
+  assert.equal(e.datos.embarques, '6 a 12');
+  assert.equal(e.datos.asegura_hoy, 'Forwarder');
+  assert.match(srv.proceso.log, /\[Web\] Seguro de carga de exportación \(exportación, varios embarques\) · Comercial Prueba SpA/);
+});
+
+test('/api/contacto: la salida corta llega al motor con empresa, celular y necesidad, sin RUT ni correo', async () => {
+  recibidos.length = 0; motorRespuesta = 200;
+  const r = await enviar({ tipo: 'carga', ref: 'TRANSPORTE-CONTACTO', empresa: 'Distribuidora Corta SpA', telefono: '+56 9 3333 4444',
+    necesidad: 'Despacho seguido con transportistas externos', pagina: 'https://mercurial.cl/cotizar-transporte', envio_id: 'corto-prueba-0001' });
+  assert.equal(r.status, 200);
+  assert.deepEqual(await r.json(), { success: true });
+  assert.equal(recibidos.length, 1);
+  const c = recibidos[0];
+  assert.equal(c.producto, 'transporte');
+  assert.equal(c.nombre, 'Distribuidora Corta SpA');
+  assert.equal(c.rut, undefined);
+  assert.equal(c.datos.ref, 'TRANSPORTE-CONTACTO');
+  assert.equal(c.datos.necesidad, 'Despacho seguido con transportistas externos');
+  assert.equal(c.datos.empresa, 'Distribuidora Corta SpA');
+  assert.match(srv.proceso.log, /\[Web\] Seguro de transporte: pidió que le escribamos \(despacho seguido con transportistas externos\) · Distribuidora Corta SpA/);
+  const mal = await enviar({ tipo: 'carga', ref: 'TRANSPORTE-CONTACTO', empresa: '', telefono: '22 123 4567', necesidad: 'Otra cosa' });
+  assert.equal(mal.status, 400);
+  assert.deepEqual((await mal.json()).fields.sort(), ['empresa', 'necesidad', 'telefono']);
+});
+
+test('/api/contacto: errores por campo de cada rama, y contacto obligatorio', async () => {
+  recibidos.length = 0;
+  const r1 = await enviar(VIAJE({ origen_region: 'Marte', rut: '76.826.322-2', correo: '' }));
+  assert.equal(r1.status, 400);
+  assert.deepEqual((await r1.json()).fields.sort(), ['correo', 'origen_region', 'rut']);
+  const r2 = await enviar(EXPO({ incoterm: 'XYZ', asegura_hoy: 'Banco' }));
+  assert.deepEqual((await r2.json()).fields.sort(), ['asegura_hoy', 'incoterm']);
+  const r3 = await enviar(IMPO({ telefono: '22 123 4567', frecuencia: 'varios' }));
+  assert.deepEqual((await r3.json()).fields.sort(), ['embarques', 'telefono', 'valor_anual_usd']);
+  assert.equal(recibidos.length, 0);
+});
+
+test('/api/contacto: si el motor falla, el lead de importación sale por el correo de respaldo', async () => {
+  recibidos.length = 0; motorRespuesta = 500;
+  const r = await enviar(IMPO({ telefono: '+56 9 6666 7777' }));
+  assert.equal(r.status, 200);
+  for (let i = 0; i < 40 && !/RESPALDO: no llegó a Chatwoot\] \[Web\] Seguro de carga de importación/.test(srv.proceso.log); i++) await new Promise(ok => setTimeout(ok, 50));
+  assert.match(srv.proceso.log, /\[RESPALDO: no llegó a Chatwoot\] \[Web\] Seguro de carga de importación \(importación, un embarque\)/);
+  motorRespuesta = 200;
+});
+
+test('rutas: /cotizar-transporte responde, el .html redirige con la query y el módulo no es público', async () => {
+  assert.equal((await fetch(srv.base + '/cotizar-transporte?tipo=viaje')).status, 200);
+  const r = await fetch(srv.base + '/cotizar-transporte.html?tipo=viaje', { redirect: 'manual' });
+  assert.equal(r.status, 301);
+  assert.equal(r.headers.get('location'), '/cotizar-transporte?tipo=viaje');
+  assert.equal((await fetch(srv.base + '/transporte-cotizar.js')).status, 404);
+});
+
+/* ---------- Enlaces: las páginas de transporte llevan al cotizador, sin formularios embebidos ---------- */
+
+test('las páginas de transporte y la portada llevan a /cotizar-transporte con su ?tipo=', () => {
+  const transporte = leer('seguro-transporte.html'), poliza = leer('seguro-transporte-poliza-anual.html'), comex = leer('seguro-carga-comex.html');
+  for (const [f, html] of [['transporte', transporte], ['poliza-anual', poliza], ['comex', comex]]) {
+    assert.doesNotMatch(html.slice(html.indexOf('<main'), html.indexOf('</main>')), /<form/, `${f} sin formulario embebido`);
+  }
+  for (const t of ['anual', 'viaje', 'importacion', 'exportacion']) assert.match(transporte, new RegExp(`href="/cotizar-transporte\\?tipo=${t}"`));
+  assert.match(poliza, /<a class="btn btn-azul" href="\/cotizar-transporte\?tipo=anual">Cotizar<\/a>/);
+  assert.match(comex, /href="\/cotizar-transporte\?tipo=importacion"/);
+  assert.match(comex, /href="\/cotizar-transporte\?tipo=exportacion"/);
+  // Los CTA generales de comex y de la portada abren Importación / Exportación (?tipo=comex), y el certificado con
+  // precio al instante queda como enlace secundario (revisión UX C1/A1, 16-12-2026).
+  assert.match(comex, /<a class="btn btn-azul" href="\/cotizar-transporte\?tipo=comex">Cotizar<\/a>/);
+  assert.doesNotMatch(comex, /<a class="btn[^"]*" href="\/seguros\/transporte\/certificado"/);
+  assert.match(comex, /href="\/seguros\/transporte\/certificado">¿Un solo embarque\? Precio al instante/);
+  assert.match(leer('index.html'), /<a class="btn btn-blanco" href="\/cotizar-transporte\?tipo=comex">Cotizar seguro de carga/);
+  assert.match(leer('index.html'), /href="\/seguros\/transporte\/certificado">¿Un solo embarque\? Precio al instante/);
+  // /seguros/transporte: salida corta sin formulario embebido.
+  assert.match(transporte, /href="\/cotizar-transporte\?tipo=contacto"/);
+  // La póliza anual habla de transporte terrestre, no de flotante/STP de importación.
+  assert.doesNotMatch(poliza, /STP|Stock Throughput|flotante/);
+});

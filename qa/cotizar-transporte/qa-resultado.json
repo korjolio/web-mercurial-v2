@@ -1,0 +1,619 @@
+{
+  "fallas": [],
+  "alturas": {
+    "movil · página (total)": 2493,
+    "movil · inicio de la tarjeta": 248,
+    "movil · anual · 1-tipo": 536,
+    "movil · anual · 2-carga-vacio": 657,
+    "movil · anual · 2-carga-ver-mas": 874,
+    "movil · anual · 2-carga-lleno": 885,
+    "movil · anual · 3-camiones-vacio": 637,
+    "movil · anual · 3-camiones-lleno": 886,
+    "movil · anual · 4-contratante-vacio": 696,
+    "movil · anual · 4-contratante-lleno": 696,
+    "movil · viaje · 1-tipo": 536,
+    "movil · viaje · 2-carga-vacio": 657,
+    "movil · viaje · 2-carga-ver-mas": 874,
+    "movil · viaje · 2-carga-lleno": 694,
+    "movil · viaje · 3-viaje-vacio": 445,
+    "movil · viaje · 3-viaje-lleno": 445,
+    "movil · viaje · 4-contratante-vacio": 696,
+    "movil · viaje · 4-contratante-lleno": 696,
+    "movil · importacion · 1-tipo": 536,
+    "movil · importacion · 2-carga-vacio": 538,
+    "movil · importacion · 2-carga-ver-mas": 754,
+    "movil · importacion · 2-carga-lleno": 690,
+    "movil · importacion · 3-embarque-vacio": 409,
+    "movil · importacion · 3-embarque-lleno": 688,
+    "movil · importacion · 4-contratante-vacio": 696,
+    "movil · importacion · 4-contratante-lleno": 696,
+    "movil · exportacion · 1-tipo": 536,
+    "movil · exportacion · 2-carga-vacio": 538,
+    "movil · exportacion · 2-carga-ver-mas": 754,
+    "movil · exportacion · 2-carga-lleno": 602,
+    "movil · exportacion · 3-embarque-vacio": 525,
+    "movil · exportacion · 3-embarque-lleno": 749,
+    "movil · exportacion · 4-contratante-vacio": 696,
+    "movil · exportacion · 4-contratante-lleno": 696,
+    "desktop · página (total)": 1801,
+    "desktop · inicio de la tarjeta": 311,
+    "desktop · anual · 1-tipo": 370,
+    "desktop · anual · 2-carga-vacio": 524,
+    "desktop · anual · 2-carga-ver-mas": 874,
+    "desktop · anual · 2-carga-lleno": 655,
+    "desktop · anual · 3-camiones-vacio": 619,
+    "desktop · anual · 3-camiones-lleno": 872,
+    "desktop · anual · 4-contratante-vacio": 564,
+    "desktop · anual · 4-contratante-lleno": 564,
+    "desktop · viaje · 1-tipo": 370,
+    "desktop · viaje · 2-carga-vacio": 524,
+    "desktop · viaje · 2-carga-ver-mas": 874,
+    "desktop · viaje · 2-carga-lleno": 565,
+    "desktop · viaje · 3-viaje-vacio": 435,
+    "desktop · viaje · 3-viaje-lleno": 435,
+    "desktop · viaje · 4-contratante-vacio": 564,
+    "desktop · viaje · 4-contratante-lleno": 564,
+    "desktop · importacion · 1-tipo": 370,
+    "desktop · importacion · 2-carga-vacio": 395,
+    "desktop · importacion · 2-carga-ver-mas": 745,
+    "desktop · importacion · 2-carga-lleno": 559,
+    "desktop · importacion · 3-embarque-vacio": 447,
+    "desktop · importacion · 3-embarque-lleno": 597,
+    "desktop · importacion · 4-contratante-vacio": 564,
+    "desktop · importacion · 4-contratante-lleno": 564,
+    "desktop · exportacion · 1-tipo": 370,
+    "desktop · exportacion · 2-carga-vacio": 395,
+    "desktop · exportacion · 2-carga-ver-mas": 745,
+    "desktop · exportacion · 2-carga-lleno": 464,
+    "desktop · exportacion · 3-embarque-vacio": 474,
+    "desktop · exportacion · 3-embarque-lleno": 597,
+    "desktop · exportacion · 4-contratante-vacio": 564,
+    "desktop · exportacion · 4-contratante-lleno": 564
+  },
+  "envios": [
+    {
+      "tag": "movil",
+      "cuerpo": {
+        "tipo": "carga",
+        "ref": "POLIZA-ANUAL",
+        "materias": [
+          "Alimentos",
+          "Textiles"
+        ],
+        "materia_otra": "",
+        "embalaje": "Pallets",
+        "robo": "No",
+        "coberturas": [
+          "Bamboleo / soltura de amarras"
+        ],
+        "unidades": [
+          {
+            "tipo": "Camión",
+            "marca": "Volvo",
+            "anio": "2019",
+            "cantidad": 2,
+            "monto_uf": 1500
+          },
+          {
+            "tipo": "Rampla",
+            "marca": "Randon",
+            "anio": "2015",
+            "cantidad": 1,
+            "monto_uf": 1000
+          }
+        ],
+        "monto_viaje_uf": 3000,
+        "monto_anual_uf": 120000,
+        "vigencia_inicio": "2026-12-16",
+        "tipo_persona": "juridica",
+        "rut": "76.826.322-1",
+        "empresa": "Empresa Prueba SpA",
+        "nombre": "Cliente Prueba",
+        "correo": "prueba@example.com",
+        "telefono": "+56 9 6000 0001",
+        "asegura_hoy": "No aseguro",
+        "sitio_web": "",
+        "pagina": "http://localhost:3995/cotizar-transporte",
+        "atribucion": {
+          "ultimo": {
+            "t": 1797462771461,
+            "llegada": "http://localhost:3995/cotizar-transporte",
+            "utm_source": "google",
+            "utm_medium": "cpc",
+            "utm_campaign": "qa-anual"
+          }
+        },
+        "envio_id": "7f4f90a0-abc1-4948-8001-3d1e5371f862"
+      }
+    },
+    {
+      "tag": "movil",
+      "cuerpo": {
+        "tipo": "carga",
+        "ref": "VIAJE-ESPECIFICO",
+        "materias": [
+          "Alimentos",
+          "Textiles"
+        ],
+        "materia_otra": "",
+        "embalaje": "Pallets",
+        "robo": "No",
+        "origen_region": "Metropolitana",
+        "origen_ciudad": "Quilicura",
+        "destino_region": "Los Lagos",
+        "destino_ciudad": "Puerto Montt",
+        "fecha_viaje": "2026-12-23",
+        "vehiculo": "Camión",
+        "monto_uf": 1500,
+        "tipo_persona": "juridica",
+        "rut": "76.826.322-1",
+        "empresa": "Empresa Prueba SpA",
+        "nombre": "Cliente Prueba",
+        "correo": "prueba@example.com",
+        "telefono": "+56 9 6000 0001",
+        "asegura_hoy": "No aseguro",
+        "sitio_web": "",
+        "pagina": "http://localhost:3995/cotizar-transporte",
+        "atribucion": {
+          "ultimo": {
+            "t": 1797462788531,
+            "llegada": "http://localhost:3995/cotizar-transporte",
+            "utm_source": "google",
+            "utm_medium": "cpc",
+            "utm_campaign": "qa-viaje"
+          }
+        },
+        "envio_id": "a790fe98-b168-4cb7-ba9e-147dbcb757ec"
+      }
+    },
+    {
+      "tag": "movil",
+      "cuerpo": {
+        "tipo": "carga",
+        "ref": "IMPORTACION",
+        "materias": [
+          "Alimentos",
+          "Textiles"
+        ],
+        "materia_otra": "Paneles solares",
+        "embalaje": "Full container",
+        "medio": "Marítimo",
+        "pais": "China",
+        "valor_usd": 80000,
+        "frecuencia": "uno",
+        "fecha_embarque": "2027-01-15",
+        "tipo_persona": "juridica",
+        "rut": "76.826.322-1",
+        "empresa": "Empresa Prueba SpA",
+        "nombre": "Cliente Prueba",
+        "correo": "prueba@example.com",
+        "telefono": "+56 9 6000 0001",
+        "asegura_hoy": "No aseguro",
+        "sitio_web": "",
+        "pagina": "http://localhost:3995/cotizar-transporte",
+        "atribucion": {
+          "ultimo": {
+            "t": 1797462795481,
+            "llegada": "http://localhost:3995/cotizar-transporte",
+            "utm_source": "google",
+            "utm_medium": "cpc",
+            "utm_campaign": "qa-importacion"
+          }
+        },
+        "envio_id": "3ab3d637-0120-462d-80af-58f73dc552a0"
+      }
+    },
+    {
+      "tag": "movil",
+      "cuerpo": {
+        "tipo": "carga",
+        "ref": "EXPORTACION",
+        "materias": [
+          "Alimentos",
+          "Textiles"
+        ],
+        "materia_otra": "",
+        "embalaje": "Full container",
+        "medio": "Marítimo",
+        "pais": "Corea del Sur",
+        "valor_usd": 80000,
+        "frecuencia": "varios",
+        "incoterm": "CIF",
+        "embarques": "6 a 12",
+        "valor_anual_usd": 700000,
+        "tipo_persona": "juridica",
+        "rut": "76.826.322-1",
+        "empresa": "Empresa Prueba SpA",
+        "nombre": "Cliente Prueba",
+        "correo": "prueba@example.com",
+        "telefono": "+56 9 6000 0001",
+        "asegura_hoy": "No aseguro",
+        "sitio_web": "",
+        "pagina": "http://localhost:3995/cotizar-transporte",
+        "atribucion": {
+          "ultimo": {
+            "t": 1797462802245,
+            "llegada": "http://localhost:3995/cotizar-transporte",
+            "utm_source": "google",
+            "utm_medium": "cpc",
+            "utm_campaign": "qa-exportacion"
+          }
+        },
+        "envio_id": "3230ad45-988f-4c83-b6ce-fc3e921f9d22"
+      }
+    },
+    {
+      "tag": "movil",
+      "cuerpo": {
+        "tipo": "carga",
+        "ref": "VIAJE-ESPECIFICO",
+        "materias": [
+          "Herramientas"
+        ],
+        "materia_otra": "",
+        "embalaje": "",
+        "robo": "Sí",
+        "origen_region": "Valparaíso",
+        "origen_ciudad": "",
+        "destino_region": "Biobío",
+        "destino_ciudad": "",
+        "fecha_viaje": "2026-12-19",
+        "vehiculo": "Rampla",
+        "monto_uf": 800,
+        "tipo_persona": "natural",
+        "rut": "22.222.222-2",
+        "empresa": "Cliente Prueba",
+        "nombre": "Cliente Prueba",
+        "correo": "prueba@example.com",
+        "telefono": "960000002",
+        "asegura_hoy": "",
+        "sitio_web": "",
+        "pagina": "http://localhost:3995/cotizar-transporte",
+        "atribucion": {
+          "ultimo": {
+            "t": 1797462808829,
+            "llegada": "http://localhost:3995/cotizar-transporte"
+          }
+        },
+        "envio_id": "e2a19ebd-61eb-41de-b8b6-f743655c22a5"
+      }
+    },
+    {
+      "tag": "desktop",
+      "cuerpo": {
+        "tipo": "carga",
+        "ref": "POLIZA-ANUAL",
+        "materias": [
+          "Alimentos",
+          "Textiles"
+        ],
+        "materia_otra": "",
+        "embalaje": "Pallets",
+        "robo": "No",
+        "coberturas": [
+          "Bamboleo / soltura de amarras"
+        ],
+        "unidades": [
+          {
+            "tipo": "Camión",
+            "marca": "Volvo",
+            "anio": "2019",
+            "cantidad": 2,
+            "monto_uf": 1500
+          },
+          {
+            "tipo": "Rampla",
+            "marca": "Randon",
+            "anio": "2015",
+            "cantidad": 1,
+            "monto_uf": 1000
+          }
+        ],
+        "monto_viaje_uf": 3000,
+        "monto_anual_uf": 120000,
+        "vigencia_inicio": "2026-12-16",
+        "tipo_persona": "juridica",
+        "rut": "76.826.322-1",
+        "empresa": "Empresa Prueba SpA",
+        "nombre": "Cliente Prueba",
+        "correo": "prueba@example.com",
+        "telefono": "+56 9 6000 0001",
+        "asegura_hoy": "No aseguro",
+        "sitio_web": "",
+        "pagina": "http://localhost:3995/cotizar-transporte",
+        "atribucion": {
+          "ultimo": {
+            "t": 1797462810551,
+            "llegada": "http://localhost:3995/cotizar-transporte",
+            "utm_source": "google",
+            "utm_medium": "cpc",
+            "utm_campaign": "qa-anual"
+          }
+        },
+        "envio_id": "bec8a249-2fcf-4f4f-a3d8-d86c9f182cf2"
+      }
+    },
+    {
+      "tag": "desktop",
+      "cuerpo": {
+        "tipo": "carga",
+        "ref": "VIAJE-ESPECIFICO",
+        "materias": [
+          "Alimentos",
+          "Textiles"
+        ],
+        "materia_otra": "",
+        "embalaje": "Pallets",
+        "robo": "No",
+        "origen_region": "Metropolitana",
+        "origen_ciudad": "Quilicura",
+        "destino_region": "Los Lagos",
+        "destino_ciudad": "Puerto Montt",
+        "fecha_viaje": "2026-12-23",
+        "vehiculo": "Camión",
+        "monto_uf": 1500,
+        "tipo_persona": "juridica",
+        "rut": "76.826.322-1",
+        "empresa": "Empresa Prueba SpA",
+        "nombre": "Cliente Prueba",
+        "correo": "prueba@example.com",
+        "telefono": "+56 9 6000 0001",
+        "asegura_hoy": "No aseguro",
+        "sitio_web": "",
+        "pagina": "http://localhost:3995/cotizar-transporte",
+        "atribucion": {
+          "ultimo": {
+            "t": 1797462829314,
+            "llegada": "http://localhost:3995/cotizar-transporte",
+            "utm_source": "google",
+            "utm_medium": "cpc",
+            "utm_campaign": "qa-viaje"
+          }
+        },
+        "envio_id": "b726eac8-5ccd-4e2e-b00f-331f889959c3"
+      }
+    },
+    {
+      "tag": "desktop",
+      "cuerpo": {
+        "tipo": "carga",
+        "ref": "IMPORTACION",
+        "materias": [
+          "Alimentos",
+          "Textiles"
+        ],
+        "materia_otra": "Paneles solares",
+        "embalaje": "Full container",
+        "medio": "Marítimo",
+        "pais": "China",
+        "valor_usd": 80000,
+        "frecuencia": "uno",
+        "fecha_embarque": "2027-01-15",
+        "tipo_persona": "juridica",
+        "rut": "76.826.322-1",
+        "empresa": "Empresa Prueba SpA",
+        "nombre": "Cliente Prueba",
+        "correo": "prueba@example.com",
+        "telefono": "+56 9 6000 0001",
+        "asegura_hoy": "No aseguro",
+        "sitio_web": "",
+        "pagina": "http://localhost:3995/cotizar-transporte",
+        "atribucion": {
+          "ultimo": {
+            "t": 1797462837252,
+            "llegada": "http://localhost:3995/cotizar-transporte",
+            "utm_source": "google",
+            "utm_medium": "cpc",
+            "utm_campaign": "qa-importacion"
+          }
+        },
+        "envio_id": "893afeb0-d4ca-48db-8e8f-26633b1e8df9"
+      }
+    },
+    {
+      "tag": "desktop",
+      "cuerpo": {
+        "tipo": "carga",
+        "ref": "EXPORTACION",
+        "materias": [
+          "Alimentos",
+          "Textiles"
+        ],
+        "materia_otra": "",
+        "embalaje": "Full container",
+        "medio": "Marítimo",
+        "pais": "Corea del Sur",
+        "valor_usd": 80000,
+        "frecuencia": "varios",
+        "incoterm": "CIF",
+        "embarques": "6 a 12",
+        "valor_anual_usd": 700000,
+        "tipo_persona": "juridica",
+        "rut": "76.826.322-1",
+        "empresa": "Empresa Prueba SpA",
+        "nombre": "Cliente Prueba",
+        "correo": "prueba@example.com",
+        "telefono": "+56 9 6000 0001",
+        "asegura_hoy": "No aseguro",
+        "sitio_web": "",
+        "pagina": "http://localhost:3995/cotizar-transporte",
+        "atribucion": {
+          "ultimo": {
+            "t": 1797462844080,
+            "llegada": "http://localhost:3995/cotizar-transporte",
+            "utm_source": "google",
+            "utm_medium": "cpc",
+            "utm_campaign": "qa-exportacion"
+          }
+        },
+        "envio_id": "ddfdbb36-cc17-4c8f-b9af-ad520f91bae0"
+      }
+    },
+    {
+      "tag": "desktop",
+      "cuerpo": {
+        "tipo": "carga",
+        "ref": "VIAJE-ESPECIFICO",
+        "materias": [
+          "Herramientas"
+        ],
+        "materia_otra": "",
+        "embalaje": "",
+        "robo": "Sí",
+        "origen_region": "Valparaíso",
+        "origen_ciudad": "",
+        "destino_region": "Biobío",
+        "destino_ciudad": "",
+        "fecha_viaje": "2026-12-19",
+        "vehiculo": "Rampla",
+        "monto_uf": 800,
+        "tipo_persona": "natural",
+        "rut": "22.222.222-2",
+        "empresa": "Cliente Prueba",
+        "nombre": "Cliente Prueba",
+        "correo": "prueba@example.com",
+        "telefono": "960000002",
+        "asegura_hoy": "",
+        "sitio_web": "",
+        "pagina": "http://localhost:3995/cotizar-transporte",
+        "atribucion": {
+          "ultimo": {
+            "t": 1797462851642,
+            "llegada": "http://localhost:3995/cotizar-transporte"
+          }
+        },
+        "envio_id": "ece9184e-2152-4f01-bc6a-9c25752cb395"
+      }
+    }
+  ],
+  "capa": [
+    {
+      "tag": "movil",
+      "rama": "anual",
+      "capa": [
+        {
+          "event": "formulario_enviado",
+          "form_tipo": "carga",
+          "form_seguro": "",
+          "form_type": "carga",
+          "insurance_type": "POLIZA-ANUAL",
+          "submission_method": "formulario",
+          "has_company": true,
+          "has_message": false
+        }
+      ]
+    },
+    {
+      "tag": "movil",
+      "rama": "viaje",
+      "capa": [
+        {
+          "event": "formulario_enviado",
+          "form_tipo": "carga",
+          "form_seguro": "",
+          "form_type": "carga",
+          "insurance_type": "VIAJE-ESPECIFICO",
+          "submission_method": "formulario",
+          "has_company": true,
+          "has_message": false
+        }
+      ]
+    },
+    {
+      "tag": "movil",
+      "rama": "importacion",
+      "capa": [
+        {
+          "event": "formulario_enviado",
+          "form_tipo": "carga",
+          "form_seguro": "",
+          "form_type": "carga",
+          "insurance_type": "IMPORTACION",
+          "submission_method": "formulario",
+          "has_company": true,
+          "has_message": false
+        }
+      ]
+    },
+    {
+      "tag": "movil",
+      "rama": "exportacion",
+      "capa": [
+        {
+          "event": "formulario_enviado",
+          "form_tipo": "carga",
+          "form_seguro": "",
+          "form_type": "carga",
+          "insurance_type": "EXPORTACION",
+          "submission_method": "formulario",
+          "has_company": true,
+          "has_message": false
+        }
+      ]
+    },
+    {
+      "tag": "desktop",
+      "rama": "anual",
+      "capa": [
+        {
+          "event": "formulario_enviado",
+          "form_tipo": "carga",
+          "form_seguro": "",
+          "form_type": "carga",
+          "insurance_type": "POLIZA-ANUAL",
+          "submission_method": "formulario",
+          "has_company": true,
+          "has_message": false
+        }
+      ]
+    },
+    {
+      "tag": "desktop",
+      "rama": "viaje",
+      "capa": [
+        {
+          "event": "formulario_enviado",
+          "form_tipo": "carga",
+          "form_seguro": "",
+          "form_type": "carga",
+          "insurance_type": "VIAJE-ESPECIFICO",
+          "submission_method": "formulario",
+          "has_company": true,
+          "has_message": false
+        }
+      ]
+    },
+    {
+      "tag": "desktop",
+      "rama": "importacion",
+      "capa": [
+        {
+          "event": "formulario_enviado",
+          "form_tipo": "carga",
+          "form_seguro": "",
+          "form_type": "carga",
+          "insurance_type": "IMPORTACION",
+          "submission_method": "formulario",
+          "has_company": true,
+          "has_message": false
+        }
+      ]
+    },
+    {
+      "tag": "desktop",
+      "rama": "exportacion",
+      "capa": [
+        {
+          "event": "formulario_enviado",
+          "form_tipo": "carga",
+          "form_seguro": "",
+          "form_type": "carga",
+          "insurance_type": "EXPORTACION",
+          "submission_method": "formulario",
+          "has_company": true,
+          "has_message": false
+        }
+      ]
+    }
+  ]
+}

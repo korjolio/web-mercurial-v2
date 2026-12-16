@@ -304,6 +304,15 @@
 
   <script src="/src/vendor/gsap.min.js"></script>
   <script src="/src/vendor/ScrollTrigger.min.js"></script>
+  <script>
+    // Desde el cotizador (/cotizar-transporte, «Ver precio al instante»): ?operacion=importacion|exportacion deja elegida
+    // la operación. Va antes de sitio.js, que arma el desplegable con el valor ya puesto.
+    (function () {
+      var op = document.getElementById('c-op'); if (!op) return;
+      var q = ''; try { q = (new URLSearchParams(location.search).get('operacion') || '').toLowerCase(); } catch (e) {}
+      if (/^export/.test(q)) op.value = 'Exportación'; else if (/^import/.test(q)) op.value = 'Importación';
+    })();
+  </script>
   <script src="/src/js/sitio.js?v=20261218"></script>
 <script>
   // «Tu operación»: el interruptor y las palabras Importo/Exporto escriben el valor en el campo oculto que viaja con el formulario.

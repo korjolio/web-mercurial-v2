@@ -51,6 +51,7 @@
 
   <link rel="stylesheet" href="/src/css/marco.css?v=20261120c">
   <link rel="stylesheet" href="/src/css/sitio.css?v=20261215">
+  <link rel="stylesheet" href="/src/css/cta-transporte.css?v=1">
 <style>
     /* Página de seguro de carga internacional */
     /* «Tu operación»: 2 o 3 opciones excluyentes, visibles (guía de formularios: radios, no interruptor ni desplegable) */
@@ -167,7 +168,7 @@
         <li><a href="/#mercurial">Quiénes somos</a></li>
       </ul>
     </nav>
-    <div class="acc"><a class="btn btn-borde" href="https://wa.me/56939319546?text=Hola%20Mercurial%2C%20quiero%20cotizar%20un%20seguro%20de%20carga%20para%20importaci%C3%B3n%20o%20exportaci%C3%B3n." target="_blank" rel="noopener">Hablar con un ejecutivo</a><a class="btn btn-azul" href="#contacto">Cotizar</a></div>
+    <div class="acc"><a class="btn btn-borde" href="https://wa.me/56939319546?text=Hola%20Mercurial%2C%20quiero%20cotizar%20un%20seguro%20de%20carga%20para%20importaci%C3%B3n%20o%20exportaci%C3%B3n." target="_blank" rel="noopener">Hablar con un ejecutivo</a><a class="btn btn-azul" href="/cotizar-transporte?tipo=comex">Cotizar</a></div>
     <button class="hamb" type="button" id="hamb" aria-label="Menú" aria-expanded="false" aria-controls="panel-movil"><svg class="ico ico-abrir" aria-hidden="true"><use href="#menu"/></svg><svg class="ico ico-cerrar" aria-hidden="true"><use href="#x"/></svg></button>
   </div></header>
 
@@ -215,7 +216,8 @@
       <div class="caja comparar">
         <div><b>¿Ya aseguras tus embarques?</b><span>Mándanos tu último certificado y lo comparamos con lo que pagas hoy.</span></div>
         <a class="btn btn-azul" href="https://wa.me/56939319546?text=Hola%2C%20quiero%20comparar%20el%20seguro%20de%20mi%20%C3%BAltimo%20embarque" target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#wa"/></svg>Compara tu seguro actual</a>
-        <a class="ir-hero" href="/seguros/transporte/certificado">o cotiza tu próximo embarque <svg class="ico" aria-hidden="true"><use href="#der"/></svg></a>
+        <a class="ir-hero" href="/cotizar-transporte?tipo=comex">o cotiza tu próximo embarque <svg class="ico" aria-hidden="true"><use href="#der"/></svg></a>
+        <a class="ir-hero ir-instante" href="/seguros/transporte/certificado">¿Un solo embarque? Precio al instante <svg class="ico" aria-hidden="true"><use href="#der"/></svg></a>
       </div>
     </div></div></section>
     <!-- 2. ¿Cuánto pagas hoy? -->
@@ -298,9 +300,11 @@
     <!-- 7. Cotizar -->
     <section class="sec" id="contacto"><div class="wrap">
       <div class="aviso-pyme cierre">
-        <div><b>Cotiza tu próximo embarque</b><span>Ingresa los datos de tu carga y te enviamos la cotización por correo y WhatsApp. Si prefieres, mándanos tu último certificado y lo comparamos con lo que pagas hoy.</span></div>
+        <div><b>Cotiza tu próximo embarque</b><span>Ingresa los datos de tu carga y te escribimos por WhatsApp. Si prefieres, mándanos tu último certificado y lo comparamos con lo que pagas hoy.</span></div>
         <div class="enlaces">
-          <a class="ir-link" href="/seguros/transporte/certificado">Cotizar mi embarque <svg class="ico" aria-hidden="true"><use href="#der"/></svg></a>
+          <a class="ir-link" href="/cotizar-transporte?tipo=importacion">Cotizar una importación <svg class="ico" aria-hidden="true"><use href="#der"/></svg></a>
+          <a class="ir-link" href="/cotizar-transporte?tipo=exportacion">Cotizar una exportación <svg class="ico" aria-hidden="true"><use href="#der"/></svg></a>
+          <a class="ir-link" href="/seguros/transporte/certificado">¿Un solo embarque? Precio al instante <svg class="ico" aria-hidden="true"><use href="#der"/></svg></a>
           <a class="ir-link" href="https://wa.me/56939319546?text=Hola%2C%20quiero%20comparar%20el%20seguro%20de%20mi%20%C3%BAltimo%20embarque" target="_blank" rel="noopener">Enviar mi certificado por WhatsApp <svg class="ico" aria-hidden="true"><use href="#der"/></svg></a>
         </div>
       </div>

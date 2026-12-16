@@ -1,0 +1,46 @@
+/* Bloque «¿Qué necesitas asegurar?» de las páginas de transporte (16-12-2026): cuatro accesos al cotizador
+   /cotizar-transporte?tipo=… en vez de formularios embebidos. Lo cargan /seguros/transporte,
+   /seguros/transporte/poliza-anual y /seguros/transporte/importaciones-exportaciones. */
+.panel.sin-barra { min-height: 0; padding-bottom: 64px; }
+.cta-tr { padding: 32px 0 0; }
+.cta-tr h2 { font-size: 22px; font-weight: 600; letter-spacing: -.01em; color: var(--navy); }
+.cta-tr > .wrap > p { margin-top: 6px; color: var(--tx2); font-size: 16px; }
+.cta-tr-lista { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 16px; padding: 0; }
+.cta-tr-lista a { display: grid; grid-template-columns: 28px minmax(0, 1fr) 20px; align-items: center; column-gap: 12px; min-height: 64px; height: 100%; padding: 12px 16px; border: 1.5px solid var(--borde-campo); border-radius: 14px; background: #fff; color: var(--navy); transition: border-color var(--duration-quick) ease-out, background-color var(--duration-quick) ease-out; }
+.cta-tr-lista a:hover { border-color: var(--azul-b); background: var(--celeste); }
+.cta-tr-lista a:focus-visible { outline: 3px solid var(--azul-h); outline-offset: 2px; }
+.cta-tr-lista .ico { width: 26px; height: 26px; color: var(--azul-b); }
+.cta-tr-lista .ico:last-child { width: 20px; height: 20px; }
+.cta-tr-lista b { display: block; font-size: 16px; font-weight: 600; line-height: 1.25; }
+.cta-tr-lista small { display: block; margin-top: 2px; font-size: 14px; color: var(--tx2); line-height: 1.35; }
+.cta-tr-lista .destacado a { border-color: var(--azul-b); }
+.cta-tr .cta-tr-wa { margin-top: 12px; font-size: 15px; color: var(--tx2); }
+.cta-tr .cta-tr-wa a { color: var(--azul-h); text-decoration: underline; text-underline-offset: 3px; }
+/* Puntos breves y «cómo funciona» en franja (póliza anual) */
+.puntos-tr { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; padding: 0; }
+.puntos-tr li { display: grid; grid-template-columns: 22px minmax(0, 1fr); column-gap: 10px; padding: 18px; border: 1px solid var(--borde); border-radius: 14px; }
+.puntos-tr .ico { width: 22px; height: 22px; color: var(--azul-b); margin-top: 1px; }
+.puntos-tr b { display: block; font-weight: 600; color: var(--navy); }
+.puntos-tr span { display: block; margin-top: 4px; font-size: 15px; color: var(--tx2); }
+.franja-pasos { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; padding: 0; counter-reset: fp; }
+.franja-pasos li { counter-increment: fp; display: grid; grid-template-columns: 32px minmax(0, 1fr); column-gap: 12px; align-items: start; font-size: 15px; color: var(--tx2); }
+.franja-pasos li::before { content: counter(fp); display: grid; place-items: center; width: 32px; height: 32px; border-radius: 10px; background: var(--celeste); color: var(--azul-h); font-weight: 700; }
+.franja-pasos b { display: block; color: var(--navy); font-weight: 600; font-size: 16px; }
+.sec.corta { padding-top: 56px; }
+.sec.corta .cabeza { margin-bottom: 20px; }
+@media (max-width: 860px) {
+  .puntos-tr, .franja-pasos { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .puntos-tr li { padding: 14px; }
+}
+@media (max-width: 560px) {
+  .panel.sin-barra { padding-bottom: 32px; }
+  .cta-tr { padding-top: 24px; }
+  .cta-tr h2 { font-size: 20px; }
+  .cta-tr-lista { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .cta-tr-lista a { min-height: 56px; padding: 10px 14px; }
+  .cta-tr-lista b { font-size: 15px; }
+  .cta-tr-lista small { font-size: 13px; }
+  .sec.corta { padding-top: 40px; }
+  .puntos-tr { gap: 16px; }
+  .puntos-tr li { padding: 0; border: 0; }
+}

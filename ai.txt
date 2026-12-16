@@ -17,6 +17,7 @@ Servicios Principales:
 4. Salud Colectiva y Beneficios para Empleados (I-Med/Gerty).
 5. Auditoría técnica de pólizas y optimización del costo total de riesgo.
 6. Seguro de condominio (Ley 21.442) y seguro de incendio para pymes con cotización en línea (https://mercurial.cl/cotizar-incendio).
+   Seguro de transporte de carga con cotizador en línea: póliza anual terrestre, un viaje dentro de Chile, importación o exportación (https://mercurial.cl/cotizar-transporte).
 7. Para personas: seguro de auto (https://mercurial.cl/seguro-auto) y seguro de desgravamen hipotecario para casos rechazados por motivos de salud.
 
 Diferenciadores Técnicos:

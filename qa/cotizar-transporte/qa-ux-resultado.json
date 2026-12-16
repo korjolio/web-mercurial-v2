@@ -1,0 +1,229 @@
+{
+  "fallas": [],
+  "alturas": {
+    "movil · 1-tipo": 536,
+    "movil · corto-errores": 440,
+    "movil · corto-lleno": 385,
+    "movil · exportacion-3-embarque-uno": 803,
+    "movil · importacion-4-datos-errores": 835,
+    "movil · importacion-4-datos-natural": 608,
+    "desktop · 1-tipo": 370,
+    "desktop · corto-errores": 446,
+    "desktop · corto-lleno": 391,
+    "desktop · exportacion-3-embarque-uno": 625,
+    "desktop · importacion-4-datos-errores": 647,
+    "desktop · importacion-4-datos-natural": 564
+  },
+  "envios": [
+    {
+      "tag": "movil",
+      "cuerpo": {
+        "tipo": "carga",
+        "ref": "TRANSPORTE-CONTACTO",
+        "empresa": "Transportes Prueba SpA",
+        "telefono": "+56 9 6000 0009",
+        "necesidad": "Despacho seguido con transportistas externos",
+        "sitio_web": "",
+        "pagina": "http://localhost:3995/cotizar-transporte",
+        "atribucion": {
+          "ultimo": {
+            "t": 1797462728958,
+            "llegada": "http://localhost:3995/cotizar-transporte",
+            "utm_source": "google",
+            "utm_medium": "cpc",
+            "utm_campaign": "qa-corto"
+          }
+        },
+        "envio_id": "3897e2eb-d42c-4c2a-abd2-de6aa0512a9e"
+      }
+    },
+    {
+      "tag": "movil",
+      "cuerpo": {
+        "tipo": "carga",
+        "ref": "IMPORTACION",
+        "materias": [
+          "Textiles"
+        ],
+        "materia_otra": "",
+        "embalaje": "",
+        "medio": "Marítimo",
+        "pais": "China",
+        "valor_usd": 40000,
+        "frecuencia": "uno",
+        "fecha_embarque": "2026-12-31",
+        "tipo_persona": "natural",
+        "rut": "22.222.222-2",
+        "empresa": "Ana Pérez Soto",
+        "nombre": "Ana Pérez Soto",
+        "correo": "prueba@example.com",
+        "telefono": "960000003",
+        "asegura_hoy": "",
+        "sitio_web": "",
+        "pagina": "http://localhost:3995/cotizar-transporte",
+        "atribucion": {
+          "ultimo": {
+            "t": 1797462736855,
+            "llegada": "http://localhost:3995/cotizar-transporte"
+          }
+        },
+        "envio_id": "f3c0d98e-d927-4a5b-a73c-09f62895f767"
+      }
+    },
+    {
+      "tag": "movil",
+      "cuerpo": {
+        "tipo": "carga",
+        "ref": "IMPORTACION",
+        "materias": [
+          "Textiles"
+        ],
+        "materia_otra": "",
+        "embalaje": "",
+        "medio": "Marítimo",
+        "pais": "China",
+        "valor_usd": 40000,
+        "frecuencia": "uno",
+        "fecha_embarque": "2026-12-31",
+        "tipo_persona": "natural",
+        "rut": "22.222.222-2",
+        "empresa": "Ana Pérez Soto",
+        "nombre": "Ana Pérez Soto",
+        "correo": "prueba@example.com",
+        "telefono": "960000003",
+        "asegura_hoy": "",
+        "sitio_web": "",
+        "pagina": "http://localhost:3995/cotizar-transporte",
+        "atribucion": {
+          "ultimo": {
+            "t": 1797462736855,
+            "llegada": "http://localhost:3995/cotizar-transporte"
+          }
+        },
+        "envio_id": "f3c0d98e-d927-4a5b-a73c-09f62895f767"
+      }
+    },
+    {
+      "tag": "desktop",
+      "cuerpo": {
+        "tipo": "carga",
+        "ref": "TRANSPORTE-CONTACTO",
+        "empresa": "Transportes Prueba SpA",
+        "telefono": "+56 9 6000 0009",
+        "necesidad": "Despacho seguido con transportistas externos",
+        "sitio_web": "",
+        "pagina": "http://localhost:3995/cotizar-transporte",
+        "atribucion": {
+          "ultimo": {
+            "t": 1797462745697,
+            "llegada": "http://localhost:3995/cotizar-transporte",
+            "utm_source": "google",
+            "utm_medium": "cpc",
+            "utm_campaign": "qa-corto"
+          }
+        },
+        "envio_id": "76a4f0da-cde9-4f46-b41b-bc9ef09d6df0"
+      }
+    },
+    {
+      "tag": "desktop",
+      "cuerpo": {
+        "tipo": "carga",
+        "ref": "IMPORTACION",
+        "materias": [
+          "Textiles"
+        ],
+        "materia_otra": "",
+        "embalaje": "",
+        "medio": "Marítimo",
+        "pais": "China",
+        "valor_usd": 40000,
+        "frecuencia": "uno",
+        "fecha_embarque": "2026-12-31",
+        "tipo_persona": "natural",
+        "rut": "22.222.222-2",
+        "empresa": "Ana Pérez Soto",
+        "nombre": "Ana Pérez Soto",
+        "correo": "prueba@example.com",
+        "telefono": "960000003",
+        "asegura_hoy": "",
+        "sitio_web": "",
+        "pagina": "http://localhost:3995/cotizar-transporte",
+        "atribucion": {
+          "ultimo": {
+            "t": 1797462753643,
+            "llegada": "http://localhost:3995/cotizar-transporte"
+          }
+        },
+        "envio_id": "c15456c2-cb37-4673-a87b-a9089c562173"
+      }
+    },
+    {
+      "tag": "desktop",
+      "cuerpo": {
+        "tipo": "carga",
+        "ref": "IMPORTACION",
+        "materias": [
+          "Textiles"
+        ],
+        "materia_otra": "",
+        "embalaje": "",
+        "medio": "Marítimo",
+        "pais": "China",
+        "valor_usd": 40000,
+        "frecuencia": "uno",
+        "fecha_embarque": "2026-12-31",
+        "tipo_persona": "natural",
+        "rut": "22.222.222-2",
+        "empresa": "Ana Pérez Soto",
+        "nombre": "Ana Pérez Soto",
+        "correo": "prueba@example.com",
+        "telefono": "960000003",
+        "asegura_hoy": "",
+        "sitio_web": "",
+        "pagina": "http://localhost:3995/cotizar-transporte",
+        "atribucion": {
+          "ultimo": {
+            "t": 1797462753643,
+            "llegada": "http://localhost:3995/cotizar-transporte"
+          }
+        },
+        "envio_id": "c15456c2-cb37-4673-a87b-a9089c562173"
+      }
+    }
+  ],
+  "capa": [
+    {
+      "tag": "movil",
+      "caso": "corto",
+      "capa": [
+        {
+          "event": "formulario_enviado",
+          "form_tipo": "carga",
+          "form_seguro": "",
+          "form_type": "carga",
+          "insurance_type": "TRANSPORTE-CONTACTO",
+          "submission_method": "formulario",
+          "has_company": true,
+          "has_message": false
+        }
+      ]
+    },
+    {
+      "tag": "desktop",
+      "caso": "corto",
+      "capa": [
+        {
+          "event": "formulario_enviado",
+          "form_tipo": "carga",
+          "form_seguro": "",
+          "form_type": "carga",
+          "insurance_type": "TRANSPORTE-CONTACTO",
+          "submission_method": "formulario",
+          "has_company": true,
+          "has_message": false
+        }
+      ]
+    }
+  ]
+}
