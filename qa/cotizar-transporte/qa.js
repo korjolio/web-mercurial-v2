@@ -37,6 +37,7 @@ const hoyMas = d => { const t = new Date(); t.setDate(t.getDate() + d); return `
       else await p.selectOption(sel, { label: v });
     };
     const continuar = p => p.click('#form-transporte button[type=submit]');
+    const buscar = async (p, sel, texto) => { await p.click(sel); await p.fill(sel, texto); await p.keyboard.press('Enter'); };
     const paso = p => p.evaluate(() => { const v = [...document.querySelectorAll('.pt-paso')].find(x => !x.hidden); return { id: v.dataset.paso, alto: Math.round(v.getBoundingClientRect().height) }; });
     const medir = async (p, rama, nombre) => {
       const m = await paso(p);
@@ -60,28 +61,24 @@ const hoyMas = d => { const t = new Date(); t.setDate(t.getDate() + d); return `
       await p.check('input[name=tipo_persona][value="juridica"]', { force: true });
       await p.fill('#c-rut', '76826322-1'); await p.fill('#c-empresa', 'Empresa Prueba SpA');
       await p.fill('#c-nombre', 'Cliente Prueba'); await p.fill('#c-tel', '+56 9 6000 0001'); await p.fill('#c-correo', 'prueba@example.com');
-      await elegir(p, '#c-aseg', 'No aseguro');
+      await elegir(p, '#c-aseg', 'No tengo seguro');
       await medir(p, rama, '4-contratante-lleno');
       await foto(p, `${rama}-4-contratante-lleno`);
     };
     const cargaComun = async (p, rama, nacional) => {
       await medir(p, rama, '2-carga-vacio');
       await foto(p, `${rama}-2-carga-vacio`);
-      // «Ver más tipos de carga»: aria-expanded y despliega el resto + Otra.
-      const vm = p.locator('#ver-mas');
-      if (await vm.getAttribute('aria-expanded') !== 'false') falla(`${tag} ${rama}: «Ver más» no parte cerrado`);
-      await p.check('input[name=materias][value="Alimentos"]', { force: true });
-      await p.check('input[name=materias][value="Textiles"]', { force: true });
-      await vm.click();
-      if (await vm.getAttribute('aria-expanded') !== 'true') falla(`${tag} ${rama}: «Ver más» no marca aria-expanded`);
-      await medir(p, rama, '2-carga-ver-mas');
-      await foto(p, `${rama}-2-carga-ver-mas`);
-      if (rama === 'importacion') { await p.check('#c-otra', { force: true }); await p.fill('#c-materia-otra', 'Paneles solares'); }
-      await vm.click();
-      if (rama === 'importacion' && !/1 elegida/.test(await vm.textContent())) falla(`${tag}: «Ver más» cerrado no cuenta la elegida oculta`);
+      // Buscador (16-12-2026): escribir y Enter elige la primera coincidencia; sin coincidencias, el texto libre.
+      await buscar(p, '#c-materias', 'alim');
+      await buscar(p, '#c-materias', 'texti');
+      if (rama === 'importacion') await buscar(p, '#c-materias', 'Paneles solares');
+      await p.keyboard.press('Escape');
+      await medir(p, rama, '2-carga-elegidas');
       if (nacional) await p.check('input[name=robo][value="No"]', { force: true });
       await p.click('#mas-carga summary');
-      await elegir(p, '#c-embalaje', nacional ? 'Pallets' : 'Full container');
+      await buscar(p, '#c-embalaje', nacional ? 'pallet' : 'full');
+      if (rama === 'anual') { await buscar(p, '#c-embalaje', 'carton'); await buscar(p, '#c-embalaje', 'maxisacos'); }
+      await p.keyboard.press('Escape');
       if (rama === 'anual') await p.check('input[name=coberturas][value="Bamboleo / soltura de amarras"]', { force: true });
       await medir(p, rama, '2-carga-lleno');
       await foto(p, `${rama}-2-carga-lleno`);
@@ -117,9 +114,9 @@ const hoyMas = d => { const t = new Date(); t.setDate(t.getDate() + d); return `
         await elegir(p, '#u_monto_0', 'UF 1.500');
         await p.click('#agregar-unidad');
         await elegir(p, '#u_tipo_1', 'Rampla'); await p.fill('#u_marca_1', 'Randon'); await p.fill('#u_anio_1', '2015'); await elegir(p, '#u_monto_1', 'UF 1.000');
-        await p.fill('#c-viaje', '3000'); await p.fill('#c-anual', '1000');
+        await p.fill('#c-anual', '1000');
         await continuar(p);
-        if (!/menor/.test(await p.locator('#c-anual').locator('xpath=..').textContent())) falla(`${tag}: anual < por viaje no se marca`);
+        if (!/menor que la carga máxima de un camión \(UF 1\.500\)/.test(await p.locator('#c-anual').locator('xpath=..').textContent())) falla(`${tag}: anual < carga máxima por camión no se marca`);
         await p.fill('#c-anual', '120000');
       } else if (rama === 'viaje') {
         await elegir(p, '#c-o-region', 'Metropolitana'); await p.fill('#c-o-ciudad', 'Quilicura');
@@ -159,7 +156,10 @@ const hoyMas = d => { const t = new Date(); t.setDate(t.getDate() + d); return `
       else {
         const c = env.cuerpo;
         if (c.tipo !== 'carga' || c.telefono !== '+56 9 6000 0001' || c.rut !== '76.826.322-1' || c.asegura_hoy !== 'No aseguro') falla(`${tag} ${rama}: contacto del payload ${JSON.stringify(c)}`);
-        if (rama === 'anual' && (c.unidades.length !== 2 || c.monto_anual_uf !== 120000 || c.robo !== 'No' || c.coberturas.length !== 1)) falla(`${tag}: payload anual ${JSON.stringify(c)}`);
+        if (JSON.stringify(c.materias) !== '["Alimentos","Textiles"]') falla(`${tag} ${rama}: materias ${JSON.stringify(c.materias)}`);
+        if (rama === 'anual' && (c.unidades.length !== 2 || c.monto_anual_uf !== 120000 || c.monto_viaje_uf !== 1500 || c.robo !== 'No' || c.coberturas.length !== 1
+          || c.embalaje !== 'Cajas de cartón, Pallets, Otro: maxisacos' || c.materia_otra !== '')) falla(`${tag}: payload anual ${JSON.stringify(c)}`);
+        if (rama === 'importacion' && c.embalaje !== 'Full container') falla(`${tag}: embalaje importación ${c.embalaje}`);
         if (rama === 'viaje' && (c.destino_region !== 'Los Lagos' || c.monto_uf !== 1500 || c.vehiculo !== 'Camión' || 'unidades' in c)) falla(`${tag}: payload viaje ${JSON.stringify(c)}`);
         if (rama === 'importacion' && (c.frecuencia !== 'uno' || !c.fecha_embarque || 'incoterm' in c || c.materia_otra !== 'Paneles solares' || 'robo' in c)) falla(`${tag}: payload importación ${JSON.stringify(c)}`);
         if (rama === 'exportacion' && (c.incoterm !== 'CIF' || c.valor_anual_usd !== 700000 || c.embarques !== '6 a 12' || 'fecha_embarque' in c)) falla(`${tag}: payload exportación ${JSON.stringify(c)}`);
@@ -177,7 +177,7 @@ const hoyMas = d => { const t = new Date(); t.setDate(t.getDate() + d); return `
       const p = await nuevo(() => ({ status: 400, body: { success: false, message: 'Hay datos incompletos o inválidos. Revisa el formulario.', fields: ['embalaje'] } }));
       await p.goto(`${BASE}/cotizar-transporte?tipo=viaje`, { waitUntil: 'networkidle' });
       if ((await paso(p)).id !== 'carga') falla(`${tag}: ?tipo=viaje no abrió el paso 2`);
-      await p.check('input[name=materias][value="Herramientas"]', { force: true });
+      await buscar(p, '#c-materias', 'herram'); await p.keyboard.press('Escape');
       await p.check('input[name=robo][value="Sí"]', { force: true });
       await continuar(p);
       await elegir(p, '#c-o-region', 'Valparaíso'); await elegir(p, '#c-d-region', 'Biobío');

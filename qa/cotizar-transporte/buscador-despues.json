@@ -1,0 +1,192 @@
+{
+  "modo": "despues",
+  "fallas": [],
+  "alturas": {
+    "movil · anual · carga vacío": 294,
+    "movil · anual · carga lista abierta": 294,
+    "movil · anual · carga 2 elegidas": 328,
+    "movil · anual · carga 2 + texto libre": 368,
+    "movil · anual · carga error": 349,
+    "movil · anual · carga lleno (materia + embalaje)": 685,
+    "movil · anual · camiones (2 unidades)": 820,
+    "movil · importacion · carga vacío": 202,
+    "movil · importacion · carga 1 + texto libre": 236,
+    "desktop · anual · carga vacío": 316,
+    "desktop · anual · carga lista abierta": 316,
+    "desktop · anual · carga 2 elegidas": 350,
+    "desktop · anual · carga 2 + texto libre": 350,
+    "desktop · anual · carga error": 372,
+    "desktop · anual · carga lleno (materia + embalaje)": 571,
+    "desktop · anual · camiones (2 unidades)": 799,
+    "desktop · importacion · carga vacío": 215,
+    "desktop · importacion · carga 1 + texto libre": 249
+  },
+  "chequeos": {
+    "movil · posición al abrir": {
+      "campo": 112,
+      "listaAbajo": 464,
+      "alto": 300,
+      "vh": 844
+    },
+    "movil · espacio sobre el teclado": {
+      "quedaVisible": 306,
+      "maxLista": 300
+    },
+    "movil · alto mínimo de opción": 44,
+    "movil · x de la etiqueta": {
+      "visible": [
+        34,
+        32
+      ],
+      "extendida": true
+    },
+    "movil · error": {
+      "paso": "carga",
+      "msg": "Elige al menos una carga, o escribe cuál es.",
+      "foco": "c-materias",
+      "abierta": false,
+      "invalido": "true"
+    },
+    "movil · payload anual": {
+      "materias": [
+        "Herramientas"
+      ],
+      "materia_otra": "",
+      "embalaje": "Cajas de cartón, Pallets, Otro: maxisacos big bags",
+      "monto_viaje_uf": 2500,
+      "monto_anual_uf": 120000,
+      "asegura_hoy": "No aseguro"
+    },
+    "desktop · posición al abrir": {
+      "campo": 532,
+      "listaAbajo": 894,
+      "alto": 306,
+      "vh": 900
+    },
+    "desktop · alto mínimo de opción": 44,
+    "desktop · x de la etiqueta": {
+      "visible": [
+        34,
+        32
+      ],
+      "extendida": true
+    },
+    "desktop · error": {
+      "paso": "carga",
+      "msg": "Elige al menos una carga, o escribe cuál es.",
+      "foco": "c-materias",
+      "abierta": false,
+      "invalido": "true"
+    },
+    "desktop · payload anual": {
+      "materias": [
+        "Herramientas"
+      ],
+      "materia_otra": "",
+      "embalaje": "Cajas de cartón, Pallets, Otro: maxisacos big bags",
+      "monto_viaje_uf": 2500,
+      "monto_anual_uf": 120000,
+      "asegura_hoy": "No aseguro"
+    }
+  },
+  "envios": [
+    {
+      "tag": "movil",
+      "cuerpo": {
+        "tipo": "carga",
+        "ref": "POLIZA-ANUAL",
+        "materias": [
+          "Herramientas"
+        ],
+        "materia_otra": "",
+        "embalaje": "Cajas de cartón, Pallets, Otro: maxisacos big bags",
+        "robo": "No",
+        "coberturas": [],
+        "unidades": [
+          {
+            "tipo": "Camión",
+            "marca": "Volvo",
+            "anio": "2019",
+            "cantidad": 1,
+            "monto_uf": 1500
+          },
+          {
+            "tipo": "Rampla",
+            "marca": "Randon",
+            "anio": "2015",
+            "cantidad": 1,
+            "monto_uf": 2500
+          }
+        ],
+        "monto_viaje_uf": 2500,
+        "monto_anual_uf": 120000,
+        "vigencia_inicio": "2026-12-16",
+        "tipo_persona": "juridica",
+        "rut": "76.826.322-1",
+        "empresa": "Empresa Prueba SpA",
+        "nombre": "Cliente Prueba",
+        "correo": "prueba@example.com",
+        "telefono": "+56 9 6000 0001",
+        "asegura_hoy": "No aseguro",
+        "sitio_web": "",
+        "pagina": "http://localhost:3995/cotizar-transporte",
+        "atribucion": {
+          "ultimo": {
+            "t": 1797468190417,
+            "llegada": "http://localhost:3995/cotizar-transporte"
+          }
+        },
+        "envio_id": "ee408700-20f1-45fc-901d-8f4bd9ee77f0"
+      }
+    },
+    {
+      "tag": "desktop",
+      "cuerpo": {
+        "tipo": "carga",
+        "ref": "POLIZA-ANUAL",
+        "materias": [
+          "Herramientas"
+        ],
+        "materia_otra": "",
+        "embalaje": "Cajas de cartón, Pallets, Otro: maxisacos big bags",
+        "robo": "No",
+        "coberturas": [],
+        "unidades": [
+          {
+            "tipo": "Camión",
+            "marca": "Volvo",
+            "anio": "2019",
+            "cantidad": 1,
+            "monto_uf": 1500
+          },
+          {
+            "tipo": "Rampla",
+            "marca": "Randon",
+            "anio": "2015",
+            "cantidad": 1,
+            "monto_uf": 2500
+          }
+        ],
+        "monto_viaje_uf": 2500,
+        "monto_anual_uf": 120000,
+        "vigencia_inicio": "2026-12-16",
+        "tipo_persona": "juridica",
+        "rut": "76.826.322-1",
+        "empresa": "Empresa Prueba SpA",
+        "nombre": "Cliente Prueba",
+        "correo": "prueba@example.com",
+        "telefono": "+56 9 6000 0001",
+        "asegura_hoy": "No aseguro",
+        "sitio_web": "",
+        "pagina": "http://localhost:3995/cotizar-transporte",
+        "atribucion": {
+          "ultimo": {
+            "t": 1797468210737,
+            "llegada": "http://localhost:3995/cotizar-transporte"
+          }
+        },
+        "envio_id": "87d180dd-a249-4e9b-87d6-6fa337531df6"
+      }
+    }
+  ]
+}

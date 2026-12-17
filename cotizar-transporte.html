@@ -51,7 +51,7 @@
 
   <link rel="stylesheet" href="/src/css/marco.css?v=20261120c">
   <link rel="stylesheet" href="/src/css/sitio.css?v=20261215">
-  <link rel="stylesheet" href="/src/css/cotizar-transporte.css?v=2">
+  <link rel="stylesheet" href="/src/css/cotizar-transporte.css?v=3">
 <style>
     .firma { margin-top: 20px; color: var(--tx2); font-size: 14px; }
   </style>
@@ -190,46 +190,51 @@
           <!-- Paso: carga (todas las ramas; robo solo nacional, coberturas solo póliza anual) -->
           <div class="pt-paso" data-paso="carga" hidden>
             <p class="pt-tit" tabindex="-1"><span class="pt-n"></span> <b data-nacional="Tu carga" data-internacional="Tu mercadería">Tu carga</b></p>
+            <!-- Buscador con selector (16-12-2026, src/js/buscador.js): las 8 más comunes arriba y el resto en orden
+                 alfabético. Payload igual que antes: materias (data-valor) y materia_otra (texto libre). -->
             <fieldset class="campo t-input-wrap" id="g-materias">
-              <legend><span data-nacional="¿Qué transportas?" data-internacional="¿Qué mercadería es?">¿Qué transportas?</span> <small>(elige todas las que correspondan)</small></legend>
-              <div class="pt-lista pt-chips">
-              <label class="pt-chk"><input type="checkbox" name="materias" value="Alimentos"><span>Alimentos</span></label>
-              <label class="pt-chk"><input type="checkbox" name="materias" value="Alimentos Congelados"><span>Alimentos congelados</span></label>
-              <label class="pt-chk"><input type="checkbox" name="materias" value="Alimentos Frescos"><span>Alimentos frescos</span></label>
-              <label class="pt-chk"><input type="checkbox" name="materias" value="Textiles"><span>Textiles</span></label>
-              <label class="pt-chk"><input type="checkbox" name="materias" value="Maquinarias, repuestos o partes y piezas"><span>Maquinarias, repuestos o partes y piezas</span></label>
-              <label class="pt-chk"><input type="checkbox" name="materias" value="Herramientas"><span>Herramientas</span></label>
-              <label class="pt-chk"><input type="checkbox" name="materias" value="Materiales de Construcción y metalurgia"><span>Materiales de construcción y metalurgia</span></label>
-              <label class="pt-chk"><input type="checkbox" name="materias" value="Elementos de publicidad"><span>Elementos de publicidad</span></label>
+              <legend id="l-materias"><span data-nacional="¿Qué transportas?" data-internacional="¿Qué mercadería es?">¿Qué transportas?</span> <small>(elige todas las que correspondan)</small></legend>
+              <div class="bs" id="bs-materias" data-libre="otra carga" data-libre-pre="Otra">
+                <div class="bs-campo"><input class="t-input bs-input" id="c-materias" type="text" role="combobox" aria-labelledby="l-materias" aria-expanded="false" aria-controls="lista-materias" aria-autocomplete="list" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" maxlength="60" placeholder="Busca o elige qué transportas"><svg class="ico bs-chev" aria-hidden="true"><use href="#chev"/></svg>
+                <ul class="bs-lista" id="lista-materias" role="listbox" aria-multiselectable="true" aria-labelledby="l-materias" hidden>
+                <li class="bs-sep" role="presentation">Más comunes</li>
+                <li role="option" aria-selected="false" data-valor="Alimentos">Alimentos</li>
+                <li role="option" aria-selected="false" data-valor="Alimentos Congelados">Alimentos congelados</li>
+                <li role="option" aria-selected="false" data-valor="Alimentos Frescos">Alimentos frescos</li>
+                <li role="option" aria-selected="false" data-valor="Textiles">Textiles</li>
+                <li role="option" aria-selected="false" data-valor="Maquinarias, repuestos o partes y piezas">Maquinarias, repuestos o partes y piezas</li>
+                <li role="option" aria-selected="false" data-valor="Herramientas">Herramientas</li>
+                <li role="option" aria-selected="false" data-valor="Materiales de Construcción y metalurgia">Materiales de construcción y metalurgia</li>
+                <li role="option" aria-selected="false" data-valor="Elementos de publicidad">Elementos de publicidad</li>
+                <li class="bs-sep" role="presentation">Todos los tipos</li>
+                <li role="option" aria-selected="false" data-valor="Alimentos a granel">Alimentos a granel</li>
+                <li role="option" aria-selected="false" data-valor="Aparatos Electrónicos">Aparatos electrónicos</li>
+                <li role="option" aria-selected="false" data-valor="Armas y municiones">Armas y municiones</li>
+                <li role="option" aria-selected="false" data-valor="Artículos de cosmética">Artículos de cosmética</li>
+                <li role="option" aria-selected="false" data-valor="Aviones y helicópteros">Aviones y helicópteros</li>
+                <li role="option" aria-selected="false" data-valor="Carga Viva">Carga viva</li>
+                <li role="option" aria-selected="false" data-valor="Cargas peligrosas, explosivos">Cargas peligrosas, explosivos</li>
+                <li role="option" aria-selected="false" data-valor="Combustibles">Combustibles</li>
+                <li role="option" aria-selected="false" data-valor="Dinero en efectivo">Dinero en efectivo</li>
+                <li role="option" aria-selected="false" data-valor="Efectos personales y mudanzas">Efectos personales y mudanzas</li>
+                <li role="option" aria-selected="false" data-valor="Instrumentos financieros">Instrumentos financieros</li>
+                <li role="option" aria-selected="false" data-valor="Joyas">Joyas</li>
+                <li role="option" aria-selected="false" data-valor="Metales preciosos y semi preciosos">Metales preciosos y semi preciosos</li>
+                <li role="option" aria-selected="false" data-valor="Obras de arte, antigüedades y/u objetos valiosos">Obras de arte, antigüedades y/u objetos valiosos</li>
+                <li role="option" aria-selected="false" data-valor="Perfumes">Perfumes</li>
+                <li role="option" aria-selected="false" data-valor="Piedras preciosas o semi preciosas">Piedras preciosas o semi preciosas</li>
+                <li role="option" aria-selected="false" data-valor="Productos Farmacéuticos">Productos farmacéuticos</li>
+                <li role="option" aria-selected="false" data-valor="Tabaco, cigarros, cigarrillos y puros">Tabaco, cigarros, cigarrillos y puros</li>
+                <li role="option" aria-selected="false" data-valor="Vehículos Motorizados">Vehículos motorizados</li>
+                <li role="option" aria-selected="false" data-valor="Vidrios y Cristales">Vidrios y cristales</li>
+                <li role="option" aria-selected="false" data-valor="Yates y lanchas">Yates y lanchas</li>
+                <li role="option" class="bs-libre" aria-selected="false" hidden><span>Usar «<b></b>» como <i>otra carga</i></span></li>
+                </ul></div>
+                <ul class="bs-tags" aria-label="Elegidas" hidden></ul>
+                <p class="sr" aria-live="polite"></p>
               </div>
-              <div class="pt-lista pt-chips pt-mas-materias" id="mas-materias" hidden>
-              <label class="pt-chk"><input type="checkbox" name="materias" value="Alimentos a granel"><span>Alimentos a granel</span></label>
-              <label class="pt-chk"><input type="checkbox" name="materias" value="Aparatos Electrónicos"><span>Aparatos electrónicos</span></label>
-              <label class="pt-chk"><input type="checkbox" name="materias" value="Armas y municiones"><span>Armas y municiones</span></label>
-              <label class="pt-chk"><input type="checkbox" name="materias" value="Artículos de cosmética"><span>Artículos de cosmética</span></label>
-              <label class="pt-chk"><input type="checkbox" name="materias" value="Aviones y helicópteros"><span>Aviones y helicópteros</span></label>
-              <label class="pt-chk"><input type="checkbox" name="materias" value="Carga Viva"><span>Carga viva</span></label>
-              <label class="pt-chk"><input type="checkbox" name="materias" value="Cargas peligrosas, explosivos"><span>Cargas peligrosas, explosivos</span></label>
-              <label class="pt-chk"><input type="checkbox" name="materias" value="Combustibles"><span>Combustibles</span></label>
-              <label class="pt-chk"><input type="checkbox" name="materias" value="Dinero en efectivo"><span>Dinero en efectivo</span></label>
-              <label class="pt-chk"><input type="checkbox" name="materias" value="Efectos personales y mudanzas"><span>Efectos personales y mudanzas</span></label>
-              <label class="pt-chk"><input type="checkbox" name="materias" value="Instrumentos financieros"><span>Instrumentos financieros</span></label>
-              <label class="pt-chk"><input type="checkbox" name="materias" value="Joyas"><span>Joyas</span></label>
-              <label class="pt-chk"><input type="checkbox" name="materias" value="Metales preciosos y semi preciosos"><span>Metales preciosos y semi preciosos</span></label>
-              <label class="pt-chk"><input type="checkbox" name="materias" value="Obras de arte, antigüedades y/u objetos valiosos"><span>Obras de arte, antigüedades y/u objetos valiosos</span></label>
-              <label class="pt-chk"><input type="checkbox" name="materias" value="Perfumes"><span>Perfumes</span></label>
-              <label class="pt-chk"><input type="checkbox" name="materias" value="Piedras preciosas o semi preciosas"><span>Piedras preciosas o semi preciosas</span></label>
-              <label class="pt-chk"><input type="checkbox" name="materias" value="Productos Farmacéuticos"><span>Productos farmacéuticos</span></label>
-              <label class="pt-chk"><input type="checkbox" name="materias" value="Tabaco, cigarros, cigarrillos y puros"><span>Tabaco, cigarros, cigarrillos y puros</span></label>
-              <label class="pt-chk"><input type="checkbox" name="materias" value="Vehículos Motorizados"><span>Vehículos motorizados</span></label>
-              <label class="pt-chk"><input type="checkbox" name="materias" value="Vidrios y Cristales"><span>Vidrios y cristales</span></label>
-              <label class="pt-chk"><input type="checkbox" name="materias" value="Yates y lanchas"><span>Yates y lanchas</span></label>
-                <label class="pt-chk pt-otra"><input type="checkbox" name="otra" value="si" id="c-otra"><span>Otra</span></label>
-              </div>
-              <button type="button" class="pt-ver-mas" id="ver-mas" aria-expanded="false" aria-controls="mas-materias"><span class="pt-ver-txt">Ver más tipos de carga</span> <svg class="ico" aria-hidden="true"><use href="#chev"/></svg></button>
               <span class="t-error-msg"></span>
             </fieldset>
-            <div class="campo t-input-wrap" id="w-otra" hidden><label for="c-materia-otra">¿Qué otra carga?</label><input class="t-input" id="c-materia-otra" name="materia_otra" maxlength="160" placeholder="Ej.: insumos agrícolas" data-msg="Cuéntanos qué otra carga transportas."><span class="t-error-msg"></span></div>
             <fieldset class="campo t-input-wrap" id="g-robo" data-ramas="anual viaje">
               <legend>¿Necesitas cobertura de robo?</legend>
               <div class="opciones op-cortas"><label class="op"><input type="radio" name="robo" value="Sí"><span>Sí</span></label><label class="op"><input type="radio" name="robo" value="No"><span>No</span></label></div>
@@ -238,7 +243,41 @@
             <details class="pt-mas" id="mas-carga">
               <summary>Más detalles <small>(opcional)</small><svg class="ico" aria-hidden="true"><use href="#chev"/></svg></summary>
               <div class="pt-mas-cuerpo">
-                <div class="campo t-input-wrap"><label for="c-embalaje"><span data-nacional="Embalaje" data-internacional="Embalaje o contenedor">Embalaje</span></label><select class="t-input" id="c-embalaje" name="embalaje"><option value="">Elegir</option><option>Atados</option><option>Bajo cubierta</option><option>Bobinas</option><option>Bolsas</option><option>Bolsas de polietileno</option><option>Bultos</option><option>Cajas de cartón</option><option>Cajas de madera</option><option>Camión cerrado</option><option>Camión encarpado</option><option>Container consolidado</option><option>Container refrigerado</option><option>Fardos</option><option>Full container</option><option>Graneles</option><option>Jabas</option><option>Pallets</option><option>Rollos</option><option>Sacos</option><option>Según detalle</option><option>Sobre camión</option><option>Sobre cubierta</option><option>Tambores</option></select><span class="t-error-msg"></span></div>
+                <fieldset class="campo t-input-wrap" id="g-embalaje">
+                  <legend id="l-embalaje"><span data-nacional="Embalaje" data-internacional="Embalaje o contenedor">Embalaje</span> <small>(puedes elegir varios)</small></legend>
+                  <div class="bs" id="bs-embalaje" data-libre="otro embalaje" data-libre-pre="Otro">
+                    <div class="bs-campo"><input class="t-input bs-input" id="c-embalaje" type="text" role="combobox" aria-labelledby="l-embalaje" aria-expanded="false" aria-controls="lista-embalaje" aria-autocomplete="list" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" maxlength="60" placeholder="Busca o elige el embalaje"><svg class="ico bs-chev" aria-hidden="true"><use href="#chev"/></svg>
+                    <ul class="bs-lista" id="lista-embalaje" role="listbox" aria-multiselectable="true" aria-labelledby="l-embalaje" hidden>
+                    <li role="option" aria-selected="false" data-valor="Atados">Atados</li>
+                    <li role="option" aria-selected="false" data-valor="Bajo cubierta">Bajo cubierta</li>
+                    <li role="option" aria-selected="false" data-valor="Bobinas">Bobinas</li>
+                    <li role="option" aria-selected="false" data-valor="Bolsas">Bolsas</li>
+                    <li role="option" aria-selected="false" data-valor="Bolsas de polietileno">Bolsas de polietileno</li>
+                    <li role="option" aria-selected="false" data-valor="Bultos">Bultos</li>
+                    <li role="option" aria-selected="false" data-valor="Cajas de cartón">Cajas de cartón</li>
+                    <li role="option" aria-selected="false" data-valor="Cajas de madera">Cajas de madera</li>
+                    <li role="option" aria-selected="false" data-valor="Camión cerrado">Camión cerrado</li>
+                    <li role="option" aria-selected="false" data-valor="Camión encarpado">Camión encarpado</li>
+                    <li role="option" aria-selected="false" data-valor="Container consolidado">Container consolidado</li>
+                    <li role="option" aria-selected="false" data-valor="Container refrigerado">Container refrigerado</li>
+                    <li role="option" aria-selected="false" data-valor="Fardos">Fardos</li>
+                    <li role="option" aria-selected="false" data-valor="Full container">Full container</li>
+                    <li role="option" aria-selected="false" data-valor="Graneles">Graneles</li>
+                    <li role="option" aria-selected="false" data-valor="Jabas">Jabas</li>
+                    <li role="option" aria-selected="false" data-valor="Pallets">Pallets</li>
+                    <li role="option" aria-selected="false" data-valor="Rollos">Rollos</li>
+                    <li role="option" aria-selected="false" data-valor="Sacos">Sacos</li>
+                    <li role="option" aria-selected="false" data-valor="Según detalle">Según detalle</li>
+                    <li role="option" aria-selected="false" data-valor="Sobre camión">Sobre camión</li>
+                    <li role="option" aria-selected="false" data-valor="Sobre cubierta">Sobre cubierta</li>
+                    <li role="option" aria-selected="false" data-valor="Tambores">Tambores</li>
+                    <li role="option" class="bs-libre" aria-selected="false" hidden><span>Usar «<b></b>» como <i>otro embalaje</i></span></li>
+                    </ul></div>
+                    <ul class="bs-tags" aria-label="Elegidos" hidden></ul>
+                    <p class="sr" aria-live="polite"></p>
+                  </div>
+                  <span class="t-error-msg"></span>
+                </fieldset>
                 <fieldset class="campo t-input-wrap" data-ramas="anual">
                   <legend>Coberturas adicionales</legend>
                   <div class="pt-lista pt-chips">
@@ -255,14 +294,13 @@
           <!-- Paso: camiones (póliza anual) -->
           <div class="pt-paso" data-paso="camiones" hidden>
             <p class="pt-tit" tabindex="-1"><span class="pt-n"></span> <b>Tus camiones</b></p>
-            <p class="pt-ayuda pt-intro">«Carga máxima por camión» es lo máximo que lleva en carga, no el valor del camión. Aproximado está bien.</p>
+            <p class="pt-ayuda pt-intro">«Carga máxima por camión»: el valor de la carga que lleva en un viaje, no el del camión.</p>
             <div class="pt-unidades" id="unidades" aria-live="polite"></div>
             <button type="button" class="pt-agregar" id="agregar-unidad"><span aria-hidden="true">+</span> Agregar otro tipo de unidad</button>
-            <div class="dos pt-dos">
-              <div class="campo t-input-wrap"><label for="c-viaje">Máximo por viaje <small>(UF)</small></label><input class="t-input" id="c-viaje" name="monto_viaje_uf" type="text" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="Ej.: 3.000" required data-tipo="uf" data-msg="Escribe el monto máximo por viaje en UF (solo números)."><span class="t-error-msg"></span></div>
-              <div class="campo t-input-wrap"><label for="c-anual">Total en el año <small>(UF)</small></label><input class="t-input" id="c-anual" name="monto_anual_uf" type="text" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="Ej.: 120.000" required data-tipo="uf" data-msg="Escribe el monto anual en UF (solo números)."><span class="t-error-msg"></span></div>
+            <div class="dos pt-dos pt-anual">
+              <div class="campo t-input-wrap"><label for="c-anual">Total en el año <small>(UF)</small></label><input class="t-input" id="c-anual" name="monto_anual_uf" type="text" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="Ej.: 120.000" required data-tipo="uf" data-msg="Escribe el total en el año en UF (solo números)."><span class="pt-ayuda">Valor aproximado de toda la carga que mueves en 12 meses.</span><span class="t-error-msg"></span></div>
+              <div class="campo t-input-wrap"><label for="c-inicio">Inicio de vigencia</label><input class="t-input" id="c-inicio" name="vigencia_inicio" type="date" required data-dias="180" data-msg="Elige una fecha desde hoy y dentro de los próximos 6 meses."><span class="pt-ayuda" id="c-termino"></span><span class="t-error-msg"></span></div>
             </div>
-            <div class="campo t-input-wrap"><label for="c-inicio">Inicio de vigencia</label><input class="t-input" id="c-inicio" name="vigencia_inicio" type="date" required data-dias="180" data-msg="Elige una fecha desde hoy y dentro de los próximos 6 meses."><span class="pt-ayuda" id="c-termino"></span><span class="t-error-msg"></span></div>
           </div>
 
           <!-- Paso: el viaje (viaje específico) -->
@@ -329,7 +367,7 @@
               <div class="campo t-input-wrap"><label for="c-tel">Celular</label><input class="t-input" id="c-tel" name="telefono" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="+56 9 1234 5678" required data-tipo="tel" data-vacio="Escribe tu celular." data-msg="Revisa el celular: 9 dígitos que empiezan con 9, por ejemplo +56 9 1234 5678."><span class="t-error-msg"></span></div>
             </div>
             <div class="campo t-input-wrap"><label for="c-correo">Correo</label><input class="t-input" id="c-correo" name="correo" type="email" autocomplete="email" maxlength="120" required data-vacio="Escribe tu correo." data-msg="Revisa el correo: no es válido."><span class="t-error-msg"></span></div>
-            <div class="campo t-input-wrap"><label for="c-aseg">¿Cómo aseguras hoy? <small>(opcional)</small></label><select class="t-input" id="c-aseg" name="asegura_hoy"><option value="">Elegir</option><option>Tengo póliza propia</option><option>Agente de aduana</option><option>Forwarder</option><option>Lo incluye mi proveedor</option><option>No aseguro</option></select><span class="t-error-msg"></span></div>
+            <div class="campo t-input-wrap"><label for="c-aseg">¿Cómo aseguras hoy? <small>(opcional)</small></label><select class="t-input" id="c-aseg" name="asegura_hoy"><option value="">Elegir</option><option value="Tengo póliza propia">Tengo mi propia póliza</option><option value="Agente de aduana">Lo ve mi agente de aduana</option><option value="Forwarder">Lo ve mi forwarder</option><option value="Lo incluye mi proveedor">Lo incluye mi proveedor</option><option value="No aseguro">No tengo seguro</option></select><span class="t-error-msg"></span></div>
             <div class="trampa" aria-hidden="true"><label for="c-sitio">No llenar</label><input id="c-sitio" name="sitio_web" tabindex="-1" autocomplete="off"></div>
           </div>
 
@@ -396,8 +434,10 @@
 
   <script src="/src/vendor/gsap.min.js"></script>
   <script src="/src/vendor/ScrollTrigger.min.js"></script>
-  <!-- Antes de sitio.js: arma las filas de camiones para que sitio.js les ponga el desplegable del sitio -->
-  <script src="/src/js/cotizar-transporte.js?v=2"></script>
+  <!-- Antes de sitio.js: arma las filas de camiones para que sitio.js les ponga el desplegable del sitio.
+       buscador.js (componente de los campos «¿Qué transportas?» y «Embalaje») va antes de cotizar-transporte.js. -->
+  <script src="/src/js/buscador.js?v=1"></script>
+  <script src="/src/js/cotizar-transporte.js?v=3"></script>
   <script src="/src/js/sitio.js?v=20261218"></script>
 </body>
 

@@ -1,0 +1,22 @@
+{
+  "modo": "antes",
+  "fallas": [],
+  "alturas": {
+    "movil · anual · carga vacío": 602,
+    "movil · anual · carga 2 elegidas": 602,
+    "movil · anual · carga «Ver más» abierto": 846,
+    "movil · anual · camiones (2 unidades)": 886,
+    "movil · importacion · carga vacío": 510,
+    "movil · importacion · carga 2 elegidas": 510,
+    "movil · importacion · carga «Ver más» abierto": 754,
+    "desktop · anual · carga vacío": 468,
+    "desktop · anual · carga 2 elegidas": 468,
+    "desktop · anual · carga «Ver más» abierto": 846,
+    "desktop · anual · camiones (2 unidades)": 872,
+    "desktop · importacion · carga vacío": 367,
+    "desktop · importacion · carga 2 elegidas": 367,
+    "desktop · importacion · carga «Ver más» abierto": 745
+  },
+  "chequeos": {},
+  "envios": []
+}

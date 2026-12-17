@@ -27,14 +27,14 @@
         "pagina": "http://localhost:3995/cotizar-transporte",
         "atribucion": {
           "ultimo": {
-            "t": 1797462728958,
+            "t": 1797468058040,
             "llegada": "http://localhost:3995/cotizar-transporte",
             "utm_source": "google",
             "utm_medium": "cpc",
             "utm_campaign": "qa-corto"
           }
         },
-        "envio_id": "3897e2eb-d42c-4c2a-abd2-de6aa0512a9e"
+        "envio_id": "85eac0a4-9993-4587-b53c-1a04952ba3aa"
       }
     },
     {
@@ -63,11 +63,11 @@
         "pagina": "http://localhost:3995/cotizar-transporte",
         "atribucion": {
           "ultimo": {
-            "t": 1797462736855,
+            "t": 1797468065916,
             "llegada": "http://localhost:3995/cotizar-transporte"
           }
         },
-        "envio_id": "f3c0d98e-d927-4a5b-a73c-09f62895f767"
+        "envio_id": "cae9afbe-563e-4e6f-82d3-cca42129ebb5"
       }
     },
     {
@@ -96,11 +96,11 @@
         "pagina": "http://localhost:3995/cotizar-transporte",
         "atribucion": {
           "ultimo": {
-            "t": 1797462736855,
+            "t": 1797468065916,
             "llegada": "http://localhost:3995/cotizar-transporte"
           }
         },
-        "envio_id": "f3c0d98e-d927-4a5b-a73c-09f62895f767"
+        "envio_id": "cae9afbe-563e-4e6f-82d3-cca42129ebb5"
       }
     },
     {
@@ -115,14 +115,14 @@
         "pagina": "http://localhost:3995/cotizar-transporte",
         "atribucion": {
           "ultimo": {
-            "t": 1797462745697,
+            "t": 1797468074468,
             "llegada": "http://localhost:3995/cotizar-transporte",
             "utm_source": "google",
             "utm_medium": "cpc",
             "utm_campaign": "qa-corto"
           }
         },
-        "envio_id": "76a4f0da-cde9-4f46-b41b-bc9ef09d6df0"
+        "envio_id": "e7bd85ea-b249-40ab-bbb4-a423abbe3232"
       }
     },
     {
@@ -151,11 +151,11 @@
         "pagina": "http://localhost:3995/cotizar-transporte",
         "atribucion": {
           "ultimo": {
-            "t": 1797462753643,
+            "t": 1797468082467,
             "llegada": "http://localhost:3995/cotizar-transporte"
           }
         },
-        "envio_id": "c15456c2-cb37-4673-a87b-a9089c562173"
+        "envio_id": "cfae8c2b-c9da-427a-99e7-a35005ac7afd"
       }
     },
     {
@@ -184,11 +184,11 @@
         "pagina": "http://localhost:3995/cotizar-transporte",
         "atribucion": {
           "ultimo": {
-            "t": 1797462753643,
+            "t": 1797468082467,
             "llegada": "http://localhost:3995/cotizar-transporte"
           }
         },
-        "envio_id": "c15456c2-cb37-4673-a87b-a9089c562173"
+        "envio_id": "cfae8c2b-c9da-427a-99e7-a35005ac7afd"
       }
     }
   ],

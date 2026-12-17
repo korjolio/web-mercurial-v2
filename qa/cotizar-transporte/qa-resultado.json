@@ -4,33 +4,33 @@
     "movil · página (total)": 2493,
     "movil · inicio de la tarjeta": 248,
     "movil · anual · 1-tipo": 536,
-    "movil · anual · 2-carga-vacio": 657,
-    "movil · anual · 2-carga-ver-mas": 874,
-    "movil · anual · 2-carga-lleno": 885,
-    "movil · anual · 3-camiones-vacio": 637,
-    "movil · anual · 3-camiones-lleno": 886,
+    "movil · anual · 2-carga-vacio": 349,
+    "movil · anual · 2-carga-elegidas": 356,
+    "movil · anual · 2-carga-lleno": 685,
+    "movil · anual · 3-camiones-vacio": 571,
+    "movil · anual · 3-camiones-lleno": 820,
     "movil · anual · 4-contratante-vacio": 696,
     "movil · anual · 4-contratante-lleno": 696,
     "movil · viaje · 1-tipo": 536,
-    "movil · viaje · 2-carga-vacio": 657,
-    "movil · viaje · 2-carga-ver-mas": 874,
-    "movil · viaje · 2-carga-lleno": 694,
+    "movil · viaje · 2-carga-vacio": 349,
+    "movil · viaje · 2-carga-elegidas": 356,
+    "movil · viaje · 2-carga-lleno": 454,
     "movil · viaje · 3-viaje-vacio": 445,
     "movil · viaje · 3-viaje-lleno": 445,
     "movil · viaje · 4-contratante-vacio": 696,
     "movil · viaje · 4-contratante-lleno": 696,
     "movil · importacion · 1-tipo": 536,
-    "movil · importacion · 2-carga-vacio": 538,
-    "movil · importacion · 2-carga-ver-mas": 754,
-    "movil · importacion · 2-carga-lleno": 690,
+    "movil · importacion · 2-carga-vacio": 230,
+    "movil · importacion · 2-carga-elegidas": 276,
+    "movil · importacion · 2-carga-lleno": 402,
     "movil · importacion · 3-embarque-vacio": 409,
     "movil · importacion · 3-embarque-lleno": 688,
     "movil · importacion · 4-contratante-vacio": 696,
     "movil · importacion · 4-contratante-lleno": 696,
     "movil · exportacion · 1-tipo": 536,
-    "movil · exportacion · 2-carga-vacio": 538,
-    "movil · exportacion · 2-carga-ver-mas": 754,
-    "movil · exportacion · 2-carga-lleno": 602,
+    "movil · exportacion · 2-carga-vacio": 230,
+    "movil · exportacion · 2-carga-elegidas": 236,
+    "movil · exportacion · 2-carga-lleno": 362,
     "movil · exportacion · 3-embarque-vacio": 525,
     "movil · exportacion · 3-embarque-lleno": 749,
     "movil · exportacion · 4-contratante-vacio": 696,
@@ -38,33 +38,33 @@
     "desktop · página (total)": 1801,
     "desktop · inicio de la tarjeta": 311,
     "desktop · anual · 1-tipo": 370,
-    "desktop · anual · 2-carga-vacio": 524,
-    "desktop · anual · 2-carga-ver-mas": 874,
-    "desktop · anual · 2-carga-lleno": 655,
-    "desktop · anual · 3-camiones-vacio": 619,
-    "desktop · anual · 3-camiones-lleno": 872,
+    "desktop · anual · 2-carga-vacio": 372,
+    "desktop · anual · 2-carga-elegidas": 378,
+    "desktop · anual · 2-carga-lleno": 571,
+    "desktop · anual · 3-camiones-vacio": 545,
+    "desktop · anual · 3-camiones-lleno": 799,
     "desktop · anual · 4-contratante-vacio": 564,
     "desktop · anual · 4-contratante-lleno": 564,
     "desktop · viaje · 1-tipo": 370,
-    "desktop · viaje · 2-carga-vacio": 524,
-    "desktop · viaje · 2-carga-ver-mas": 874,
-    "desktop · viaje · 2-carga-lleno": 565,
+    "desktop · viaje · 2-carga-vacio": 372,
+    "desktop · viaje · 2-carga-elegidas": 378,
+    "desktop · viaje · 2-carga-lleno": 481,
     "desktop · viaje · 3-viaje-vacio": 435,
     "desktop · viaje · 3-viaje-lleno": 435,
     "desktop · viaje · 4-contratante-vacio": 564,
     "desktop · viaje · 4-contratante-lleno": 564,
     "desktop · importacion · 1-tipo": 370,
-    "desktop · importacion · 2-carga-vacio": 395,
-    "desktop · importacion · 2-carga-ver-mas": 745,
-    "desktop · importacion · 2-carga-lleno": 559,
+    "desktop · importacion · 2-carga-vacio": 243,
+    "desktop · importacion · 2-carga-elegidas": 249,
+    "desktop · importacion · 2-carga-lleno": 380,
     "desktop · importacion · 3-embarque-vacio": 447,
     "desktop · importacion · 3-embarque-lleno": 597,
     "desktop · importacion · 4-contratante-vacio": 564,
     "desktop · importacion · 4-contratante-lleno": 564,
     "desktop · exportacion · 1-tipo": 370,
-    "desktop · exportacion · 2-carga-vacio": 395,
-    "desktop · exportacion · 2-carga-ver-mas": 745,
-    "desktop · exportacion · 2-carga-lleno": 464,
+    "desktop · exportacion · 2-carga-vacio": 243,
+    "desktop · exportacion · 2-carga-elegidas": 249,
+    "desktop · exportacion · 2-carga-lleno": 380,
     "desktop · exportacion · 3-embarque-vacio": 474,
     "desktop · exportacion · 3-embarque-lleno": 597,
     "desktop · exportacion · 4-contratante-vacio": 564,
@@ -81,7 +81,7 @@
           "Textiles"
         ],
         "materia_otra": "",
-        "embalaje": "Pallets",
+        "embalaje": "Cajas de cartón, Pallets, Otro: maxisacos",
         "robo": "No",
         "coberturas": [
           "Bamboleo / soltura de amarras"
@@ -102,7 +102,7 @@
             "monto_uf": 1000
           }
         ],
-        "monto_viaje_uf": 3000,
+        "monto_viaje_uf": 1500,
         "monto_anual_uf": 120000,
         "vigencia_inicio": "2026-12-16",
         "tipo_persona": "juridica",
@@ -116,14 +116,14 @@
         "pagina": "http://localhost:3995/cotizar-transporte",
         "atribucion": {
           "ultimo": {
-            "t": 1797462771461,
+            "t": 1797468232808,
             "llegada": "http://localhost:3995/cotizar-transporte",
             "utm_source": "google",
             "utm_medium": "cpc",
             "utm_campaign": "qa-anual"
           }
         },
-        "envio_id": "7f4f90a0-abc1-4948-8001-3d1e5371f862"
+        "envio_id": "91bbf802-f899-45ea-bc33-41d2fc386adf"
       }
     },
     {
@@ -156,14 +156,14 @@
         "pagina": "http://localhost:3995/cotizar-transporte",
         "atribucion": {
           "ultimo": {
-            "t": 1797462788531,
+            "t": 1797468250054,
             "llegada": "http://localhost:3995/cotizar-transporte",
             "utm_source": "google",
             "utm_medium": "cpc",
             "utm_campaign": "qa-viaje"
           }
         },
-        "envio_id": "a790fe98-b168-4cb7-ba9e-147dbcb757ec"
+        "envio_id": "fdbd702e-610f-45cf-a7ec-b9e0bb2c3937"
       }
     },
     {
@@ -193,14 +193,14 @@
         "pagina": "http://localhost:3995/cotizar-transporte",
         "atribucion": {
           "ultimo": {
-            "t": 1797462795481,
+            "t": 1797468255866,
             "llegada": "http://localhost:3995/cotizar-transporte",
             "utm_source": "google",
             "utm_medium": "cpc",
             "utm_campaign": "qa-importacion"
           }
         },
-        "envio_id": "3ab3d637-0120-462d-80af-58f73dc552a0"
+        "envio_id": "5e9ce7d3-a2f0-4097-96da-f5334e0a26cd"
       }
     },
     {
@@ -232,14 +232,14 @@
         "pagina": "http://localhost:3995/cotizar-transporte",
         "atribucion": {
           "ultimo": {
-            "t": 1797462802245,
+            "t": 1797468262681,
             "llegada": "http://localhost:3995/cotizar-transporte",
             "utm_source": "google",
             "utm_medium": "cpc",
             "utm_campaign": "qa-exportacion"
           }
         },
-        "envio_id": "3230ad45-988f-4c83-b6ce-fc3e921f9d22"
+        "envio_id": "7b8dcaba-8a45-42b5-befd-8d72ebc97b35"
       }
     },
     {
@@ -271,11 +271,11 @@
         "pagina": "http://localhost:3995/cotizar-transporte",
         "atribucion": {
           "ultimo": {
-            "t": 1797462808829,
+            "t": 1797468269210,
             "llegada": "http://localhost:3995/cotizar-transporte"
           }
         },
-        "envio_id": "e2a19ebd-61eb-41de-b8b6-f743655c22a5"
+        "envio_id": "bdcb9761-cf98-4394-bc4f-ab626d4369fb"
       }
     },
     {
@@ -288,7 +288,7 @@
           "Textiles"
         ],
         "materia_otra": "",
-        "embalaje": "Pallets",
+        "embalaje": "Cajas de cartón, Pallets, Otro: maxisacos",
         "robo": "No",
         "coberturas": [
           "Bamboleo / soltura de amarras"
@@ -309,7 +309,7 @@
             "monto_uf": 1000
           }
         ],
-        "monto_viaje_uf": 3000,
+        "monto_viaje_uf": 1500,
         "monto_anual_uf": 120000,
         "vigencia_inicio": "2026-12-16",
         "tipo_persona": "juridica",
@@ -323,14 +323,14 @@
         "pagina": "http://localhost:3995/cotizar-transporte",
         "atribucion": {
           "ultimo": {
-            "t": 1797462810551,
+            "t": 1797468270585,
             "llegada": "http://localhost:3995/cotizar-transporte",
             "utm_source": "google",
             "utm_medium": "cpc",
             "utm_campaign": "qa-anual"
           }
         },
-        "envio_id": "bec8a249-2fcf-4f4f-a3d8-d86c9f182cf2"
+        "envio_id": "a0a74155-e6ae-4ecd-a942-5c6359e14d2e"
       }
     },
     {
@@ -363,14 +363,14 @@
         "pagina": "http://localhost:3995/cotizar-transporte",
         "atribucion": {
           "ultimo": {
-            "t": 1797462829314,
+            "t": 1797468289190,
             "llegada": "http://localhost:3995/cotizar-transporte",
             "utm_source": "google",
             "utm_medium": "cpc",
             "utm_campaign": "qa-viaje"
           }
         },
-        "envio_id": "b726eac8-5ccd-4e2e-b00f-331f889959c3"
+        "envio_id": "3a9878d2-4e77-408c-b74a-e2ec0957429c"
       }
     },
     {
@@ -400,14 +400,14 @@
         "pagina": "http://localhost:3995/cotizar-transporte",
         "atribucion": {
           "ultimo": {
-            "t": 1797462837252,
+            "t": 1797468300157,
             "llegada": "http://localhost:3995/cotizar-transporte",
             "utm_source": "google",
             "utm_medium": "cpc",
             "utm_campaign": "qa-importacion"
           }
         },
-        "envio_id": "893afeb0-d4ca-48db-8e8f-26633b1e8df9"
+        "envio_id": "a798d83c-8670-4f29-bb76-fef2b9c4bcc9"
       }
     },
     {
@@ -439,14 +439,14 @@
         "pagina": "http://localhost:3995/cotizar-transporte",
         "atribucion": {
           "ultimo": {
-            "t": 1797462844080,
+            "t": 1797468306278,
             "llegada": "http://localhost:3995/cotizar-transporte",
             "utm_source": "google",
             "utm_medium": "cpc",
             "utm_campaign": "qa-exportacion"
           }
         },
-        "envio_id": "ddfdbb36-cc17-4c8f-b9af-ad520f91bae0"
+        "envio_id": "07c043e4-3912-4289-9ced-934480bae7aa"
       }
     },
     {
@@ -478,11 +478,11 @@
         "pagina": "http://localhost:3995/cotizar-transporte",
         "atribucion": {
           "ultimo": {
-            "t": 1797462851642,
+            "t": 1797468314072,
             "llegada": "http://localhost:3995/cotizar-transporte"
           }
         },
-        "envio_id": "ece9184e-2152-4f01-bc6a-9c25752cb395"
+        "envio_id": "e275f209-c433-4740-b716-e575874aa345"
       }
     }
   ],

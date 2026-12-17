@@ -124,7 +124,7 @@ const hoyMas = d => { const t = new Date(); t.setDate(t.getDate() + d); return `
       await continuar(p);
       if (await p.locator('#ct-elegida-txt').textContent() !== 'Exportación') falla(`${tag}: no se ve «Exportación» arriba`);
       if (!/exportación/.test(await p.locator('#ct-sub').textContent())) falla(`${tag}: el subtítulo no nombra la exportación`);
-      await p.check('input[name=materias][value="Alimentos"]', { force: true });
+      await p.click('#c-materias'); await p.fill('#c-materias', 'alim'); await p.keyboard.press('Enter'); await p.keyboard.press('Escape');
       await foto(p, 'exportacion-2-carga-rama');
       await continuar(p);
       await p.check('input[name=medio][value="Aéreo"]', { force: true });
@@ -173,7 +173,7 @@ const hoyMas = d => { const t = new Date(); t.setDate(t.getDate() + d); return `
       await p.goto(`${BASE}/cotizar-transporte?tipo=importacion`, { waitUntil: 'networkidle' });
       if (await p.locator('#ct-elegida-txt').textContent() !== 'Importación' || !await p.locator('#ct-elegida:visible').count()) falla(`${tag}: ?tipo=importacion no muestra la rama arriba`);
       await foto(p, 'importacion-2-tipo-param');
-      await p.check('input[name=materias][value="Textiles"]', { force: true });
+      await p.click('#c-materias'); await p.fill('#c-materias', 'texti'); await p.keyboard.press('Enter'); await p.keyboard.press('Escape');
       await continuar(p);
       await p.check('input[name=medio][value="Marítimo"]', { force: true });
       await p.fill('#c-pais', 'China');

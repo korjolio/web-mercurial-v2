@@ -73,7 +73,7 @@
 .pt-intro { margin-top: -8px; }
 .pt-exito-num { margin-top: 4px; color: var(--tx2); font-size: 15px; }
 
-/* ---------- Chips de selección múltiple (materias y coberturas): casillas reales con su label ---------- */
+/* ---------- Chips de selección múltiple (coberturas): casillas reales con su label ---------- */
 .pt-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .pt-chips + .pt-chips { margin-top: 8px; }
 .pt-chk { position: relative; display: inline-flex; max-width: 100%; }
@@ -85,10 +85,42 @@
 .pt-chk input:checked + span::before { width: 14px; margin-right: 0; }
 .pt-chk input:focus-visible + span { outline: 3px solid var(--azul-h); outline-offset: 2px; }
 .t-input-wrap.is-error .pt-chk span { border-color: var(--error); }
-.pt-otra span { font-weight: 600; }
-.pt-ver-mas { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; min-height: 40px; padding: 0 4px; border: 0; background: none; color: var(--azul-h); font: 600 15px/1 var(--sans); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-.pt-ver-mas .ico { width: 18px; height: 18px; transition: transform var(--duration-fast) var(--ease-smooth-out); }
-.pt-ver-mas[aria-expanded="true"] .ico { transform: scaleY(-1); }
+
+/* ---------- Buscador con selector múltiple (src/js/buscador.js): materias y embalaje ----------
+   La lista flota bajo el campo (no empuja el paso); las elegidas quedan como etiquetas compactas debajo. */
+.bs-campo { position: relative; }
+.bs-input { padding-right: 44px; text-overflow: ellipsis; }
+.bs-chev { position: absolute; right: 14px; top: 25px; width: 18px; height: 18px; margin-top: -9px; color: var(--navy); pointer-events: none; transition: transform var(--duration-fast) var(--ease-smooth-out); }
+.bs-abierta .bs-chev { transform: scaleY(-1); color: var(--azul-b); }
+.bs-lista { position: absolute; z-index: 30; left: 0; right: 0; top: calc(100% + 6px); max-height: 320px; margin: 0; padding: 6px; list-style: none; overflow-y: auto; overscroll-behavior: contain; background: #fff; border: 1px solid var(--borde); border-radius: 12px; box-shadow: 0 18px 40px -16px rgba(13, 35, 64, .35), 0 2px 6px rgba(13, 35, 64, .08); animation: sel-entra .14s ease-out; }
+.bs-lista[hidden] { display: none; }
+.bs-lista [role="option"] { position: relative; display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 8px 10px; border-radius: 8px; font-size: 15px; line-height: 1.3; color: var(--navy); cursor: pointer; }
+.bs-lista [role="option"][hidden], .bs-sep[hidden] { display: none; }
+/* Casilla en cada opción */
+.bs-lista [role="option"]::before { content: ""; flex: none; width: 20px; height: 20px; border-radius: 5px; border: 1.5px solid var(--borde-campo); background: #fff center / 14px no-repeat; transition: background-color var(--duration-quick) ease-out, border-color var(--duration-quick) ease-out; }
+.bs-lista [role="option"][aria-selected="true"] { font-weight: 600; }
+.bs-lista [role="option"][aria-selected="true"]::before { border-color: var(--azul-b); background-color: var(--azul-b); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E"); }
+.bs-lista [role="option"]:hover { background: var(--gris); }
+/* Opción activa con el teclado (aria-activedescendant): fondo y barra a la izquierda, visible sin mouse */
+.bs-lista [role="option"].is-activa { background: #e8f2f7; box-shadow: inset 3px 0 0 var(--azul-b); }
+.bs-sep { padding: 10px 10px 4px; font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--tx2); }
+.bs-sep:first-child { padding-top: 4px; }
+.bs-lista .bs-libre { color: var(--azul-h); }
+.bs-lista .bs-libre::before { border-style: dashed; border-color: var(--azul-b); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231a7ca4' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M12 5v14M5 12h14'/%3E%3C/svg%3E"); }
+.bs-libre b { font-weight: 600; color: var(--navy); overflow-wrap: anywhere; }
+.bs-libre i { font-style: normal; }
+/* Etiquetas de las elegidas: compactas (34 px), con la x de 34 px y área de toque de 44 × 44 */
+.bs-tags { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; padding: 0; }
+.bs-tags[hidden] { display: none; }
+.bs-tag { display: inline-flex; align-items: center; max-width: 100%; min-height: 34px; padding-left: 12px; border-radius: 999px; background: var(--celeste); border: 1px solid var(--azul-claro); color: var(--navy); font-size: 14px; font-weight: 500; line-height: 1.2; }
+.bs-tag span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bs-tag-libre { border-style: dashed; }
+.bs-x { position: relative; flex: none; display: inline-grid; place-items: center; width: 34px; height: 32px; margin-left: 2px; padding: 0; border: 0; border-radius: 999px; background: none; color: var(--azul-h); cursor: pointer; }
+.bs-x::before { content: ""; position: absolute; inset: -6px -5px; }
+.bs-x .ico { width: 14px; height: 14px; stroke-width: 2.6; }
+.bs-x:hover { background: rgba(26, 124, 164, .14); }
+.bs-x:focus-visible { outline: 3px solid var(--azul-h); outline-offset: 0; }
+@media (prefers-reduced-motion: reduce) { .bs-lista { animation: none; } }
 
 /* ---------- «Más detalles (opcional)» plegado ---------- */
 .pt-mas { border: 1px solid var(--borde); border-radius: 12px; }
@@ -140,9 +172,7 @@
   .ct-rama small { font-size: 13px; }
   .pt-chips { gap: 6px; }
   .pt-chk span { min-height: 40px; padding: 7px 12px; font-size: 14px; }
-  /* «Ver más tipos de carga» en móvil: el resto de la lista en un recuadro con scroll propio, para que el paso
-     desplegado no pase de ~900 px (la página sigue al llegar al final del recuadro). */
-  .pt-chips.pt-mas-materias { max-height: 236px; overflow-y: auto; padding: 8px; border: 1px solid var(--borde); border-radius: 12px; background: var(--gris); }
+  .bs-chev { top: 23px; }
   .pt-unidad { gap: 10px; }
   .pt-unidad { padding: 12px; }
   .pt-unidades { gap: 10px; }
@@ -151,6 +181,8 @@
      (revisión UX M3). */
   .pt-form .dos.pt-dos, .pt-unidad .dos { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; align-items: end; }
   .pt-form .dos.pt-dos.pt-una-movil { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  /* Total en el año + inicio de vigencia: lado a lado, cada uno con su ayuda debajo (el paso de camiones no pasa de 900 px) */
+  .pt-form .dos.pt-dos.pt-anual { align-items: start; }
   .ct-instante { padding: 12px 14px; }
   .ct-instante-btn { justify-self: stretch; justify-content: center; }
   .pt-tres { gap: 8px; }
