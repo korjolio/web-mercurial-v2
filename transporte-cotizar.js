@@ -51,7 +51,7 @@ function validarMaterias(b, errors) {
         || materias.some(m => !ter.MATERIAS.includes(m))) errors.push('materias');
     if ((b.materia_otra !== undefined && typeof b.materia_otra !== 'string') || texto(b.materia_otra).length > 160) errors.push('materia_otra');
     if (!materias.length && !texto(b.materia_otra) && !errors.includes('materias')) errors.push('materias');
-    if (b.embalaje && !ter.EMBALAJES.includes(b.embalaje)) errors.push('embalaje');
+    if (!ter.embalajeOk(b.embalaje)) errors.push('embalaje');
 }
 const materiasTxt = b => [...lista(b.materias), ...(texto(b.materia_otra) ? [`Otra: ${texto(b.materia_otra)}`] : [])].join('; ');
 

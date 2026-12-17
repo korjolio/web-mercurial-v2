@@ -69,8 +69,9 @@ test('«Otra» materia siempre va a suscripción (las compañías de las demás 
 test('el formulario muestra exactamente las listas del módulo (materias, embalaje, unidades, montos, coberturas)', () => {
   const des = s => s.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
   const valores = re => [...HTML.matchAll(re)].map(m => des(m[1]));
-  // Mismas 29 materias; las 8 más comunes van primero (el resto, tras «Ver más tipos de carga»).
-  const materias = valores(/name="materias" value="([^"]+)"/g);
+  // Mismas 29 materias en el buscador; las 8 más comunes van primero (el resto, en orden alfabético).
+  const lista = id => HTML.match(new RegExp(`<ul class="bs-lista" id="${id}"[^>]*>([\\s\\S]*?)</ul>`))[1];
+  const materias = [...lista('lista-materias').matchAll(/data-valor="([^"]+)"/g)].map(m => des(m[1]));
   assert.deepEqual([...materias].sort(), [...ter.MATERIAS].sort());
   assert.deepEqual(materias.slice(0, 8), ['Alimentos', 'Alimentos Congelados', 'Alimentos Frescos', 'Textiles',
     'Maquinarias, repuestos o partes y piezas', 'Herramientas', 'Materiales de Construcción y metalurgia', 'Elementos de publicidad']);
@@ -79,7 +80,7 @@ test('el formulario muestra exactamente las listas del módulo (materias, embala
     const sel = HTML.match(new RegExp(`<select[^>]*name="${nombre}"[^>]*>([\\s\\S]*?)</select>`))[1];
     return [...sel.matchAll(/<option(?: value="([^"]*)")?>([^<]*)<\/option>/g)].map(m => des(m[1] !== undefined ? m[1] : m[2])).filter(Boolean);
   };
-  assert.deepEqual(opciones('embalaje'), ter.EMBALAJES);
+  assert.deepEqual([...lista('lista-embalaje').matchAll(/data-valor="([^"]+)"/g)].map(m => des(m[1])), ter.EMBALAJES);
   assert.deepEqual(opciones('u_tipo'), ter.TIPOS_UNIDAD);
   assert.deepEqual(opciones('u_monto').map(Number), ter.MONTOS_UNIDAD);
   assert.deepEqual(ter.MONTOS_UNIDAD, [500, 750, 1000, 1500, 2000, 2500, 3000, 3500, 4000, 4500, 5000]);
@@ -122,6 +123,7 @@ test('validar: rechaza listas inventadas, unidades malas, montos y vigencia fuer
   assert.deepEqual(err({ materias: [], materia_otra: '' }), ['materias']);
   assert.deepEqual(err({ materias: ['Alimentos', 'Alimentos'] }), ['materias']);
   assert.deepEqual(err({ embalaje: 'Caja fuerte' }), ['embalaje']);
+  assert.deepEqual(err({ embalaje: 'Pallets, Sacos, Otro: maxisacos' }), [], 'embalaje múltiple del buscador');
   assert.deepEqual(err({ robo: undefined }), ['robo']);
   assert.deepEqual(err({ coberturas: ['Terremoto'] }), ['coberturas']);
   assert.deepEqual(err({ unidades: [] }), ['unidades']);
@@ -273,4 +275,18 @@ test('el módulo con la tabla de compañías no es público', async () => {
   const html = await p.text();
   assert.doesNotMatch(html, /<form/);
   assert.match(html, /href="\/cotizar-transporte\?tipo=anual"/);
+});
+
+test('camiones: sin «Máximo por viaje»; monto_viaje_uf = la mayor carga máxima por camión (un viaje = un camión)', () => {
+  assert.doesNotMatch(HTML, /Máximo por viaje|name="monto_viaje_uf"|id="c-viaje"/);
+  assert.match(HTML, /<p class="pt-ayuda pt-intro">«Carga máxima por camión»: el valor de la carga que lleva en un viaje, no el del camión\.<\/p>/);
+  assert.match(HTML, /<label for="c-anual">Total en el año <small>\(UF\)<\/small><\/label><input[^>]*name="monto_anual_uf"[^>]*><span class="pt-ayuda">Valor aproximado de toda la carga que mueves en 12 meses\.<\/span>/);
+  // El navegador manda el mismo campo de siempre, calculado.
+  assert.match(JS, /const maxCamion = \(\) => Math\.max\(0, \.\.\.visibles\(\)\.map\(f => Number\(\$\('select\[name\^="u_monto"\]', f\)\.value\) \|\| 0\)\);/);
+  assert.match(JS, /monto_viaje_uf: maxCamion\(\),/);
+  assert.match(JS, /entero\(anual\.value\) < maximo/, 'el total anual no puede ser menor que la carga máxima de un camión');
+  // Lo que arma el navegador con las unidades de prueba (1.500 y 1.000) pasa la validación del servidor.
+  const max = Math.max(...valido().unidades.map(u => u.monto_uf));
+  assert.deepEqual(ter.validar(valido({ monto_viaje_uf: max, monto_anual_uf: '1.500' })), []);
+  assert.deepEqual(ter.validar(valido({ monto_viaje_uf: max, monto_anual_uf: '1.000' })), ['monto_anual_uf']);
 });

@@ -64,13 +64,14 @@ test('el HTML usa exactamente las listas del módulo (regiones, vehículos, Inco
   }
 });
 
-test('página: indexable con canonical, chips con checkbox real, «Ver más» con aria-expanded y detalles plegados', () => {
+test('página: indexable con canonical, buscadores (materias y embalaje) en vez de chips y detalles plegados', () => {
   assert.match(HTML, /<meta name="robots" content="index, follow">/);
   assert.match(HTML, /<link rel="canonical" href="https:\/\/mercurial\.cl\/cotizar-transporte">/);
-  assert.match(HTML, /<label class="pt-chk"><input type="checkbox" name="materias" value="Alimentos"><span>Alimentos<\/span><\/label>/);
-  assert.match(HTML, /<button type="button" class="pt-ver-mas" id="ver-mas" aria-expanded="false" aria-controls="mas-materias">/);
-  assert.match(HTML, /<div class="pt-lista pt-chips pt-mas-materias" id="mas-materias" hidden>/);
+  // Ya no hay chips de materias, «Ver más tipos de carga», casilla «Otra» ni campo aparte para la otra carga.
+  assert.doesNotMatch(HTML, /name="materias"|id="ver-mas"|id="mas-materias"|id="c-otra"|name="materia_otra"|<select[^>]*name="embalaje"/);
+  assert.doesNotMatch(JS, /verMas|abrirMas|txtOtra/);
   assert.match(HTML, /<details class="pt-mas" id="mas-carga">/);
+  assert.ok(HTML.indexOf('id="g-embalaje"') > HTML.indexOf('id="mas-carga"'), 'el embalaje sigue en «Más detalles (opcional)»');
   assert.doesNotMatch(HTML, /<details class="pt-mas"[^>]* open/);
   assert.match(HTML, /name="telefono"[^>]*required data-tipo="tel"/);
   assert.doesNotMatch(HTML, /data-envio=/, 'sitio.js no maneja este formulario');
@@ -78,6 +79,98 @@ test('página: indexable con canonical, chips con checkbox real, «Ver más» co
   // «compañía de seguros», no «aseguradora» (salvo «no aseguradora» del pie).
   assert.doesNotMatch(HTML.slice(HTML.indexOf('<main'), HTML.indexOf('</main>')) + JS, /aseguradora/i);
   assert.match(JS, /insurance_type: datos\.ref/);
+});
+
+/* ---------- Buscador con selector (materias y embalaje) ---------- */
+
+const BS = require('../src/js/buscador.js');
+const listaDe = id => {
+  const ul = HTML.match(new RegExp(`<ul class="bs-lista" id="${id}"([^>]*)>([\\s\\S]*?)</ul>`));
+  const des = s => s.replace(/&amp;/g, '&').replace(/&quot;/g, '"');
+  return {
+    attrs: ul[1],
+    valores: [...ul[2].matchAll(/<li role="option" aria-selected="false" data-valor="([^"]+)">([^<]+)<\/li>/g)].map(m => ({ v: des(m[1]), t: m[2] })),
+    cuerpo: ul[2]
+  };
+};
+
+test('buscador: combobox + listbox multiselección accesible, en materias y embalaje', () => {
+  for (const [nombre, lista, ph, libre] of [['materias', 'lista-materias', 'Busca o elige qué transportas', 'otra carga'], ['embalaje', 'lista-embalaje', 'Busca o elige el embalaje', 'otro embalaje']]) {
+    const input = HTML.match(new RegExp(`<input class="t-input bs-input" id="c-${nombre}"[^>]*>`))[0];
+    for (const a of ['type="text"', 'role="combobox"', `aria-labelledby="l-${nombre}"`, 'aria-expanded="false"', `aria-controls="${lista}"`, 'aria-autocomplete="list"', 'autocomplete="off"', `placeholder="${ph}"`]) {
+      assert.ok(input.includes(a), `${nombre}: ${a}`);
+    }
+    assert.doesNotMatch(input, / name=/, 'el texto de búsqueda no viaja en el payload');
+    const l = listaDe(lista);
+    assert.match(l.attrs, /role="listbox" aria-multiselectable="true" aria-labelledby="l-/);
+    assert.match(l.attrs, / hidden$/, 'la lista parte cerrada');
+    assert.match(l.cuerpo, new RegExp(`<li role="option" class="bs-libre" aria-selected="false" hidden><span>Usar «<b></b>» como <i>${libre}</i></span></li>`));
+  }
+  assert.ok(HTML.indexOf('/src/js/buscador.js') > 0 && HTML.indexOf('/src/js/buscador.js') < HTML.indexOf('/src/js/cotizar-transporte.js'));
+  // Materias: las 8 más comunes arriba («Más comunes») y el resto en orden alfabético («Todos los tipos»).
+  const m = listaDe('lista-materias');
+  assert.ok(m.cuerpo.indexOf('Más comunes') < m.cuerpo.indexOf('Todos los tipos'));
+  const resto = m.valores.slice(8).map(x => x.t);
+  assert.deepEqual(resto, [...resto].sort((a, b) => a.localeCompare(b, 'es')));
+  // Teclado, cierre al tocar fuera, foco de error sin abrir, móvil sobre el teclado.
+  const C = leer('src/js/buscador.js');
+  for (const k of ["'ArrowDown'", "'ArrowUp'", "'Enter'", "'Escape'", "'Tab'", 'aria-activedescendant', "'pointerdown'", "'focusin'", 'visualViewport', 'scrollIntoView']) assert.ok(C.includes(k), k);
+  const CSS = leer('src/css/cotizar-transporte.css');
+  assert.match(CSS, /\.bs-lista \[role="option"\] \{[^}]*min-height: 44px/);
+  assert.match(CSS, /\.bs-x::before \{ content: ""; position: absolute; inset: -6px -5px; \}/, 'la x de la etiqueta tiene 44 px de toque');
+  assert.match(CSS, /\.is-activa \{[^}]*box-shadow/, 'opción activa visible con teclado');
+});
+
+test('buscador: filtra sin tildes ni mayúsculas, por palabras, y limpia el texto libre', () => {
+  const { normalizar, coincide, limpiarLibre } = BS;
+  assert.equal(normalizar('  Artículos  de COSMÉTICA '), 'articulos de cosmetica');
+  assert.ok(coincide('Alimentos congelados', 'alim'));
+  assert.ok(coincide('Alimentos congelados', 'ALIM  cong'));
+  assert.ok(coincide('Aparatos electrónicos', 'electronicos'));
+  assert.ok(coincide('Productos farmacéuticos', 'FARMACEU'));
+  assert.ok(!coincide('Textiles', 'alim'));
+  const filtrados = listaDe('lista-materias').valores.filter(o => coincide(o.t, 'alim')).map(o => o.v);
+  assert.deepEqual(filtrados, ['Alimentos', 'Alimentos Congelados', 'Alimentos Frescos', 'Alimentos a granel']);
+  assert.equal(listaDe('lista-materias').valores.filter(o => coincide(o.t, 'otra')).length, 0, '«otra» no coincide: ofrece texto libre');
+  assert.equal(limpiarLibre('  maxisacos,  big bags; x '), 'maxisacos big bags x');
+  assert.equal(limpiarLibre('a'.repeat(80)).length, 60);
+  // El libre de embalaje que arma el navegador siempre lo acepta el servidor.
+  assert.ok(ter.embalajeOk(`Pallets, Otro: ${limpiarLibre('maxisacos, big bags')}`));
+  assert.ok(ter.embalajeOk(`Otro: ${limpiarLibre(' ' + 'x'.repeat(70) + ' ')}`));
+});
+
+test('cotizar-transporte.js: mismo payload (materias, materia_otra) y embalaje en el mismo campo', () => {
+  assert.match(JS, /materias: bsMaterias\.valores\(\),/);
+  assert.match(JS, /materia_otra: bsMaterias\.libre\(\),/);
+  assert.match(JS, /embalaje: embalajeTxt\(\)/);
+  assert.match(JS, /\[\.\.\.bsEmbalaje\.valores\(\), \.\.\.\(bsEmbalaje\.libre\(\) \? \[`Otro: \$\{bsEmbalaje\.libre\(\)\}`\] : \[\]\)\]\.join\(', '\)/);
+  assert.match(JS, /exigir\('#g-materias', hayMaterias\(\)/, 'al menos una materia (de la lista o escrita)');
+});
+
+test('embalaje: uno o varios de la lista separados por «, » y a lo más un «Otro: …»; sigue siendo opcional', () => {
+  const ok = v => cot.validar(VIAJE({ embalaje: v }));
+  assert.deepEqual(ok(''), []);
+  assert.deepEqual(ok(undefined), []);
+  assert.deepEqual(ok('Pallets'), []);
+  assert.deepEqual(ok('Pallets, Cajas de cartón'), []);
+  assert.deepEqual(ok('Pallets, Otro: maxisacos'), []);
+  assert.deepEqual(ok('Otro: big bags'), []);
+  assert.deepEqual(ok('Pallets, Pallets'), ['embalaje'], 'sin repetidos');
+  assert.deepEqual(ok('Pallets,Cajas de cartón'), ['embalaje']);
+  assert.deepEqual(ok('Otro: a, Otro: b'), ['embalaje'], 'un solo texto libre');
+  assert.deepEqual(ok('Otro: '), ['embalaje']);
+  assert.deepEqual(ok(`Otro: ${'x'.repeat(61)}`), ['embalaje']);
+  assert.deepEqual(ok(['Pallets']), ['embalaje']);
+  assert.deepEqual(cot.validar(IMPO({ embalaje: 'Full container, Pallets' })), []);
+});
+
+test('«¿Cómo aseguras hoy?»: textos en primera persona y los mismos valores del payload', () => {
+  const sel = HTML.match(/<select class="t-input" id="c-aseg" name="asegura_hoy">([\s\S]*?)<\/select>/)[1];
+  const pares = [...sel.matchAll(/<option value="([^"]+)">([^<]+)<\/option>/g)].map(m => [m[1], m[2]]);
+  assert.deepEqual(pares, [['Tengo póliza propia', 'Tengo mi propia póliza'], ['Agente de aduana', 'Lo ve mi agente de aduana'],
+    ['Forwarder', 'Lo ve mi forwarder'], ['Lo incluye mi proveedor', 'Lo incluye mi proveedor'], ['No aseguro', 'No tengo seguro']]);
+  assert.deepEqual(pares.map(p => p[0]), cot.ASEGURA_HOY);
+  assert.doesNotMatch(HTML, />No aseguro</);
 });
 
 /* ---------- Validación por rama ---------- */
@@ -228,7 +321,7 @@ test('/api/contacto: importación y exportación llegan con su ref y los datos d
   recibidos.length = 0; motorRespuesta = 200;
   const ri = await enviar(IMPO({ telefono: '+56 9 2222 3333' }));
   assert.deepEqual(await ri.json(), { success: true });
-  const re = await enviar(EXPO({ telefono: '+56 9 4444 5555', asegura_hoy: 'Forwarder' }));
+  const re = await enviar(EXPO({ telefono: '+56 9 4444 5555', asegura_hoy: 'Forwarder', embalaje: 'Container refrigerado, Otro: cajas isotérmicas' }));
   assert.deepEqual(await re.json(), { success: true });
   assert.equal(recibidos.length, 2);
   const [i, e] = recibidos;
@@ -240,6 +333,7 @@ test('/api/contacto: importación y exportación llegan con su ref y los datos d
   assert.equal(e.datos.incoterm, 'CIF');
   assert.equal(e.datos.embarques, '6 a 12');
   assert.equal(e.datos.asegura_hoy, 'Forwarder');
+  assert.equal(e.datos.embalaje, 'Container refrigerado, Otro: cajas isotérmicas', 'embalaje múltiple en el mismo campo');
   assert.match(srv.proceso.log, /\[Web\] Seguro de carga de exportación \(exportación, varios embarques\) · Comercial Prueba SpA/);
 });
 

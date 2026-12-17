@@ -14,8 +14,13 @@
  * utm_campaign/utm_content/utm_term que lo sugiera solo marca la tarjeta. En importación/exportación con «Un embarque»
  * se ofrece «Ver precio al instante» → /seguros/transporte/certificado (precio automático), sin cerrar este camino.
  *
- * Se carga ANTES de sitio.js: arma las filas de camiones desde <template id="tpl-unidad"> para que sitio.js les ponga
- * el desplegable del sitio. El form no lleva data-envio (sitio.js no lo maneja). Medición: dataLayer
+ * «¿Qué transportas?» y «Embalaje» usan el buscador con selector múltiple de src/js/buscador.js (16-12-2026): mismo
+ * payload que con los chips (materias = lista, materia_otra = texto libre); embalaje viaja como texto con los elegidos
+ * separados por «, » y el libre como «Otro: …». La póliza anual ya no pregunta «Máximo por viaje»: monto_viaje_uf es
+ * la mayor «Carga máxima por camión» de las unidades (un viaje = un camión).
+ *
+ * Se carga ANTES de sitio.js (y después de buscador.js): arma las filas de camiones desde <template id="tpl-unidad">
+ * para que sitio.js les ponga el desplegable del sitio. El form no lleva data-envio (sitio.js no lo maneja). Medición: dataLayer
  * «formulario_enviado» con form_tipo «carga» e insurance_type = ref de la rama, Lead de Meta y lead_created de OpenAI
  * con el id de envío.
  */
@@ -79,6 +84,8 @@
   }
   const filas = $$('.pt-unidad', cont);
   const visibles = () => filas.filter(f => !f.hidden);
+  // «Máximo por viaje» ya no se pregunta: es la mayor carga máxima por camión (un viaje = un camión).
+  const maxCamion = () => Math.max(0, ...visibles().map(f => Number($('select[name^="u_monto"]', f).value) || 0));
   const agregar = $('#agregar-unidad', form);
   const ctlFila = f => $$('input, select', f);
   const pintarFilas = () => {
@@ -123,6 +130,9 @@
     if (ayuda) ayuda.id = ayuda.id || `ct-ayuda-${k}`;
     const ctl = w.tagName === 'FIELDSET' ? w : $(':scope > input, :scope > select', w);
     if (ctl) ctl.setAttribute('aria-describedby', [ayuda && ayuda.id, err.id].filter(Boolean).join(' '));
+    // Buscador: el campo de texto también anuncia el error del grupo.
+    const combo = w.tagName === 'FIELDSET' && $('[role="combobox"]', w);
+    if (combo) combo.setAttribute('aria-describedby', err.id);
   });
 
   /* ---- Validación ---- */
@@ -179,16 +189,20 @@
     const plegado = el.closest('details'); if (plegado) plegado.open = true;
     c.classList.add('is-error');
     if (el.setAttribute && el.tagName !== 'FIELDSET') el.setAttribute('aria-invalid', 'true');
+    const combo = el.tagName === 'FIELDSET' && $('[role="combobox"]', el);
+    if (combo) combo.setAttribute('aria-invalid', 'true');
     const vacio = el.tagName !== 'FIELDSET' && typeof el.value === 'string' && !el.value.trim() && el.dataset.vacio;
     $(':scope > .t-error-msg', c).textContent = msg || vacio || el.dataset.msg || 'Revisa este campo.';
-    sacudir(el.tagName === 'FIELDSET' ? ($('.pt-lista, .opciones, .ct-ramas', el) || el) : visibleDe(el));
+    sacudir(el.tagName === 'FIELDSET' ? ($('.pt-lista, .opciones, .ct-ramas, .bs-campo', el) || el) : visibleDe(el));
   }
   function limpiar(el) {
     const c = el.closest('.t-input-wrap'); if (!c) return;
     c.classList.remove('is-error'); if (el.removeAttribute) el.removeAttribute('aria-invalid');
+    const combo = el.tagName === 'FIELDSET' && $('[role="combobox"]', el);
+    if (combo) combo.removeAttribute('aria-invalid');
     $(':scope > .t-error-msg', c).textContent = '';
   }
-  const CAMPOS = 'input:not([type="radio"]):not([type="checkbox"]):not([type="hidden"]):not([name="sitio_web"]), select';
+  const CAMPOS = 'input:not([type="radio"]):not([type="checkbox"]):not([type="hidden"]):not([name="sitio_web"]):not([role="combobox"]), select';
   const controles = paso => $$(CAMPOS, paso).filter(c => !c.closest('[hidden]'));
   // Todos los campos de texto y desplegables (también los de pasos y filas que aún están ocultos).
   $$(CAMPOS, form).forEach(i => {
@@ -201,24 +215,18 @@
     });
   });
   // Grupos de opciones: al elegir, se limpia el error.
-  ['#g-rama', '#g-materias', '#g-robo', '#g-medio', '#g-frecuencia'].forEach(s => $(s, form).addEventListener('change', e => limpiar(e.currentTarget)));
+  ['#g-rama', '#g-robo', '#g-medio', '#g-frecuencia'].forEach(s => $(s, form).addEventListener('change', e => limpiar(e.currentTarget)));
 
-  /* ---- Materias: 8 comunes a la vista; «Ver más tipos de carga» despliega el resto y «Otra» ---- */
-  const verMas = $('#ver-mas', form), masMaterias = $('#mas-materias', form), verTxt = $('.pt-ver-txt', verMas);
-  const pintarVerMas = () => {
-    const abierto = !masMaterias.hidden;
-    const ocultas = $$('input:checked', masMaterias).length;
-    verMas.setAttribute('aria-expanded', String(abierto));
-    verTxt.textContent = abierto ? 'Ver menos tipos de carga' : `Ver más tipos de carga${ocultas ? ` (${ocultas} elegida${ocultas > 1 ? 's' : ''})` : ''}`;
-  };
-  const abrirMas = abrir => { masMaterias.hidden = !abrir; pintarVerMas(); };
-  verMas.addEventListener('click', () => abrirMas(masMaterias.hidden));
-  pintarVerMas();
-  const otra = $('#c-otra', form), wOtra = $('#w-otra', form), txtOtra = $('#c-materia-otra', form);
+  /* ---- Materias y embalaje: buscador con selector múltiple (src/js/buscador.js) ---- */
   const gMaterias = $('#g-materias', form);
-  const pintarOtra = () => { wOtra.hidden = !otra.checked; txtOtra.required = otra.checked; if (!otra.checked) limpiar(txtOtra); };
-  otra.addEventListener('change', () => { pintarOtra(); if (otra.checked) txtOtra.focus(); });
-  pintarOtra();
+  const bsMaterias = window.mercurialBuscador($('#bs-materias', form), { alCambiar: () => limpiar(gMaterias) });
+  const bsEmbalaje = window.mercurialBuscador($('#bs-embalaje', form), { alCambiar: () => limpiar($('#g-embalaje', form)) });
+  const hayMaterias = () => bsMaterias.valores().length > 0 || !!bsMaterias.libre();
+  // Embalaje en el mismo campo de siempre: los elegidos separados por «, » y el libre como «Otro: …».
+  const embalajeTxt = () => [...bsEmbalaje.valores(), ...(bsEmbalaje.libre() ? [`Otro: ${bsEmbalaje.libre()}`] : [])].join(', ');
+  // Foco por error: en el buscador, sin abrir la lista (así se lee el mensaje).
+  const enfocar = el => { const bs = el.closest && el.closest('.bs'); if (bs && bs.buscador) bs.buscador.enfocar(); else el.focus(); };
+  const focoDe = el => (el.tagName === 'FIELDSET' || el.classList.contains('pt-paso') ? $('input, select', el) : visibleDe(el));
 
   /* ---- Rama elegida: pasos, campos y textos que cambian ---- */
   const pintarStepper = () => {
@@ -263,7 +271,8 @@
     $$('[data-ramas]', form).forEach(e => { e.hidden = !e.dataset.ramas.split(' ').includes(r); });
     $$('[data-nacional]', form).forEach(e => { e.textContent = cfg.nacional ? e.dataset.nacional : e.dataset.internacional; });
     $$('[data-importacion]', form).forEach(e => { e.textContent = r === 'exportacion' ? e.dataset.exportacion : e.dataset.importacion; });
-    txtOtra.dataset.msg = cfg.nacional ? 'Cuéntanos qué otra carga transportas.' : 'Cuéntanos qué otra mercadería es.';
+    bsMaterias.input.placeholder = cfg.nacional ? 'Busca o elige qué transportas' : 'Busca o elige la mercadería';
+    $('#bs-materias', form).dataset.libre = cfg.nacional ? 'otra carga' : 'otra mercadería';
     elegidaTxt.textContent = NOMBRES[r];
     if (sub) sub.textContent = SUBS[r];
     pintarFrecuencia();
@@ -293,13 +302,13 @@
     const exigir = (sel, ok, msg) => { const g = $(sel, form); if (!ok) { marcar(g, msg); grupos.push(g); } };
     if (id === 'tipo') exigir('#g-rama', !!rama, 'Elige qué necesitas asegurar.');
     if (id === 'carga') {
-      exigir('#g-materias', $$('input[name="materias"]:checked', form).length || otra.checked, 'Elige al menos una carga, o «Otra» y escríbela.');
+      exigir('#g-materias', hayMaterias(), RAMAS[rama].nacional ? 'Elige al menos una carga, o escribe cuál es.' : 'Elige al menos una mercadería, o escribe cuál es.');
       if (RAMAS[rama].nacional) exigir('#g-robo', form.elements.robo.value, 'Elige si necesitas cobertura de robo.');
     }
     if (id === 'camiones') {
-      const viaje = $('#c-viaje', form), anual = $('#c-anual', form);
-      if (valido(viaje) && valido(anual) && entero(anual.value) < entero(viaje.value)) {
-        marcar(anual, 'El monto anual no puede ser menor que el monto máximo por viaje.'); malos.push(anual);
+      const anual = $('#c-anual', form), maximo = maxCamion();
+      if (maximo && valido(anual) && entero(anual.value) < maximo) {
+        marcar(anual, `El total en el año no puede ser menor que la carga máxima de un camión (UF ${conMiles(maximo)}).`); malos.push(anual);
       }
     }
     if (id === 'embarque') {
@@ -312,8 +321,7 @@
     }
     const primero = [...grupos, ...malos].sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1))[0];
     if (primero) {
-      const foco = primero.tagName === 'FIELDSET' ? $('input', primero) : visibleDe(primero);
-      foco.focus();
+      enfocar(focoDe(primero));
       if (estado) estado.textContent = 'Revisa los campos marcados.';
     }
     return !primero;
@@ -388,9 +396,9 @@
     const d = {
       tipo: 'carga',
       ref: RAMAS[rama].ref,
-      materias: $$('input[name="materias"]:checked', form).map(c => c.value),
-      materia_otra: otra.checked ? txtOtra.value.trim() : '',
-      embalaje: el.embalaje.value
+      materias: bsMaterias.valores(),
+      materia_otra: bsMaterias.libre(),
+      embalaje: embalajeTxt()
     };
     if (rama === 'anual') Object.assign(d, {
       robo: el.robo.value,
@@ -400,7 +408,7 @@
         return { tipo: el[`u_tipo_${i}`].value, marca: el[`u_marca_${i}`].value.trim(), anio: el[`u_anio_${i}`].value.trim(),
           cantidad: Number(el[`u_cantidad_${i}`].value.trim()), monto_uf: Number(el[`u_monto_${i}`].value) };
       }),
-      monto_viaje_uf: entero(el.monto_viaje_uf.value),
+      monto_viaje_uf: maxCamion(),
       monto_anual_uf: entero(el.monto_anual_uf.value),
       vigencia_inicio: el.vigencia_inicio.value
     });
@@ -428,12 +436,12 @@
     });
   };
   // Error del servidor en un campo: se marca y se vuelve al paso donde está.
-  const GRUPOS = { materias: '#g-materias', robo: '#g-robo', tipo_persona: '#g-persona', medio: '#g-medio', frecuencia: '#g-frecuencia', ref: '#g-rama' };
+  const GRUPOS = { materias: '#g-materias', materia_otra: '#g-materias', embalaje: '#g-embalaje', robo: '#g-robo', tipo_persona: '#g-persona', medio: '#g-medio', frecuencia: '#g-frecuencia', ref: '#g-rama' };
   const campoServidor = nombre => {
     if (rama === 'contacto' && ['empresa', 'telefono'].includes(nombre)) return form.elements[`k_${nombre}`];
     if (nombre === 'nombre' && natural()) return form.elements.empresa;
     if (GRUPOS[nombre]) return $(GRUPOS[nombre], form);
-    if (nombre === 'unidades') return pasoEl('camiones');
+    if (nombre === 'unidades' || nombre === 'monto_viaje_uf') return pasoEl('camiones');
     // u_tipo_1 = segunda fila VISIBLE (el servidor numera las unidades enviadas).
     const m = /^(u_[a-z]+)_(\d)$/.exec(nombre);
     if (m) { const f = visibles()[Number(m[2])]; return f && form.elements[`${m[1]}_${f.dataset.i}`]; }
@@ -490,14 +498,13 @@
         const n = pasos.indexOf(primero.closest('.pt-paso').dataset.paso);
         if (n >= 0 && n !== actual) ir(n, false);
         marcados.forEach(el => { if (el.closest('.t-input-wrap')) marcar(el); });
-        if ($('#mas-materias', form).contains(primero)) abrirMas(true);
       }
       if (aviso) {
         $('.aviso-txt', aviso).textContent = mensaje || 'No pudimos enviar tus datos.';
         $('.aviso-wa', aviso).href = `https://wa.me/56939319546?text=${encodeURIComponent(textoWhatsApp(datos))}`;
         aviso.hidden = false;
       }
-      if (primero) (primero.tagName === 'FIELDSET' || primero.classList.contains('pt-paso') ? $('input, select', primero) : visibleDe(primero)).focus();
+      if (primero) enfocar(focoDe(primero));
       else if (aviso) aviso.focus();
       if (estado) estado.textContent = '';
       return;

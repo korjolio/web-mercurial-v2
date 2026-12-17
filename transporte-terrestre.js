@@ -48,6 +48,18 @@ const EMBALAJES = ['Atados', 'Bajo cubierta', 'Bobinas', 'Bolsas', 'Bolsas de po
     'Cajas de madera', 'Camión cerrado', 'Camión encarpado', 'Container consolidado', 'Container refrigerado', 'Fardos',
     'Full container', 'Graneles', 'Jabas', 'Pallets', 'Rollos', 'Sacos', 'Según detalle', 'Sobre camión', 'Sobre cubierta',
     'Tambores'];
+/**
+ * Embalaje (opcional). Desde el buscador del cotizador (16-12-2026) puede ser varios: los de la lista separados por
+ * «, » y a lo más un texto libre «Otro: …» (sin comas, máx. 60). Un solo valor de la lista sigue siendo válido.
+ */
+function embalajeOk(v) {
+    if (v === undefined || v === null || v === '') return true;
+    if (typeof v !== 'string' || v.length > 700) return false;
+    const partes = v.split(', ');
+    if (new Set(partes).size !== partes.length) return false;
+    const libres = partes.filter(p => !EMBALAJES.includes(p));
+    return libres.length <= 1 && libres.every(p => /^Otro: [^,;\s][^,;]{0,59}$/.test(p) && p.trim() === p);
+}
 // Unidad transportadora: unión de las listas de ANS y BCI («Furgón de carga» = «Furgón de Carga» de ANS y «Furgones» de BCI).
 const TIPOS_UNIDAD = ['Camión', 'Tractocamión', 'Acoplado', 'Rampla', 'Furgón de carga', 'Remolque', 'Semirremolque',
     'Batea', 'Semitrailer', 'Camioneta', 'Todo terreno'];
@@ -102,7 +114,7 @@ function validar(b, ahora = new Date()) {
     const otra = texto(b.materia_otra);
     if (typeof b.materia_otra !== 'undefined' && typeof b.materia_otra !== 'string' || otra.length > 160) errors.push('materia_otra');
     if (!materias.length && !otra && !errors.includes('materias')) errors.push('materias');
-    if (b.embalaje && !EMBALAJES.includes(b.embalaje)) errors.push('embalaje');
+    if (!embalajeOk(b.embalaje)) errors.push('embalaje');
     if (!['Sí', 'No'].includes(b.robo)) errors.push('robo');
     const cob = lista(b.coberturas);
     if ((b.coberturas !== undefined && !Array.isArray(b.coberturas)) || cob.some(c => !COBERTURAS.includes(c)) || new Set(cob).size !== cob.length) errors.push('coberturas');
@@ -187,6 +199,6 @@ function resumen(b) {
 }
 
 module.exports = {
-    COMPANIAS, TABLA, MATERIAS, EMBALAJES, TIPOS_UNIDAD, MONTOS_UNIDAD, COBERTURAS, TIPOS_PERSONA, MAX_UNIDADES,
+    COMPANIAS, TABLA, MATERIAS, EMBALAJES, embalajeOk, TIPOS_UNIDAD, MONTOS_UNIDAD, COBERTURAS, TIPOS_PERSONA, MAX_UNIDADES,
     clasificar, validar, resumen, uf, hoyChile, sumarMeses
 };
