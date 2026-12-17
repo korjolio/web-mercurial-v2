@@ -174,7 +174,7 @@ test('«¿Cómo aseguras hoy?»: textos en primera persona y los mismos valores 
 });
 
 test('paso 1: «Tipo de seguro de transporte» y la tarjeta de póliza anual con el texto pedido (también en /seguros/transporte)', () => {
-  const DESC = 'Si tienes camiones propios: para la carga propia o de terceros que mueven en Chile durante todo el año.';
+  const DESC = 'Para la carga propia o de terceros que mueven en Chile durante todo el año.';
   assert.match(HTML, /<b>Tipo de seguro de transporte<\/b>/);
   assert.ok(HTML.includes(`<b>Póliza anual de transporte terrestre</b><small>${DESC}</small>`));
   const TR = leer('seguro-transporte.html');
