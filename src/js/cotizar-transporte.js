@@ -300,7 +300,7 @@
     malos.forEach(i => marcar(i));
     const grupos = [];
     const exigir = (sel, ok, msg) => { const g = $(sel, form); if (!ok) { marcar(g, msg); grupos.push(g); } };
-    if (id === 'tipo') exigir('#g-rama', !!rama, 'Elige qué necesitas asegurar.');
+    if (id === 'tipo') exigir('#g-rama', !!rama, 'Elige el tipo de seguro de transporte.');
     if (id === 'carga') {
       exigir('#g-materias', hayMaterias(), RAMAS[rama].nacional ? 'Elige al menos una carga, o escribe cuál es.' : 'Elige al menos una mercadería, o escribe cuál es.');
       if (RAMAS[rama].nacional) exigir('#g-robo', form.elements.robo.value, 'Elige si necesitas cobertura de robo.');

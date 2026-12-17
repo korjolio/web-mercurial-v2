@@ -173,6 +173,16 @@ test('«¿Cómo aseguras hoy?»: textos en primera persona y los mismos valores 
   assert.doesNotMatch(HTML, />No aseguro</);
 });
 
+test('paso 1: «Tipo de seguro de transporte» y la tarjeta de póliza anual con el texto pedido (también en /seguros/transporte)', () => {
+  const DESC = 'Si tienes camiones propios: para la carga propia o de terceros que mueven en Chile durante todo el año.';
+  assert.match(HTML, /<b>Tipo de seguro de transporte<\/b>/);
+  assert.ok(HTML.includes(`<b>Póliza anual de transporte terrestre</b><small>${DESC}</small>`));
+  const TR = leer('seguro-transporte.html');
+  assert.match(TR, /<h2 id="t-cotizar">Tipo de seguro de transporte<\/h2>/);
+  assert.ok(TR.includes(`<b>Póliza anual de transporte terrestre</b><small>${DESC}</small>`));
+  for (const t of [HTML, JS, TR]) assert.doesNotMatch(t, /¿Qué necesitas asegurar\?|Elige qué necesitas asegurar\./);
+});
+
 /* ---------- Validación por rama ---------- */
 
 test('viaje específico: válido, y rechaza regiones, fechas, vehículo y montos fuera de lista o rango', () => {
