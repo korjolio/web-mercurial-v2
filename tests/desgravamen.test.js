@@ -109,4 +109,6 @@ test('la página ofrece las mismas opciones que valida el servidor y no afirma u
   assert.deepEqual(opciones('d-plazo'), lista('PLAZOS_DESGRAVAMEN'));
   assert.doesNotMatch(html, /me(%20| )rechazaron(%20| )el(%20| )seguro/);
   assert.doesNotMatch(html, /href = '\/wa\/desgravamen'/);
+  // Sin plazo de respuesta (Pepa, 21-12-2026: «quita el plazo»).
+  assert.doesNotMatch(html, /lo antes posible|horas hábiles|el mismo día|de inmediato/i);
 });
