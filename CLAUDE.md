@@ -45,8 +45,8 @@ Después conviene `git pull` en el checkout principal del Mac para que no quede 
 | `/consultas-y-reclamos` | `consultas.html` | Formulario de consultas y reclamos → correo. **WhatsApp obligatorio** (celular chileno, mismo criterio que el motor; desde el 02-12-2026). Responde «por WhatsApp o al correo que nos dejaste». Indexable (en `sitemap.xml`). `/#consultas` redirige aquí. |
 | `/politica-privacidad` | `privacidad.html` | Requerida por Meta/WhatsApp Business API. `/privacidad` y `/privacidad.html` redirigen 301 aquí. |
 | `/terminos` | `terminos.html` | Indexable (en `sitemap.xml`). `/terminos.html` redirige 301 aquí. |
-| `/llms.txt` | `llms.txt` | Resumen del sitio para asistentes de IA (formato de llmstxt.org). Solo dice lo que ya está en alguna página, salvo el aviso de preexistencias en desgravamen; al publicar o retirar una página, sumar o quitar su línea. `/ai.txt` se retiró el 21-12-2026 y redirige 301 aquí. Lo vigila `tests/llms.test.js`. |
 | Cualquier ruta inexistente | `404.html` | `noindex`, responde 404. Carga `consent.js` y GTM, para medir los enlaces rotos. |
+| `/llms.txt` | `llms.txt` | Resumen del sitio para asistentes de IA (formato de llmstxt.org). Solo dice lo que ya está en alguna página, salvo el aviso de preexistencias en desgravamen; al publicar o retirar una página, sumar o quitar su línea. `/ai.txt` se retiró el 21-12-2026 y redirige 301 aquí. Lo vigila `tests/llms.test.js`. |
 | `www.mercurial.cl/*` | — | 301 a `https://mercurial.cl` con la misma ruta y query (desde el 21-12-2026). Solo GET/HEAD y fuera de `/api/`. Railway y Cloudflare deben seguir atendiendo los dos dominios; no crear ahí una redirección de `mercurial.cl` a `www` (haría un bucle). |
 | Rutas con mayúsculas o barra final | — | 301 a la ruta en minúsculas y sin barra final, conservando la query (`/Consultas-y-Reclamos`, `/terminos/`). Solo rutas sin extensión y fuera de `/api/`. |
 

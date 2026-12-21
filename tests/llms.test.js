@@ -42,6 +42,7 @@ test('título y descripción: únicos por página e iguales en Google y en redes
     assert.ok(titulo && desc, f);
     assert.equal(dato(/<meta property="og:title" content="([^"]+)">/), titulo, f);
     assert.equal(dato(/<meta property="og:description" content="([^"]+)">/), desc, f);
+    assert.ok(titulo.length <= 65 && desc.length <= 175, `${f}: título de ${titulo.length} o descripción de ${desc.length} caracteres`);
     assert.ok(!vistos.has(titulo) && !vistos.has(desc), `${f}: título o descripción repetidos`);
     vistos.add(titulo).add(desc);
   }
