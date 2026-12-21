@@ -36,7 +36,7 @@ const FORMULARIOS = {
   barra: { tipo: 'cotizacion', seguro: 'Flotas', empresa: 'Prueba SpA' },
   carga: { tipo: 'carga', empresa: 'Prueba SpA', nombre: 'Prueba Automática', operacion: 'Importo', embarques: '1 a 5', valor: 'Hasta US$20.000', asegura_hoy: 'No aseguro' },
   auto: { tipo: 'auto', nombre: 'Prueba Automática', rut: '11.111.111-1', comuna: 'Providencia', correo: 'prueba@example.com', patente: 'ABCD12' },
-  desgravamen: { tipo: 'desgravamen', nombre: 'Prueba Automática', situacion: 'Compra con crédito hipotecario nuevo', rechazo: 'Sí, me lo rechazaron', banco: 'Santander', capital: 'Desde UF 2.000' },
+  desgravamen: { tipo: 'desgravamen', nombre: 'Prueba Automática', situacion: 'Compra con crédito hipotecario nuevo', rechazo: 'Sí, me lo rechazaron', banco: 'Santander', capital: 'Desde UF 2.000', edad: '18 a 55 años', plazo_credito: '20 años' },
   consulta: { tipo: 'consulta', nombre: 'Prueba Automática', correo: 'prueba@example.com', mensaje: 'Consulta de prueba.' }
 };
 

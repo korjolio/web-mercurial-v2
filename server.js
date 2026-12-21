@@ -181,9 +181,10 @@ app.get('/seguro-auto/preguntas-frecuentes', (req, res) => res.sendFile('pregunt
 app.get('/desgravamen-rechazado', (req, res) => res.sendFile('desgravamen.html', { root: __dirname }));
 
 // --- Botón final del formulario instantáneo de Meta: Meta no acepta enlaces wa.me, así que pasa por aquí.
-// El texto lleva "DH-META" para que la automatización de Chatwoot etiquete la conversación.
+// El texto lleva "DH-META" para reconocer la campaña. Solo lo usa ese formulario: la página enlaza a wa.me directo, así
+// no marca como campaña a quien llegó por otra vía. No afirma el rechazo: el visitante cuenta su caso.
 app.get('/wa/desgravamen', (req, res) => res.redirect(302, 'https://wa.me/56934364934?text=' +
-    encodeURIComponent('Hola, me rechazaron el seguro de desgravamen y quiero consultar por una alternativa (ref: DH-META)')));
+    encodeURIComponent('Hola Mercurial, quiero consultar por el seguro de desgravamen (ref: DH-META)')));
 
 // --- Consultas y reclamos de clientes (formulario → correo) ---
 app.get('/consultas-y-reclamos', (req, res) => res.sendFile('consultas.html', { root: __dirname }));
@@ -379,7 +380,9 @@ function etiquetasKommo(b, otroRamo, fuente) {
     const sub = b.tipo === 'certificado' ? 'certificado' : b.tipo === 'carga' && typeof b.ref === 'string' ? b.ref : '';
     // Campaña de Meta de desgravamen (lista blanca), como antes en el motor.
     const campana = b.tipo === 'desgravamen' && b.ref === 'DH-META' ? 'dh-meta' : '';
-    return ['web', ramo, sub, campana, fuente].filter(Boolean);
+    // Desgravamen que no cumple los requisitos: el lead se guarda igual, separado con esta etiqueta.
+    const alcance = b.tipo === 'desgravamen' && fueraDeAlcanceDesgravamen(b) ? 'fuera-de-alcance' : '';
+    return ['web', ramo, sub, campana, alcance, fuente].filter(Boolean);
 }
 
 const SEGUROS_CONTACTO = ['Flotas', 'Transporte', 'Incendio', 'Responsabilidad civil', 'Colectivo de salud', 'Condominio', 'Otro'];
@@ -425,14 +428,26 @@ const FUENTES_CARGA = ['Google (búsqueda)', 'Google (respuesta de IA)', 'ChatGP
 // Situación del crédito en el formulario de desgravamen (sin datos de salud).
 const SITUACIONES_CREDITO = ['Compra con crédito hipotecario nuevo', 'Refinanciamiento o portabilidad', 'Cambiar solo el seguro, sin refinanciar', 'Cobrar o reclamar un seguro'];
 const RECHAZOS_DESGRAVAMEN = ['Sí, me lo rechazaron', 'Todavía no lo solicito', 'No, me lo aprobaron'];
-// Banco donde quedará el crédito (en un refinanciamiento puede ser el mismo banco).
+// Banco donde rechazaron el seguro. Pepa, 21-12-2026: es únicamente para desgravámenes hipotecarios rechazados en estos bancos.
 const BANCOS_DESGRAVAMEN = ['Santander', 'Banco de Chile', 'Itaú', 'BancoEstado', 'Banco Internacional', 'Consorcio', 'Otro'];
 // Capital asegurado = monto del crédito (confirmado por Pepa); mínimo UF 2.000 según la ficha. "No lo sé" pasa a revisión humana.
 const CAPITALES_DESGRAVAMEN = ['Menos de UF 2.000', 'Desde UF 2.000', 'No lo sé, necesito orientación'];
-// Casos válidos pero fuera del alcance: no se envían como lead.
-const fueraDeAlcanceDesgravamen = b =>
-    ['Cambiar solo el seguro, sin refinanciar', 'Cobrar o reclamar un seguro'].includes(b.situacion)
-    || b.rechazo !== 'Sí, me lo rechazaron' || b.banco === 'Otro' || b.capital === 'Menos de UF 2.000';
+// Tramo de edad y plazo del crédito, según los rangos de ingreso de la presentación de la compañía (21-12-2026): 18 a 70
+// años con plazo de 10, 15 o 20; hasta 60 con 25; hasta 55 con 30. "Otro plazo" y "No lo sé" pasan a revisión humana.
+const EDADES_DESGRAVAMEN = ['18 a 55 años', '56 a 60 años', '61 a 70 años', '71 años o más'];
+const PLAZOS_DESGRAVAMEN = ['10 años', '15 años', '20 años', '25 años', '30 años', 'Otro plazo', 'No lo sé, necesito orientación'];
+// Casos fuera del alcance: se reciben igual (Kommo con la etiqueta «fuera-de-alcance» y correo), pero no cuentan como
+// Lead en Meta. Devuelve los motivos; vacío = dentro del alcance. Misma regla que el aviso de desgravamen.html.
+const motivosFueraDesgravamen = b => [
+    ['Cambiar solo el seguro, sin refinanciar', 'Cobrar o reclamar un seguro'].includes(b.situacion) && 'no es compra ni refinanciamiento',
+    b.rechazo !== 'Sí, me lo rechazaron' && 'sin rechazo previo',
+    b.banco === 'Otro' && 'banco no indicado',
+    b.capital === 'Menos de UF 2.000' && 'crédito menor a UF 2.000',
+    b.edad === '71 años o más' && 'mayor de 70 años',
+    ((b.edad === '56 a 60 años' && b.plazo_credito === '30 años')
+        || (b.edad === '61 a 70 años' && ['25 años', '30 años'].includes(b.plazo_credito))) && 'plazo mayor al permitido para su edad'
+].filter(Boolean);
+const fueraDeAlcanceDesgravamen = b => motivosFueraDesgravamen(b).length > 0;
 
 // Límite simple por IP para frenar envíos automáticos (5 por 10 minutos).
 const contactoPorIp = new Map();
@@ -591,6 +606,9 @@ function validarContacto(b) {
         if (!RECHAZOS_DESGRAVAMEN.includes(b.rechazo)) errors.push('rechazo');
         if (!BANCOS_DESGRAVAMEN.includes(b.banco)) errors.push('banco');
         if (!CAPITALES_DESGRAVAMEN.includes(b.capital)) errors.push('capital');
+        // La página los exige. Sin el campo (pestaña abierta desde antes del 21-12-2026) el lead no se pierde.
+        if (b.edad !== undefined && !EDADES_DESGRAVAMEN.includes(b.edad)) errors.push('edad');
+        if (b.plazo_credito !== undefined && !PLAZOS_DESGRAVAMEN.includes(b.plazo_credito)) errors.push('plazo_credito');
     } else {
         if (!txt(b.nombre, 120)) errors.push('nombre');
         if (!correoOk(b.correo)) errors.push('correo');
@@ -663,9 +681,7 @@ async function procesarContacto(req, b, at) {
     if (errors.length) {
         return respuesta(400, { success: false, message: 'Hay datos incompletos o inválidos. Revisa el formulario.', fields: errors });
     }
-    if (b.tipo === 'desgravamen' && fueraDeAlcanceDesgravamen(b)) {
-        return respuesta(422, { success: false, message: 'Esta alternativa es para compras o refinanciamientos con el seguro de desgravamen rechazado, en los bancos indicados y con un crédito desde UF 2.000.' });
-    }
+    const motivosFuera = b.tipo === 'desgravamen' ? motivosFueraDesgravamen(b) : [];
     // El límite por IP va después de validar: un envío con error no gasta el cupo (antes, 5 errores dejaban fuera
     // el 6.º envío válido, y con IP compartida en redes móviles el cupo es de varias personas).
     if (!contactoPermitido(ipCliente(req))) {
@@ -706,7 +722,7 @@ async function procesarContacto(req, b, at) {
             ? `[Web] ${polizaAnual ? 'Póliza anual de transporte' : 'Seguro de carga'} (${b.operacion}, ${b.embarques} embarques/año) · ${enLinea(b.empresa)}`
         : b.tipo === 'certificado'
             ? `[Web] Certificado de carga – ${b.operacion}, US$${numCl(valorUsd(b.valor_mercaderia))} · ${enLinea(b.empresa)}`
-            : `[Web] ${tipo} · ${enLinea(b.nombre)}`;
+            : `[Web] ${tipo}${motivosFuera.length ? ' (fuera de alcance)' : ''} · ${enLinea(b.nombre)}`;
     const lineas = [
         `Tipo: ${tipo}`,
         b.seguro && `Seguro: ${b.seguro}`,
@@ -720,11 +736,14 @@ async function procesarContacto(req, b, at) {
         b.tipo === 'auto' && (b.auto_nuevo === 'si'
             ? `Auto nuevo 0 km (sin patente): ${autoNuevoTxt(b)}`
             : `Patente: ${patenteLimpia(b.patente)}`),
-        b.banco && `Banco: ${limpio(b.banco)}`,
+        b.banco && `Banco donde lo rechazaron: ${limpio(b.banco)}`,
         b.situacion && `Para qué necesita el seguro: ${b.situacion}`,
         // Referencia fija de la campaña de Meta (lista blanca); cualquier otro valor se ignora.
         b.tipo === 'desgravamen' && b.ref === 'DH-META' && 'Procedencia: anuncio de Meta, formulario V2 (ref: DH-META)',
         b.rechazo && `¿Rechazo previo?: ${b.rechazo}`,
+        b.tipo === 'desgravamen' && `Tramo de edad: ${b.edad || 'no indicado'}`,
+        b.tipo === 'desgravamen' && `Plazo del crédito: ${b.plazo_credito || 'no indicado'}${/^(Otro|No lo sé)/.test(b.plazo_credito || '') ? ' (revisión humana)' : ''}`,
+        motivosFuera.length && `Fuera de alcance: ${motivosFuera.join(', ')}`,
         esCarga && !ter && `Operación: ${b.operacion}`,
         esCarga && `Procedencia: ${procedenciaCarga}`,
         b.tipo === 'certificado' && `Mercadería: ${limpio(b.mercaderia)}`,
@@ -799,10 +818,11 @@ async function procesarContacto(req, b, at) {
         //   lo explica (decisión de Pepa, nov 2026; carga desde el 19-nov).
         // - El resto (cotizaciones de cada ramo, consultas, desgravamen): solo con consentimiento de cookies, que el
         //   navegador indica mandando meta_event_id (sin consentimiento newEventId() no devuelve nada).
+        // - Desgravamen fuera de alcance: nunca (no es una conversión calificada; sitio.js tampoco lo mide).
         // El event_id es el id de envío (el mismo en el píxel y en cada reintento): Meta deduplica.
         const siempreMeta = b.tipo === 'auto' || esCarga;
         const conConsentimiento = metaEventIdValido(b.meta_event_id);
-        if (b.tipo !== 'reclamo' && (siempreMeta || conConsentimiento)) {
+        if (b.tipo !== 'reclamo' && !motivosFuera.length && (siempreMeta || conConsentimiento)) {
             const partes = limpio(b.nombre).split(/\s+/);
             const clic = atribucion.clicMeta(at);
             enviarEventoMeta(req, {
@@ -818,6 +838,7 @@ async function procesarContacto(req, b, at) {
         }
         // Póliza anual terrestre: la página muestra un mensaje distinto si se cotiza en línea o va a suscripción.
         // Las otras ramas del cotizador no se clasifican para el visitante.
+        if (motivosFuera.length) return respuesta(200, { success: true, fuera_de_alcance: true });
         return respuesta(200, polizaAnual ? { success: true, clasificacion: ter.clasificacion } : { success: true });
     } catch (error) {
         // Sin datos personales en el log: solo el tipo y el código del error.

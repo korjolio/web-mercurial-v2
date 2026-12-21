@@ -172,6 +172,9 @@ test('campos por formulario: auto, desgravamen, genérico, consulta y certificad
   assert.deepEqual(mandados(camposContacto({ tipo: 'desgravamen', situacion: 'Refinanciamiento o portabilidad', rechazo: 'Sí, me lo rechazaron', banco: 'Itaú', capital: 'Desde UF 2.000' },
     { ramo: 'desgravamen', fueraDeAlcance: false })),
   { ramo: RAMO('Desgravamen'), motivo: 'Refinanciamiento o portabilidad', rechazo_previo: 'Sí, me lo rechazaron', banco: 'Itaú', monto: 'Desde UF 2.000' });
+  // Edad y plazo (PR 28) llegan a su campo, y el caso fuera de alcance marca la casilla.
+  const conEdad = mandados(camposContacto({ tipo: 'desgravamen', edad: '61 a 70 años', plazo_credito: '30 años' }, { ramo: 'desgravamen', fueraDeAlcance: true }));
+  assert.deepEqual(conEdad, { ramo: RAMO('Desgravamen'), edad: '61 a 70 años', plazo_credito: '30 años', fuera_de_alcance: true });
   // Claves que el servidor todavía no valida: no se mandan aunque vengan.
   assert.deepEqual(mandados(camposContacto({ tipo: 'cotizacion', seguro: 'Otro', motivo: 'x', actividad: 'y' }, { ramo: 'otro' })), { ramo: RAMO('Otro') });
   assert.deepEqual(mandados(camposContacto({ tipo: 'consulta' }, { ramo: 'consulta' })), { motivo: 'Consulta' });
@@ -324,6 +327,10 @@ test('esRepetido: otra patente, ruta o RUT es otra cotización; transporte solo 
   assert.equal(rep({ ramo: 'Incendio', direccion: 'Uno 1' }, { ramo: 'Incendio', direccion: 'Dos 2' }), false);
   // Corregir una respuesta que no identifica lo asegurado sigue siendo el mismo envío.
   assert.equal(rep({ ramo: 'Desgravamen', banco: 'Itaú' }, { ramo: 'Desgravamen', banco: 'Santander' }), true);
+  // Si cambia si califica, es otro lead: quien ahora califica no puede quedar dentro de uno «fuera de alcance».
+  assert.equal(rep({ ramo: 'Desgravamen', fuera_de_alcance: false }, { ramo: 'Desgravamen', fuera_de_alcance: true }), false);
+  assert.equal(rep({ ramo: 'Desgravamen', fuera_de_alcance: true }, { ramo: 'Desgravamen' }), false);
+  assert.equal(rep({ ramo: 'Desgravamen', fuera_de_alcance: true }, { ramo: 'Desgravamen', fuera_de_alcance: true }), true);
   const hoy = { created_at: AHORA_S - 3600 };
   assert.equal(rep({ ramo: 'Transporte', origen: 'Chile' }, { ramo: 'Transporte', origen: 'Chile' }), false);
   assert.equal(rep({ ramo: 'Transporte', origen: 'Chile' }, { ramo: 'Transporte', origen: 'Chile' }, hoy), true);

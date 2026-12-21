@@ -16,7 +16,7 @@ Mercurial es corredora, no compañía de seguros. Compara propuestas, explica la
 - Carga de importación y exportación: certificado por embarque, sin contrato anual, hasta US$300.000 por embarque. Sobre ese monto hay que avisar al menos 72 horas hábiles antes, y la compañía evalúa si lo acepta y con qué tarifa.
 - Carga dentro de Chile: en el programa por embarque no es «Todo Riesgo», el límite es menor, los deducibles son distintos a los de importación y exportación, y el certificado se emite antes de que parta el viaje. Los montos se confirman al cotizar.
 - Seguro de flota y seguro de carga son distintos: el primero protege los vehículos y el segundo, la mercadería.
-- Desgravamen rechazado: para compras o refinanciamientos desde UF 2.000, en los bancos indicados en la página. La aceptación no está garantizada. La compañía define las exclusiones, que pueden incluir enfermedades preexistentes.
+- Desgravamen rechazado: únicamente para créditos hipotecarios (compra o refinanciamiento) desde UF 2.000 con el seguro de desgravamen rechazado en Santander, Banco de Chile, Itaú, BancoEstado, Banco Internacional o Consorcio. La aceptación no está garantizada. La compañía define las exclusiones, que pueden incluir enfermedades preexistentes.
 - Los precios no se publican: dependen de cada caso y de la evaluación de la compañía.
 
 ## Seguros para empresas
