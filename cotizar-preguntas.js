@@ -1,4 +1,4 @@
-// Preguntas de los formularios por pasos de flotas, responsabilidad civil, obras y seguros para el equipo (21-12-2026).
+// Preguntas de los formularios por pasos de flotas, responsabilidad civil, obras y colectivos (21-12-2026).
 // Listas cerradas, validación y resumen. Archivo de servidor, no público (BLOCKED_STATIC_FILES en server.js). En las
 // páginas lo maneja src/js/cotizar-pasos.js; tests/cotizar-pasos.test.js vigila que los valores de los HTML sean estos.
 //
@@ -41,7 +41,7 @@ const TIPOS_VEHICULOS = ['Autos y camionetas', 'Camiones y pesados', 'Ambos'];
 const USOS_ESPECIALES = ['Arriendo', 'Pasajeros', 'Combustibles o residuos'];
 const USOS = ['Uso propio de la empresa', 'Carga de terceros', ...USOS_ESPECIALES, 'Otro uso'];
 const MOTIVOS_RC = ['Contrato o licitación', 'Proteger la operación', 'Obra', 'Evento', 'Comunidad o edificio', 'No lo sé'];
-const SEGUROS_EQUIPO = ['Salud', 'Vida', 'Dental', 'Accidentes personales', 'Protección financiera'];
+const SEGUROS_COLECTIVOS = ['Salud', 'Vida', 'Dental', 'Accidentes personales', 'Protección financiera'];
 // Obras (todo riesgo construcción). Una obra sobre UF 40.000 (tope del folleto TRC de Zurich) se recibe igual y se avisa.
 const TIPOS_OBRA = ['Edificio', 'Casa o condominio', 'Galpón o bodega', 'Oficina o local', 'Camino u obra vial', 'Ampliación o remodelación', 'Otra'];
 const EXIGE_RC = ['Mandante', 'No la exigen', 'No lo sé'];
@@ -78,7 +78,7 @@ const PREGUNTAS = {
         { clave: 'monto_rc', rotulo: 'Monto de responsabilidad civil exigido', ok: montoUf, si: b => b.quien_exige === 'Mandante' }
     ],
     'Colectivo de salud': [
-        { clave: 'seguros_busca', rotulo: 'Qué seguros busca', ok: varios(SEGUROS_EQUIPO) },
+        { clave: 'seguros_busca', rotulo: 'Qué seguros busca', ok: varios(SEGUROS_COLECTIVOS) },
         { clave: 'trabajadores', rotulo: 'Número de trabajadores', ok: uno(TRABAJADORES) },
         ACTIVIDAD,
         ...ACTUAL
@@ -149,11 +149,11 @@ function lineas(b) {
     return l;
 }
 
-/** Nombre del seguro en el asunto y en el título del lead: quien solo busca vida o accidentes no queda como «salud». */
+/** Nombre del seguro en el asunto y en el título del lead. El de colectivos lo eligió Pepa (21-12-2026). */
 function nombreSeguro(b) {
     const busca = b.seguro === 'Colectivo de salud' && Array.isArray(b.seguros_busca) ? b.seguros_busca : [];
-    return busca.length && !busca.includes('Salud') ? `Seguros para el equipo (${busca.join(', ')})` : b.seguro;
+    return busca.length ? `Colectivos, Salud y Vida (${busca.join(', ')})` : b.seguro;
 }
 
-module.exports = { PREGUNTAS, CLAVES, MESES, SEGURO_ACTUAL, VEHICULOS, TIPOS_VEHICULOS, USOS, USOS_ESPECIALES, MOTIVOS_RC, TIPOS_OBRA, EXIGE_RC, SEGUROS_EQUIPO, TRABAJADORES,
+module.exports = { PREGUNTAS, CLAVES, MESES, SEGURO_ACTUAL, VEHICULOS, TIPOS_VEHICULOS, USOS, USOS_ESPECIALES, MOTIVOS_RC, TIPOS_OBRA, EXIGE_RC, SEGUROS_COLECTIVOS, TRABAJADORES,
     conRespuestas, validar, normalizar, lineas, nombreSeguro };

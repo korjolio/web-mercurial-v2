@@ -93,6 +93,7 @@ const RUTA_LIMPIA = {
     'consultas.html': '/consultas-y-reclamos',
     'privacidad.html': '/politica-privacidad',
     'terminos.html': '/terminos',
+    'quienes-somos.html': '/quienes-somos',
     'seguro-auto.html': '/seguro-auto',
     'seguro-responsabilidad-civil.html': '/seguros/responsabilidad-civil',
     'seguro-obras.html': '/seguros/construccion',
@@ -182,6 +183,9 @@ app.get('/privacidad', (req, res) => res.redirect(301, conQuery(req, '/politica-
 
 // --- Términos y condiciones ---
 app.get('/terminos', (req, res) => res.sendFile('terminos.html', { root: __dirname }));
+
+// --- Quiénes somos: datos de la empresa y registro CMF (indexable, en sitemap.xml) ---
+app.get('/quienes-somos', (req, res) => res.sendFile('quienes-somos.html', { root: __dirname }));
 
 // --- Seguro de auto para personas: página de producto (indexable) ---
 app.get('/seguro-auto', (req, res) => res.sendFile('seguro-auto.html', { root: __dirname }));
@@ -451,7 +455,7 @@ const atribucion = require('./atribucion');
 const terrestre = require('./transporte-terrestre');
 // Cotizador de transporte (/cotizar-transporte): ramas viaje específico, importación y exportación.
 const cotTransporte = require('./transporte-cotizar');
-// Formularios por pasos de flotas, responsabilidad civil, obras y seguros para el equipo.
+// Formularios por pasos de flotas, responsabilidad civil, obras y colectivos.
 const preguntas = require('./cotizar-preguntas');
 const { paginaLimpia } = atribucion;
 
@@ -473,7 +477,7 @@ function validarContacto(b) {
         // La barra de la portada pide solo seguro, empresa y teléfono; el formulario completo suma nombre y correo.
         if (!optTxt(b.nombre, 120)) errors.push('nombre');
         if (b.correo && !correoOk(b.correo)) errors.push('correo');
-        // Formularios por pasos (flotas, RC, equipo). Sin respuestas (barra de la portada) no agrega errores.
+        // Formularios por pasos (flotas, RC, colectivos). Sin respuestas (barra de la portada) no agrega errores.
         errors.push(...preguntas.validar(b));
     } else if (b.tipo === 'carga' && b.ref === 'POLIZA-ANUAL') {
         // Póliza anual de transporte terrestre (16-12-2026): carga, camiones y contratante (transporte-terrestre.js).

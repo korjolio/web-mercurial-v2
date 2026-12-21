@@ -7,7 +7,7 @@ const fs = require('node:fs');
 const net = require('node:net');
 const path = require('node:path');
 const P = require('../cotizar-preguntas');
-const { camposContacto } = require('../kommo');
+const { camposContacto, armarCampos, esRepetido, CAMPOS, RAMOS } = require('../kommo');
 
 const RAIZ = path.join(__dirname, '..');
 const leer = f => fs.readFileSync(path.join(RAIZ, f), 'utf8');
@@ -151,4 +151,20 @@ test('rechaza lo inválido y nombra el campo', async () => {
     assert.equal(r.status, 400, JSON.stringify(casos[i][0]));
     assert.deepEqual((await r.json()).fields, [casos[i][1]], JSON.stringify(casos[i][0]));
   }
+});
+
+test('envíos repetidos: la misma obra se junta y una segunda obra crea su propio lead', () => {
+  const existentes = Object.values(CAMPOS).map((c, i) => ({ id: i + 1, name: c.nombre, type: c.tipo, enums: (c.opciones || []).map((value, j) => ({ id: 1000 + i * 50 + j, value })) }));
+  const valores = b => armarCampos(camposContacto({ ...b, ...P.normalizar(b) }, { ramo: 'obras' }), existentes).valores;
+  const seJunta = (previa, nueva) => esRepetido({ empresa: nueva.empresa, campos: { ramo: RAMOS.obras } }, valores(nueva), existentes,
+    { id: 1, name: `Cotización Obras · ${previa.empresa}`, status_id: 1, created_at: Date.now() / 1000, custom_fields_values: valores(previa) });
+  assert.equal(seJunta(obra(), obra()), true);
+  assert.equal(seJunta(obra(), obra({ quien_exige: 'No la exigen', monto_rc: undefined })), true, 'corregir otra respuesta no la vuelve otra obra');
+  assert.equal(seJunta(obra({ monto: 'No lo sé' }), obra()), true, 'completar lo que no sabía');
+  for (const x of [{ comuna: 'Maipú' }, { actividad: 'Galpón o bodega' }, { monto: '30.000' }, { fecha_inicio: enDias(90) }, { fecha_termino: enDias(500) }]) {
+    assert.equal(seJunta(obra(), obra(x)), false, JSON.stringify(x));
+  }
+  // Primero la barra de la portada (sin respuestas) y después el formulario: es el mismo cliente completando sus datos.
+  const portada = { tipo: 'cotizacion', seguro: 'Obras', empresa: obra().empresa, telefono: obra().telefono };
+  assert.equal(seJunta(portada, obra()), true);
 });

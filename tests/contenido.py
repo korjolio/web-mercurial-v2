@@ -59,6 +59,7 @@ PAGINAS = [
     ('/desgravamen-rechazado', 'desgravamen', 1, 'desgravamen', False),
     ('/cotizar-incendio', 'cotizar-incendio', 1, 'pyme', True),
     ('/consultas-y-reclamos', 'consultas', 1, 'consulta', False),
+    ('/quienes-somos', 'quienes-somos', 0, None, False),
     ('/politica-privacidad', 'privacidad', 0, None, False),
 ]
 # Páginas donde la primera pantalla puede no tener acción (texto legal) o es el formulario mismo.
@@ -117,7 +118,7 @@ def llenar(page, tipo):
         page.fill(f'{f} [name=empresa]', EMPRESA)
         page.fill(f'{f} [name=telefono]', TEL)
     elif tipo == 'pasos':
-        # Flotas, responsabilidad civil y seguros para el equipo (src/js/cotizar-pasos.js): la primera opción de cada pregunta.
+        # Flotas, responsabilidad civil y colectivos (src/js/cotizar-pasos.js): la primera opción de cada pregunta.
         for g in page.locator(f'{f} fieldset[data-pregunta]').all():
             g.locator('input[type=radio], input[type=checkbox]').first.check(force=True)
         if page.locator(f'{f} [name=mes_vencimiento]').count():
