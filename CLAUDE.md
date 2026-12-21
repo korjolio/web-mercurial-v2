@@ -46,6 +46,7 @@ Después conviene `git pull` en el checkout principal del Mac para que no quede 
 | `/politica-privacidad` | `privacidad.html` | Requerida por Meta/WhatsApp Business API. `/privacidad` y `/privacidad.html` redirigen 301 aquí. |
 | `/terminos` | `terminos.html` | Indexable (en `sitemap.xml`). `/terminos.html` redirige 301 aquí. |
 | Cualquier ruta inexistente | `404.html` | `noindex`, responde 404. Carga `consent.js` y GTM, para medir los enlaces rotos. |
+| `www.mercurial.cl/*` | — | 301 a `https://mercurial.cl` con la misma ruta y query (desde el 21-12-2026). Solo GET/HEAD y fuera de `/api/`. Railway y Cloudflare deben seguir atendiendo los dos dominios; no crear ahí una redirección de `mercurial.cl` a `www` (haría un bucle). |
 | Rutas con mayúsculas o barra final | — | 301 a la ruta en minúsculas y sin barra final, conservando la query (`/Consultas-y-Reclamos`, `/terminos/`). Solo rutas sin extensión y fuera de `/api/`. |
 
 `server.js` sirve **todo el directorio** con `express.static(__dirname)`. Cualquier archivo interno que no deba quedar público debe listarse en `BLOCKED_STATIC_FILES` (hoy: `server.js`, `atribucion.js`, `kommo.js`, `transporte-terrestre.js`, `transporte-cotizar.js`, `package.json`, `package-lock.json`, `CLAUDE.md`, `PRODUCT.md`, `.env*`). Los dotfiles, `node_modules/`, `docs/`, `tests/`, `qa/` (capturas y scripts de QA) e `instagram/` ya están bloqueados por el middleware (sin distinguir mayúsculas).
