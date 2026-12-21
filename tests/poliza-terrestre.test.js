@@ -188,6 +188,7 @@ test.before(async () => {
   const puerto = await puertoLibre();
   kommoFalso = http.createServer((req, res) => {
     let b = ''; req.on('data', c => { b += c; }); req.on('end', () => {
+      if (req.method === 'GET') { res.writeHead(200, { 'content-type': 'application/json' }); return res.end('{}'); } // campos del lead: ninguno
       recibidos.push({ auth: req.headers.authorization, url: req.url, cuerpo: JSON.parse(b || '{}') });
       const lead = req.url === '/api/v4/leads/complex';
       res.writeHead(lead ? kommoRespuesta : 200, { 'content-type': 'application/json' });

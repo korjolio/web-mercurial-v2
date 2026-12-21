@@ -52,6 +52,7 @@ test.before(async () => {
   const puerto = await puertoLibre();
   kommoFalso = http.createServer((req, res) => {
     let b = ''; req.on('data', c => { b += c; }); req.on('end', () => {
+      if (req.method === 'GET') { res.writeHead(200, { 'content-type': 'application/json' }); return res.end('{}'); } // campos del lead: ninguno
       recibidosKommo.push({ url: req.url, cuerpo: JSON.parse(b || '{}') });
       res.writeHead(400, { 'content-type': 'application/problem+json' });
       res.end(JSON.stringify({ title: 'Bad Request', status: 400 }));
@@ -81,8 +82,8 @@ test('la página de responsabilidad civil responde 200, es indexable y trae su S
   assert.equal(servicio.url, 'https://mercurial.cl/seguros/responsabilidad-civil');
   assert.equal(servicio.serviceType, 'Seguro de responsabilidad civil');
   assert.equal(ld['@graph'][3].mainEntity.length, (html.match(/<details class="pregunta">/g) || []).length, 'FAQ visible = FAQ del schema');
-  // Formulario genérico de cotización, con el seguro fijado (mismo camino que incendio, flotas…)
-  assert.match(html, /<form class="linea" data-envio="cotizacion"[^>]*>\s*<input type="hidden" name="seguro" value="Responsabilidad civil">/);
+  // Formulario por pasos con el seguro fijado (tests/cotizar-pasos.test.js); se envía por el mismo camino que las barras.
+  assert.match(html, /<form [^>]*data-envio="cotizacion" data-pasos[^>]*>\s*<input type="hidden" name="seguro" value="Responsabilidad civil">/);
   assert.match(html, /name="telefono"[^>]*required data-tipo="tel"/);
   assert.match(html, /name="sitio_web"/, 'campo trampa');
   // Créditos de la foto (obligatorios) y la foto existe
@@ -144,13 +145,13 @@ test('el endpoint del formulario de incendio sigue siendo /api/cotizaciones/pyme
   assert.match(js, /event: 'cotizacion_pyme_submit'/);
 });
 
-test('sitemap, llms.txt y ai.txt listan responsabilidad civil; nadie enlaza a /cotizar-pyme', () => {
+test('sitemap y llms.txt listan responsabilidad civil; nadie enlaza a /cotizar-pyme', () => {
   const sitemap = fs.readFileSync(path.join(RAIZ, 'sitemap.xml'), 'utf8');
   assert.match(sitemap, /<loc>https:\/\/mercurial\.cl\/seguros\/responsabilidad-civil<\/loc>/);
   assert.doesNotMatch(sitemap, /cotizar-(incendio|pyme)/, 'los formularios noindex no van al sitemap');
   // /cotizar-transporte sí es indexable (16-12-2026).
   assert.match(sitemap, /<loc>https:\/\/mercurial\.cl\/cotizar-transporte<\/loc>/);
-  for (const f of ['llms.txt', 'ai.txt']) {
+  for (const f of ['llms.txt']) {
     const t = fs.readFileSync(path.join(RAIZ, f), 'utf8');
     assert.match(t, /https:\/\/mercurial\.cl\/seguros\/responsabilidad-civil/, f);
     assert.match(t, /https:\/\/mercurial\.cl\/cotizar-incendio/, f);

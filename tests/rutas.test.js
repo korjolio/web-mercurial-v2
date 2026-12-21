@@ -47,6 +47,13 @@ test('las rutas correctas, los archivos y la API no se redirigen', async () => {
   assert.notEqual(r.status, 301);
 });
 
+test('ai.txt (retirado) redirige 301 a llms.txt', async () => {
+  const r = await fetch(sim.base + '/ai.txt', { redirect: 'manual' });
+  assert.equal(r.status, 301);
+  assert.equal(r.headers.get('location'), '/llms.txt');
+  assert.equal((await fetch(sim.base + '/llms.txt')).status, 200);
+});
+
 test('la 404 responde 404 y carga consent.js y GTM', async () => {
   const r = await fetch(sim.base + '/no-existe', { headers: { accept: 'text/html' } });
   assert.equal(r.status, 404);

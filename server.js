@@ -25,7 +25,7 @@ app.use((err, req, res, next) => {
 // Bloquear acceso público a archivos internos del servidor antes de servir estáticos.
 // express.static(__dirname) sirve TODO el directorio por defecto (incluído él mismo), así
 // que cualquier archivo que no sea un asset público debe listarse acá explícitamente.
-const BLOCKED_STATIC_FILES = new Set(['server.js', 'package.json', 'package-lock.json', 'claude.md', 'product.md', 'skills-lock.json', 'atribucion.js', 'transporte-terrestre.js', 'transporte-cotizar.js', 'kommo.js']);
+const BLOCKED_STATIC_FILES = new Set(['server.js', 'package.json', 'package-lock.json', 'claude.md', 'product.md', 'skills-lock.json', 'atribucion.js', 'transporte-terrestre.js', 'transporte-cotizar.js', 'cotizar-preguntas.js', 'kommo.js']);
 app.use((req, res, next) => {
     let requestedPath;
     try {
@@ -92,6 +92,7 @@ const RUTA_LIMPIA = {
     'consultas.html': '/consultas-y-reclamos',
     'privacidad.html': '/politica-privacidad',
     'terminos.html': '/terminos',
+    'quienes-somos.html': '/quienes-somos',
     'seguro-auto.html': '/seguro-auto',
     'seguro-responsabilidad-civil.html': '/seguros/responsabilidad-civil',
     'cotizar-incendio.html': '/cotizar-incendio',
@@ -142,6 +143,8 @@ app.get(['/condominio', '/condominio.html'], (req, res) => res.redirect(301, con
 app.get(['/transporte', '/transporte.html'], (req, res) => res.redirect(301, conQuery(req, '/seguros/transporte')));
 // Seguro de mascotas: retirado del sitio el 30-11-2026 (no hay página de personas, va a la portada).
 app.get(['/seguro-mascotas', '/mascotas', '/mascotas.html'], (req, res) => res.redirect(301, conQuery(req, '/')));
+// ai.txt se retiró el 21-12-2026: repetía el contenido de llms.txt, que queda como único archivo para asistentes de IA.
+app.get('/ai.txt', (req, res) => res.redirect(301, '/llms.txt'));
 
 // --- Páginas de cada seguro (sitio nuevo, octubre 2026) ---
 app.get('/seguros/flotas', (req, res) => res.sendFile('seguro-flotas.html', { root: __dirname }));
@@ -187,6 +190,9 @@ app.get('/privacidad', (req, res) => res.redirect(301, conQuery(req, '/politica-
 
 // --- Términos y condiciones ---
 app.get('/terminos', (req, res) => res.sendFile('terminos.html', { root: __dirname }));
+
+// --- Quiénes somos: datos de la empresa y registro CMF (indexable, en sitemap.xml) ---
+app.get('/quienes-somos', (req, res) => res.sendFile('quienes-somos.html', { root: __dirname }));
 
 // --- Seguro de auto para personas: página de producto (indexable) ---
 app.get('/seguro-auto', (req, res) => res.sendFile('seguro-auto.html', { root: __dirname }));
@@ -343,7 +349,8 @@ if (!mailer) {
 // Leads web → Kommo (kommo.js), desde el 21-12-2026 el destino de todos los leads (Pepa: «manda todos los leads a
 // Kommo»). Se quitaron el motor de leads (motor.js) y Chatwoot (chatwoot.js): Chatwoot ya no existe.
 // Sin KOMMO_SUBDOMINIO/KOMMO_TOKEN los leads siguen solo por correo; si Kommo falla, sale el correo de respaldo.
-const kommo = require('./kommo.js').crearKommo();
+const { crearKommo, camposContacto, camposPyme } = require('./kommo.js');
+const kommo = crearKommo();
 if (!kommo.configurado && !kommo.dryRun) {
     console.warn('[AVISO] KOMMO_SUBDOMINIO/KOMMO_TOKEN no definidas: los leads web van solo por correo.');
 }
@@ -456,6 +463,8 @@ const atribucion = require('./atribucion');
 const terrestre = require('./transporte-terrestre');
 // Cotizador de transporte (/cotizar-transporte): ramas viaje específico, importación y exportación.
 const cotTransporte = require('./transporte-cotizar');
+// Formularios por pasos de flotas, responsabilidad civil y colectivos.
+const preguntas = require('./cotizar-preguntas');
 const { paginaLimpia } = atribucion;
 
 // Celular chileno: 9 dígitos que parten con 9, con o sin 56. Todos los formularios lo exigen (QA 15-12-2026), porque
@@ -476,6 +485,8 @@ function validarContacto(b) {
         // La barra de la portada pide solo seguro, empresa y teléfono; el formulario completo suma nombre y correo.
         if (!optTxt(b.nombre, 120)) errors.push('nombre');
         if (b.correo && !correoOk(b.correo)) errors.push('correo');
+        // Formularios por pasos (flotas, RC, colectivos). Sin respuestas (barra de la portada) no agrega errores.
+        errors.push(...preguntas.validar(b));
     } else if (b.tipo === 'carga' && b.ref === 'POLIZA-ANUAL') {
         // Póliza anual de transporte terrestre (16-12-2026): carga, camiones y contratante (transporte-terrestre.js).
         if (!txt(b.empresa, 160)) errors.push('empresa');
@@ -627,6 +638,9 @@ async function procesarContacto(req, b, at) {
         return respuesta(429, { success: false, message: 'Recibimos varios envíos seguidos. Espera unos minutos.' });
     }
 
+    // Respuestas de los formularios por pasos, ya validadas: monto con su unidad y textos en una línea.
+    Object.assign(b, preguntas.normalizar(b));
+
     // Cotizador de transporte: ref de la rama (lista blanca). POLIZA-ANUAL viene también de la página vieja en caché.
     const rama = b.tipo === 'carga' && cotTransporte.RAMAS[b.ref] ? cotTransporte.RAMAS[b.ref] : null;
     const tipo = rama ? 'Seguro de transporte' : TIPOS_CONTACTO[b.tipo];
@@ -646,7 +660,7 @@ async function procesarContacto(req, b, at) {
     // El asunto lleva texto del visitante: sin saltos de línea ni caracteres de control.
     const enLinea = v => limpio(v).replace(/[\u0000-\u001f\u007f]+/g, ' ').slice(0, 120);
     const asunto = b.tipo === 'cotizacion'
-        ? `[Web] Cotización ${b.seguro} · ${enLinea(b.empresa)}`
+        ? `[Web] Cotización ${preguntas.nombreSeguro(b)} · ${enLinea(b.empresa)}`
         : ter
             ? `[Web] ${rama.titulo} (${ter.etiqueta}) · ${enLinea(b.empresa)}`
         : b.tipo === 'carga'
@@ -663,6 +677,7 @@ async function procesarContacto(req, b, at) {
         b.tipo === 'auto' && `Comuna: ${comunaOficial(b.comuna)}`,
         b.correo && `Correo: ${limpio(b.correo)}`,
         b.telefono && `Teléfono: ${limpio(b.telefono)}`,
+        ...preguntas.lineas(b),
         b.tipo === 'auto' && (b.auto_nuevo === 'si'
             ? `Auto nuevo 0 km (sin patente): ${autoNuevoTxt(b)}`
             : `Patente: ${patenteLimpia(b.patente)}`),
@@ -707,6 +722,15 @@ async function procesarContacto(req, b, at) {
             correo: limpio(b.correo),
             empresa: limpio(b.empresa),
             etiquetas: etiquetasKommo(b, otroRamo, origen.arriba.fuente),
+            // Respuestas como campos propios del lead (kommo.js, CAMPOS); la nota lleva todo igual.
+            campos: camposContacto(b, {
+                ramo: esCarga ? 'transporte' : b.tipo === 'auto' ? 'auto' : otroRamo,
+                ter,
+                rut: (b.tipo === 'auto' || (ter && b.rut)) ? rutConFormato(b.rut) : '',
+                comuna: b.tipo === 'auto' ? comunaOficial(b.comuna) : '',
+                vehiculo: b.tipo !== 'auto' ? '' : b.auto_nuevo === 'si' ? `${autoNuevoTxt(b)} (0 km)` : patenteLimpia(b.patente),
+                fueraDeAlcance: b.tipo === 'desgravamen' && fueraDeAlcanceDesgravamen(b)
+            }),
             nota: lineas.join('\n')
         })).enviado : false;
         // Auto con el lead en Kommo: el correo sobra (igual que antes con el motor). El resto manda siempre el correo,
@@ -906,6 +930,7 @@ app.post('/api/cotizaciones/pyme', async (req, res) => {
         correo: contact.email,
         empresa: holder.businessName,
         etiquetas: ['web', 'incendio', 'pyme', at && at.ultimo && at.ultimo.fuente],
+        campos: camposPyme(req.body),
         nota: lineas.join('\n')
     })).enviado : false;
     if (enKommo) {

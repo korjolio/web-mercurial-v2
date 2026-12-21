@@ -14,7 +14,7 @@ test('ninguna página promete una llamada', () => {
     const html = fs.readFileSync(path.join(raiz, f), 'utf8');
     for (const re of PROMESAS) assert.ok(!re.test(html), `${f} contiene ${re}`);
   }
-  for (const f of ['llms.txt', 'ai.txt', 'src/js/sitio.js', 'server.js']) {
+  for (const f of ['llms.txt', 'src/js/sitio.js', 'server.js']) {
     const txt = fs.readFileSync(path.join(raiz, f), 'utf8');
     for (const re of PROMESAS) assert.ok(!re.test(txt), `${f} contiene ${re}`);
   }
@@ -22,8 +22,9 @@ test('ninguna página promete una llamada', () => {
 
 test('las barras de cotización rápida invitan a contacto por WhatsApp', () => {
   const conBarra = paginas.filter(f => /<section class="barra" id="cotizar"/.test(fs.readFileSync(path.join(raiz, f), 'utf8')));
-  // /seguros/transporte ya no tiene barra (16-12-2026): lleva al cotizador /cotizar-transporte.
-  assert.ok(conBarra.length >= 5, `se esperaban al menos 5 páginas con barra, hay ${conBarra.length}`);
+  // /seguros/transporte ya no tiene barra (16-12-2026): lleva al cotizador /cotizar-transporte. Flotas, responsabilidad
+  // civil y colectivos tienen un formulario por pasos (21-12-2026, tests/cotizar-pasos.test.js).
+  assert.deepEqual(conBarra.sort(), ['index.html', 'seguro-incendio.html']);
   for (const f of conBarra) {
     const html = fs.readFileSync(path.join(raiz, f), 'utf8');
     assert.match(html, /<span class="letra">Quiero que me contacten<\/span>/, f);

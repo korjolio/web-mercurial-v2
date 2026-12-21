@@ -9,11 +9,11 @@
   <link rel="apple-touch-icon" href="/src/img/icono-180.png">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="index, follow">
-  <title>Seguro de flotas para empresas | Mercurial</title>
-  <meta name="description" content="Seguro para los camiones, camionetas y autos de tu empresa. Corredores inscritos en la CMF: cotizamos con distintas compañías.">
+  <title>Seguro de flotas para empresas desde 5 vehículos | Mercurial</title>
+  <meta name="description" content="Póliza colectiva desde 5 vehículos, o una póliza por vehículo si tienes menos. Mira qué datos necesitas y cotiza con distintas compañías.">
   <link rel="canonical" href="https://mercurial.cl/seguros/flotas">
-  <meta property="og:title" content="Seguro de flotas para empresas | Mercurial Corredores de Seguros">
-  <meta property="og:description" content="Seguro para los camiones, camionetas y autos de tu empresa. Corredores inscritos en la CMF: cotizamos con distintas compañías.">
+  <meta property="og:title" content="Seguro de flotas para empresas desde 5 vehículos | Mercurial">
+  <meta property="og:description" content="Póliza colectiva desde 5 vehículos, o una póliza por vehículo si tienes menos. Mira qué datos necesitas y cotiza con distintas compañías.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://mercurial.cl/seguros/flotas">
   <meta property="og:image" content="https://mercurial.cl/src/img/og-image-dark.png">
@@ -51,6 +51,8 @@
 
   <link rel="stylesheet" href="/src/css/marco.css?v=20261120c">
   <link rel="stylesheet" href="/src/css/sitio.css?v=20261215">
+  <link rel="stylesheet" href="/src/css/cotizar-transporte.css?v=3">
+  <link rel="stylesheet" href="/src/css/cotizar-pasos.css?v=2">
   <style>
     /* Página de línea: un solo formulario (la barra de arriba, con el seguro ya fijado); el cierre solo lleva enlaces. */
     .barra form.linea { grid-template-columns: 1fr 1fr auto; }
@@ -204,7 +206,7 @@
             </ul></div>
           </div>
         </li>
-        <li><a href="/#mercurial">Quiénes somos</a></li>
+        <li><a href="/quienes-somos">Quiénes somos</a></li>
       </ul>
     </nav>
     <div class="acc"><a class="btn btn-borde" href="https://wa.me/56934364934?text=Hola%20Mercurial%2C%20quiero%20cotizar%20un%20seguro%20para%20la%20flota%20de%20mi%20empresa." target="_blank" rel="noopener">Hablar con un ejecutivo</a><a class="btn btn-azul" href="#cotizar">Cotizar</a></div>
@@ -228,7 +230,7 @@
       </ul>
       <p class="sub" id="pm-mer">Mercurial</p>
       <ul aria-labelledby="pm-mer">
-        <li><a href="/#mercurial"><svg class="ico" aria-hidden="true"><use href="#escudo"/></svg>Quiénes somos</a></li>
+        <li><a href="/quienes-somos"><svg class="ico" aria-hidden="true"><use href="#escudo"/></svg>Quiénes somos</a></li>
         <li><a href="/consultas-y-reclamos"><svg class="ico" aria-hidden="true"><use href="#mensaje"/></svg>Consultas y reclamos</a></li>
       </ul>
       <div class="acc"><a class="btn btn-borde" href="https://wa.me/56934364934?text=Hola%20Mercurial%2C%20quiero%20cotizar%20un%20seguro%20para%20la%20flota%20de%20mi%20empresa." target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#wa"/></svg>WhatsApp +56 9 3436 4934</a></div>
@@ -250,19 +252,61 @@
         </div>
       </div>
     </div></section>
-    <section class="barra" id="cotizar" aria-label="Cotización rápida"><div class="wrap"><div>
-      <div class="caja">
-        <form class="linea" data-envio="cotizacion" data-errores="b-err" novalidate>
+    <!-- Formulario por pasos (21-12-2026): src/js/cotizar-pasos.js valida y mueve los pasos, src/js/sitio.js envía. Los
+         valores deben calzar con cotizar-preguntas.js (tests/cotizar-pasos.test.js). -->
+    <section class="cotiza" id="cotizar" aria-labelledby="cz-tit"><div class="wrap">
+      <div class="tarjeta-form ct-tarjeta">
+        <h2 class="cz-tit" id="cz-tit">Cotiza el seguro <b>de tu flota</b></h2>
+        <p class="cz-sub">4 preguntas y tus datos. Con eso buscamos alternativas en distintas compañías.</p>
+        <form class="form pt-form" data-envio="cotizacion" data-pasos novalidate>
           <input type="hidden" name="seguro" value="Flotas">
-          <div class="celda"><label for="b-empresa">Empresa</label><input id="b-empresa" name="empresa" placeholder="Nombre de la empresa" autocomplete="organization" maxlength="160" aria-describedby="b-err" required></div>
-          <div class="celda"><label for="b-tel">Celular</label><input id="b-tel" name="telefono" type="tel" inputmode="tel" placeholder="+56 9 1234 5678" autocomplete="tel" maxlength="20" aria-describedby="b-err" required data-tipo="tel" data-msg="Revisa el celular: 9 dígitos que empiezan con 9, por ejemplo +56 9 1234 5678."></div>
-          <div class="trampa" aria-hidden="true"><label for="b-sitio">No llenar</label><input id="b-sitio" name="sitio_web" tabindex="-1" autocomplete="off"></div>
-          <button class="btn btn-azul" type="submit"><span class="letra">Quiero que me contacten</span> <svg class="ico" aria-hidden="true"><use href="#der"/></svg></button>
+          <ol class="pt-pasos" aria-label="Pasos del formulario"><li aria-current="step"><span class="n">1</span><span class="t">Tu flota</span></li><li><span class="n">2</span><span class="t">Tus datos</span></li></ol>
+          <div class="pt-paso" data-paso>
+            <h3 class="sr" tabindex="-1">Paso 1 de 2: Tu flota</h3>
+            <fieldset class="campo t-input-wrap" data-pregunta="cantidad_vehiculos" data-msg="Elige cuántos vehículos son.">
+              <legend>¿Cuántos vehículos son?</legend>
+              <div class="opciones op-cuatro"><label class="op"><input type="radio" name="cantidad_vehiculos" value="1 a 4"><span>1 a 4</span></label><label class="op"><input type="radio" name="cantidad_vehiculos" value="5 a 9"><span>5 a 9</span></label><label class="op"><input type="radio" name="cantidad_vehiculos" value="10 a 29"><span>10 a 29</span></label><label class="op"><input type="radio" name="cantidad_vehiculos" value="30 o más"><span>30 o más</span></label></div>
+              <span class="t-error-msg" role="alert"></span>
+            </fieldset>
+            <p class="cz-pista" data-si="cantidad_vehiculos=1 a 4" hidden>Con menos de 5 vehículos cotizamos una póliza para cada uno.</p>
+            <fieldset class="campo t-input-wrap" data-pregunta="tipo_vehiculos" data-msg="Elige el tipo de vehículos.">
+              <legend>¿Qué tipo de vehículos?</legend>
+              <div class="opciones op-tres"><label class="op"><input type="radio" name="tipo_vehiculos" value="Autos y camionetas"><span>Autos y camionetas</span></label><label class="op"><input type="radio" name="tipo_vehiculos" value="Camiones y pesados"><span>Camiones y pesados</span></label><label class="op"><input type="radio" name="tipo_vehiculos" value="Ambos"><span>Ambos</span></label></div>
+              <span class="t-error-msg" role="alert"></span>
+            </fieldset>
+            <fieldset class="campo t-input-wrap" data-pregunta="uso_vehiculos" data-msg="Elige al menos un uso.">
+              <legend>¿Para qué los usan? <small>(elige todas las que correspondan)</small></legend>
+              <div class="pt-chips"><label class="pt-chk"><input type="checkbox" name="uso_vehiculos" value="Uso propio de la empresa" data-varios><span>Uso propio de la empresa</span></label><label class="pt-chk"><input type="checkbox" name="uso_vehiculos" value="Carga de terceros" data-varios><span>Carga de terceros</span></label><label class="pt-chk"><input type="checkbox" name="uso_vehiculos" value="Arriendo" data-varios><span>Arriendo</span></label><label class="pt-chk"><input type="checkbox" name="uso_vehiculos" value="Pasajeros" data-varios><span>Pasajeros</span></label><label class="pt-chk"><input type="checkbox" name="uso_vehiculos" value="Combustibles o residuos" data-varios><span>Combustibles o residuos</span></label><label class="pt-chk"><input type="checkbox" name="uso_vehiculos" value="Otro uso" data-varios><span>Otro uso</span></label></div>
+              <span class="t-error-msg" role="alert"></span>
+            </fieldset>
+            <p class="cz-pista" data-si="uso_vehiculos=Arriendo|Pasajeros|Combustibles o residuos" hidden>No todas las compañías aseguran este uso. Déjanos tus datos igual y lo revisamos.</p>
+            <fieldset class="campo t-input-wrap" data-pregunta="seguro_actual" data-msg="Elige una opción.">
+              <legend>¿Tienen seguro hoy?</legend>
+              <div class="opciones op-cortas"><label class="op"><input type="radio" name="seguro_actual" value="Sí"><span>Sí</span></label><label class="op"><input type="radio" name="seguro_actual" value="No"><span>No</span></label><label class="op"><input type="radio" name="seguro_actual" value="No lo sé"><span>No lo sé</span></label></div>
+              <span class="t-error-msg" role="alert"></span>
+            </fieldset>
+            <div class="campo t-input-wrap" data-si="seguro_actual=Sí" hidden><label for="b-mes">¿En qué mes vence?</label><select class="t-input" id="b-mes" name="mes_vencimiento" required disabled aria-describedby="be-mes" data-msg="Elige el mes en que vence."><option value="">Elige un mes</option><option>Enero</option><option>Febrero</option><option>Marzo</option><option>Abril</option><option>Mayo</option><option>Junio</option><option>Julio</option><option>Agosto</option><option>Septiembre</option><option>Octubre</option><option>Noviembre</option><option>Diciembre</option><option>No lo sé</option></select><span class="t-error-msg" id="be-mes" role="alert"></span></div>
+            <button class="btn btn-azul enviar" type="button" data-siguiente>Continuar <svg class="ico" aria-hidden="true"><use href="#der"/></svg></button>
+          </div>
+          <div class="pt-paso" data-paso hidden>
+            <h3 class="cz-paso-tit" tabindex="-1"><span class="sr">Paso 2 de 2: </span>¿A quién le escribimos?</h3>
+            <div class="campo t-input-wrap"><label for="b-empresa">Empresa</label><input class="t-input" id="b-empresa" name="empresa" placeholder="Nombre de la empresa" autocomplete="organization" maxlength="160" required aria-describedby="be-empresa" data-msg="Escribe el nombre de la empresa."><span class="t-error-msg" id="be-empresa" role="alert"></span></div>
+            <div class="campo t-input-wrap"><label for="b-nombre">Tu nombre</label><input class="t-input" id="b-nombre" name="nombre" placeholder="Nombre y apellido" autocomplete="name" maxlength="120" required aria-describedby="be-nombre" data-msg="Escribe tu nombre."><span class="t-error-msg" id="be-nombre" role="alert"></span></div>
+            <div class="campo t-input-wrap"><label for="b-tel">Celular</label><input class="t-input" id="b-tel" name="telefono" type="tel" inputmode="tel" placeholder="+56 9 1234 5678" autocomplete="tel" maxlength="20" aria-describedby="be-tel" required data-tipo="tel" data-msg="Revisa el celular: 9 dígitos que empiezan con 9, por ejemplo +56 9 1234 5678."><span class="t-error-msg" id="be-tel" role="alert"></span></div>
+            <div class="trampa" aria-hidden="true"><label for="b-sitio">No llenar</label><input id="b-sitio" name="sitio_web" tabindex="-1" autocomplete="off"></div>
+            <p class="aviso" role="alert" hidden><svg class="ico" aria-hidden="true"><use href="#alerta"/></svg><span><span class="aviso-txt">No pudimos enviar tus datos.</span> Intenta de nuevo o <a href="https://wa.me/56934364934?text=Hola%20Mercurial%2C%20quiero%20cotizar%20un%20seguro%20para%20la%20flota%20de%20mi%20empresa." target="_blank" rel="noopener">escríbenos por WhatsApp</a>; no perdiste lo que escribiste.</span></p>
+            <div class="pt-botones"><button class="btn btn-borde pt-volver" type="button" data-volver>Volver</button><button class="btn btn-azul enviar" type="submit"><span class="letra">Quiero que me contacten</span></button></div>
+            <p class="nota">Al enviar, aceptas que te respondamos por WhatsApp al número que indiques. Usamos estos datos para contactarte por tu solicitud. <a href="/politica-privacidad">Política de privacidad</a>.</p>
+          </div>
         </form>
-        <p class="ok" hidden tabindex="-1"><svg class="ico" aria-hidden="true"><use href="#okc"/></svg><span><b>Listo, recibimos tu solicitud.</b> Te escribimos por WhatsApp desde el +56 9 3436 4934, de lunes a viernes de 9:00 a 18:30.</span></p>
-        <div class="pie-barra"><span>Te escribimos por WhatsApp para comparar alternativas de distintas compañías de seguros</span><span>Al enviar, aceptas que te respondamos por WhatsApp al número que indiques. Usamos estos datos para contactarte por tu solicitud. <a href="/politica-privacidad">Política de privacidad</a>.</span><span class="err" id="b-err" role="alert"></span></div>
+        <div class="exito" hidden>
+          <span class="t-success-check" aria-hidden="true"><svg viewBox="0 0 24 24" class="ico" style="stroke-width:2.6"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+          <h3 tabindex="-1">Listo, recibimos tu solicitud.</h3>
+          <p>Te escribimos por WhatsApp desde el +56 9 3436 4934, de lunes a viernes de 9:00 a 18:30.</p>
+        </div>
+        <p class="sr estado" role="status"></p>
       </div>
-    </div></div></section>
+    </div></section>
 
     <section class="sec"><div class="wrap">
       <div class="bloques">
@@ -311,7 +355,8 @@
 
   <script src="/src/vendor/gsap.min.js"></script>
   <script src="/src/vendor/ScrollTrigger.min.js"></script>
-  <script src="/src/js/sitio.js?v=20261221"></script>
+  <script src="/src/js/cotizar-pasos.js?v=1"></script>
+  <script src="/src/js/sitio.js?v=20261221c"></script>
 </body>
 
 </html>
