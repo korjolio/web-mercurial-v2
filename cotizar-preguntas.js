@@ -1,4 +1,4 @@
-// Preguntas de los formularios por pasos de flotas, responsabilidad civil y seguros para el equipo (21-12-2026).
+// Preguntas de los formularios por pasos de flotas, responsabilidad civil y colectivos (21-12-2026).
 // Listas cerradas, validación y resumen. Archivo de servidor, no público (BLOCKED_STATIC_FILES en server.js). En las
 // páginas lo maneja src/js/cotizar-pasos.js; tests/cotizar-pasos.test.js vigila que los valores de los HTML sean estos.
 //
@@ -32,7 +32,7 @@ const TIPOS_VEHICULOS = ['Autos y camionetas', 'Camiones y pesados', 'Ambos'];
 const USOS_ESPECIALES = ['Arriendo', 'Pasajeros', 'Combustibles o residuos'];
 const USOS = ['Uso propio de la empresa', 'Carga de terceros', ...USOS_ESPECIALES, 'Otro uso'];
 const MOTIVOS_RC = ['Contrato o licitación', 'Proteger la operación', 'Obra', 'Evento', 'Comunidad o edificio', 'No lo sé'];
-const SEGUROS_EQUIPO = ['Salud', 'Vida', 'Dental', 'Accidentes personales', 'Protección financiera'];
+const SEGUROS_COLECTIVOS = ['Salud', 'Vida', 'Dental', 'Accidentes personales', 'Protección financiera'];
 const TRABAJADORES = ['Menos de 5', '5 a 9', '10 a 49', '50 o más'];
 
 const ACTUAL = [
@@ -56,7 +56,7 @@ const PREGUNTAS = {
         { clave: 'fecha_limite', rotulo: 'Para cuándo lo necesita', ok: fechaFutura, opcional: true }
     ],
     'Colectivo de salud': [
-        { clave: 'seguros_busca', rotulo: 'Qué seguros busca', ok: varios(SEGUROS_EQUIPO) },
+        { clave: 'seguros_busca', rotulo: 'Qué seguros busca', ok: varios(SEGUROS_COLECTIVOS) },
         { clave: 'trabajadores', rotulo: 'Número de trabajadores', ok: uno(TRABAJADORES) },
         ACTIVIDAD,
         ...ACTUAL
@@ -123,8 +123,8 @@ function lineas(b) {
 /** Nombre del seguro en el asunto y en el título del lead: quien solo busca vida o accidentes no queda como «salud». */
 function nombreSeguro(b) {
     const busca = b.seguro === 'Colectivo de salud' && Array.isArray(b.seguros_busca) ? b.seguros_busca : [];
-    return busca.length && !busca.includes('Salud') ? `Seguros para el equipo (${busca.join(', ')})` : b.seguro;
+    return busca.length && !busca.includes('Salud') ? `Seguros colectivos (${busca.join(', ')})` : b.seguro;
 }
 
-module.exports = { PREGUNTAS, CLAVES, MESES, SEGURO_ACTUAL, VEHICULOS, TIPOS_VEHICULOS, USOS, USOS_ESPECIALES, MOTIVOS_RC, SEGUROS_EQUIPO, TRABAJADORES,
+module.exports = { PREGUNTAS, CLAVES, MESES, SEGURO_ACTUAL, VEHICULOS, TIPOS_VEHICULOS, USOS, USOS_ESPECIALES, MOTIVOS_RC, SEGUROS_COLECTIVOS, TRABAJADORES,
     conRespuestas, validar, normalizar, lineas, nombreSeguro };

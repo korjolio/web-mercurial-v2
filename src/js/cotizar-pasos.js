@@ -1,5 +1,5 @@
 /**
- * Formularios por pasos de flotas, responsabilidad civil y seguros para el equipo: <form data-envio data-pasos>.
+ * Formularios por pasos de flotas, responsabilidad civil y colectivos: <form data-envio data-pasos>.
  * Se carga ANTES de sitio.js. Aquí se validan las preguntas y se cambia de paso; el último paso (empresa, nombre y
  * celular), el envío a /api/contacto, la medición y el mensaje final siguen en sitio.js, igual que en los demás formularios.
  *
