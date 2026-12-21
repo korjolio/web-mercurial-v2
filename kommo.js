@@ -226,7 +226,7 @@ function esRepetido(lead, valores, existentes, abierto, ahoraS = Date.now() / 10
     // Un aviso de siniestro nunca se junta con nada: ni con una venta, ni con otro siniestro, ni una venta con él (aunque
     // después alguien le ponga el Ramo a mano en Kommo).
     const etiquetasAbierto = ((abierto._embedded || {}).tags || []).map(t => etiqueta(t && t.name));
-    if ((lead.etiquetas || []).includes('siniestro') || etiquetasAbierto.includes('siniestro')) return false;
+    if ((lead.etiquetas || []).includes('siniestro') || etiquetasAbierto.includes('siniestro') || plano(abierto.name).startsWith('siniestro ')) return false;
     const ramo = (lead.campos || {}).ramo;
     if (!ramo || ramo === RAMOS.otro || abierto.is_deleted || CERRADOS.includes(abierto.status_id)) return false;
     const idCampo = clave => ((existentes || []).find(f => f && etiqueta(f.name) === etiqueta(CAMPOS[clave].nombre)) || {}).id;

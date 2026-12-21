@@ -344,6 +344,7 @@ test('siniestro: nunca se junta con una venta ni con otro siniestro, y va colgad
     [aviso, leadKommo(tags('web', 'flotas'))], // el cliente tiene una venta abierta
     [{ ...aviso, campos: { ramo: RAMOS.flotas } }, leadKommo(tags('web', 'flotas'))], // aunque un día el aviso lleve Ramo
     [aviso, siniestroAbierto], // segundo siniestro del mismo cliente
+    [venta, leadKommo({ name: siniestroAbierto.name })], // sin etiquetas en la respuesta: se reconoce por el título
     [venta, siniestroAbierto] // cotiza con un siniestro abierto al que le pusieron el Ramo a mano
   ];
   for (const [envio, abierto] of casos) {
