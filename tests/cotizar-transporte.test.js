@@ -260,7 +260,7 @@ test('página: rama visible arriba, salida corta, «No estoy seguro», precio al
   assert.match(HTML, /¿Prefieres que te escribamos\? <button type="button" class="ct-corto-btn" id="ct-corto-btn">Deja empresa y celular<\/button>/);
   assert.match(HTML, /name="rama" value="contacto"><span>[\s\S]*?<b>No estoy seguro<\/b>/);
   assert.match(HTML, /transportistas externos/);
-  assert.match(HTML, /id="ct-instante-btn" href="\/seguros\/transporte\/certificado">Ver precio al instante/);
+  assert.match(HTML, /id="ct-instante-btn" href="\/seguros\/transporte\/certificado">Ir al formulario corto/);
   assert.match(JS, /contacto: \{ ref: 'TRANSPORTE-CONTACTO', pasos: \['tipo', 'contacto'\]/);
   assert.match(JS, /'Quiero que me contacten'/);
   assert.doesNotMatch(HTML, /<b>Contratante<\/b>|"t">Contratante</);
@@ -411,9 +411,9 @@ test('las páginas de transporte y la portada llevan a /cotizar-transporte con s
   // precio al instante queda como enlace secundario (revisión UX C1/A1, 16-12-2026).
   assert.match(comex, /<a class="btn btn-azul" href="\/cotizar-transporte\?tipo=comex">Cotizar<\/a>/);
   assert.doesNotMatch(comex, /<a class="btn[^"]*" href="\/seguros\/transporte\/certificado"/);
-  assert.match(comex, /href="\/seguros\/transporte\/certificado">¿Un solo embarque\? Precio al instante/);
+  assert.match(comex, /href="\/seguros\/transporte\/certificado">¿Un solo embarque\? Formulario corto/);
   assert.match(leer('index.html'), /<a class="btn btn-blanco" href="\/cotizar-transporte\?tipo=comex">Cotizar seguro de carga/);
-  assert.match(leer('index.html'), /href="\/seguros\/transporte\/certificado">¿Un solo embarque\? Precio al instante/);
+  assert.match(leer('index.html'), /href="\/seguros\/transporte\/certificado">¿Un solo embarque\? Formulario corto/);
   // /seguros/transporte: salida corta sin formulario embebido.
   assert.match(transporte, /href="\/cotizar-transporte\?tipo=contacto"/);
   // La póliza anual habla de transporte terrestre, no de flotante/STP de importación.

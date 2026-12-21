@@ -25,7 +25,7 @@ app.use((err, req, res, next) => {
 // Bloquear acceso público a archivos internos del servidor antes de servir estáticos.
 // express.static(__dirname) sirve TODO el directorio por defecto (incluído él mismo), así
 // que cualquier archivo que no sea un asset público debe listarse acá explícitamente.
-const BLOCKED_STATIC_FILES = new Set(['server.js', 'package.json', 'package-lock.json', 'claude.md', 'product.md', 'skills-lock.json', 'motor.js', 'atribucion.js', 'deskcomm-pyme.js', 'transporte-terrestre.js', 'transporte-cotizar.js', 'kommo.js']);
+const BLOCKED_STATIC_FILES = new Set(['server.js', 'package.json', 'package-lock.json', 'claude.md', 'product.md', 'skills-lock.json', 'atribucion.js', 'deskcomm-pyme.js', 'transporte-terrestre.js', 'transporte-cotizar.js', 'kommo.js']);
 app.use((req, res, next) => {
     let requestedPath;
     try {
@@ -314,19 +314,12 @@ if (!mailer) {
     mailer.sendMail = opts => { console.log(`[Correo DRY-RUN] → ${opts.to} · ${opts.subject}`); return enviarReal(opts); };
 }
 
-// Leads de seguro de auto → motor de leads (motor.js): los guarda en su base y deja UNA conversación en
-// el inbox de WhatsApp de Chatwoot. Con el motor activo, el correo sale solo como respaldo si el motor falla.
-const motor = require('./motor.js').crearMotor();
-// Chatwoot ya no existe (Pepa, 21-12-2026): se quitó chatwoot.js, el envío directo de los leads de auto a su inbox
-// «Formulario web» cuando el motor no estaba configurado. Sin motor, los leads siguen por correo (y Kommo, abajo).
-if (!motor.configurado && !motor.dryRun) {
-    console.warn('[AVISO] MOTOR_LEADS_URL/MOTOR_LEADS_TOKEN no definidas: los leads web siguen solo por correo (y Kommo si está configurado).');
-}
-// Copia de cada lead web en Kommo (CRM en prueba, dic. 2026), en paralelo al motor, al correo y al CRM propio.
-// Sin KOMMO_SUBDOMINIO/KOMMO_TOKEN no se envía nada; si Kommo falla, el formulario responde igual (kommo.js no lanza).
+// Leads web → Kommo (kommo.js), desde el 21-12-2026 el destino de todos los leads (Pepa: «manda todos los leads a
+// Kommo»). Se quitaron el motor de leads (motor.js) y Chatwoot (chatwoot.js): Chatwoot ya no existe.
+// Sin KOMMO_SUBDOMINIO/KOMMO_TOKEN los leads siguen solo por correo; si Kommo falla, sale el correo de respaldo.
 const kommo = require('./kommo.js').crearKommo();
 if (!kommo.configurado && !kommo.dryRun) {
-    console.warn('[AVISO] KOMMO_SUBDOMINIO/KOMMO_TOKEN no definidas: los leads web no se copian a Kommo.');
+    console.warn('[AVISO] KOMMO_SUBDOMINIO/KOMMO_TOKEN no definidas: los leads web van solo por correo.');
 }
 // Etiquetas de Kommo por formulario: «web», el ramo y la fuente de la visita (utm_source o la deducida).
 function etiquetasKommo(b, otroRamo, fuente) {
@@ -334,13 +327,13 @@ function etiquetasKommo(b, otroRamo, fuente) {
         : b.tipo === 'carga' || b.tipo === 'certificado' ? 'transporte'
         : otroRamo || b.tipo;
     const sub = b.tipo === 'certificado' ? 'certificado' : b.tipo === 'carga' && typeof b.ref === 'string' ? b.ref : '';
-    return ['web', ramo, sub, fuente].filter(Boolean);
+    // Campaña de Meta de desgravamen (lista blanca), como antes en el motor.
+    const campana = b.tipo === 'desgravamen' && b.ref === 'DH-META' ? 'dh-meta' : '';
+    return ['web', ramo, sub, campana, fuente].filter(Boolean);
 }
 
 const SEGUROS_CONTACTO = ['Flotas', 'Transporte', 'Incendio', 'Responsabilidad civil', 'Colectivo de salud', 'Condominio', 'Otro'];
-// Producto que recibe el motor de leads por cada seguro del formulario genérico (queda en el atributo `producto`).
-// `responsabilidad_civil` (15-12-2026): si el motor todavía no lo tiene en PRODUCTOS responde 422 y el lead sale por el
-// respaldo de siempre (correo «[RESPALDO: no llegó a Chatwoot]» + Telegram). Cuando el motor lo sume, entra solo.
+// Ramo de cada seguro del formulario genérico: etiqueta del lead en Kommo (etiquetasKommo).
 const PRODUCTO_RAMO = { Flotas: 'flotas', Transporte: 'transporte', Incendio: 'incendio', 'Responsabilidad civil': 'responsabilidad_civil', 'Colectivo de salud': 'colectivos', Condominio: 'condominio', Otro: 'otro' };
 const TIPOS_CONTACTO = { cotizacion: 'Cotización', consulta: 'Consulta', reclamo: 'Reclamo', desgravamen: 'Desgravamen hipotecario', carga: 'Seguro de carga internacional', certificado: 'Certificado de carga (anuncio)', auto: 'Seguro de auto' };
 // Patente chilena sin puntos ni guiones: 6 caracteres en autos (ABCD12 o AB1234), 5 en motos.
@@ -405,92 +398,15 @@ function crearLimite(maximo, ventana) {
 const pymePermitido = crearLimite(5, VENTANA_CONTACTO);
 const metaPermitido = crearLimite(60, VENTANA_CONTACTO);
 
-// ── Cotización automática de certificados de carga (landing del anuncio) · Pepa, 19-nov-2026 ─────────────────
-// No se muestra en la página: se le envía al cliente por WhatsApp (plantilla cotizacion_carga) y por correo.
-// Misma tarifa que el bot (Autos-Web/cotizador/carga.py) = 1,8 × la técnica de la póliza 692881:
-//   internacional 0,18%, mínimo US$18, exento de IVA, monto asegurado = CIF + 10%, límite US$300.000;
-//   nacional 0,36%, mínimo US$162, afecto a IVA (19%), monto = valor de la mercadería, límite US$150.000.
-//   +10% si hay transbordo. Cobro en pesos al dólar observado del día.
-const TARIFAS_CARGA = {
-    internacional: { tasa: 0.0018, minimo: 18, iva: 0, gastos: 0.10, limite: 300000 },
-    nacional: { tasa: 0.0036, minimo: 162, iva: 0.19, gastos: 0, limite: 150000 }
-};
+// Listas cerradas del formulario de certificado por embarque (/seguros/transporte/certificado).
+// Desde el 21-12-2026 ya no hay precio automático (Pepa: «sin precio, desconecta las automatizaciones, lo haremos en
+// Kommo»): se quitaron la tarifa, el dólar observado y el correo con la cotización al cliente.
 const OPERACIONES_CERTIFICADO = ['Importación', 'Exportación', 'Nacional'];
 const MEDIOS_CARGA = ['Marítimo', 'Aéreo', 'Terrestre'];
 const EMBALAJES_CARGA = ['Contenedor completo (FCL)', 'Contenedor consolidado (LCL)', 'Cajas o pallets', 'Camión cerrado', 'Otro'];
-// Mercaderías que el programa por embarque no cubre (póliza 692881): sin precio automático, se ofrece póliza anual.
-const EXCLUIDAS_CARGA = /celular|smartphone|computador|notebook|laptop|tablet|electr[oó]nic|televisor|consola|software|l[ií]nea blanca|refrigerador|lavadora|secadora|microondas|medicament|farmac|veh[ií]culo|autom[oó]vil|\bautos?\b|\bmotos?\b|cobre|joya|reloj|\boro\b|\bplata\b|piedras? preciosa|perfume|tabaco|cigarr|combustible|explosiv|corrosiv|\barmas?\b|munici[oó]n|mudanza|enseres|efectos personales|vidrio|cristal plano|semilla|animales? vivo|carga viva|harina de pescado|obras? de arte|antig[uü]edad|pieles|diamante|petr[oó]leo|dinero|prototipo/i;
-const dolarCache = { dia: '', valor: 0, fecha: '' };
-async function dolarObservado() {
-    const hoy = new Date().toLocaleDateString('es-CL', { timeZone: 'America/Santiago' });
-    if (dolarCache.dia === hoy && dolarCache.valor) return dolarCache;
-    for (const url of ['https://findic.cl/api/dolar', 'https://mindicador.cl/api/dolar']) {
-        try {
-            const { data } = await axios.get(url, { timeout: 6000 });
-            const serie = data && data.serie && data.serie[0];
-            if (serie && Number(serie.valor) > 0) {
-                Object.assign(dolarCache, { dia: hoy, valor: Number(serie.valor), fecha: String(serie.fecha).slice(0, 10) });
-                return dolarCache;
-            }
-        } catch (e) { console.error(`[Carga] No pude leer el dólar en ${url}: ${e.message}`); }
-    }
-    return dolarCache.valor ? dolarCache : null;
-}
 const numCl = (x, dec = 0) => Number(x).toLocaleString('es-CL', { minimumFractionDigits: dec, maximumFractionDigits: dec });
 const valorUsd = v => { const n = Number(String(v ?? '').replace(/[^\d]/g, '')); return Number.isFinite(n) ? n : 0; };
-// { ok, ambito, valor, monto, neta, prima, primaClp, dolar, fecha } · o { ok: false, motivo: 'excluida' | 'limite' }
-async function cotizarCarga(b) {
-    const ambito = b.operacion === 'Nacional' ? 'nacional' : 'internacional';
-    const t = TARIFAS_CARGA[ambito];
-    const valor = valorUsd(b.valor_mercaderia);
-    if (EXCLUIDAS_CARGA.test(b.mercaderia || '')) return { ok: false, motivo: 'excluida', ambito, valor };
-    const monto = Math.round(valor * (1 + t.gastos) * 100) / 100;
-    if (monto > t.limite) return { ok: false, motivo: 'limite', ambito, valor, monto };
-    let neta = Math.max(t.minimo, monto * t.tasa);
-    if (b.transbordo === 'Sí') neta *= 1.10;
-    neta = Math.round(neta * 100) / 100;
-    const prima = Math.round(neta * (1 + t.iva) * 100) / 100;
-    const d = await dolarObservado();
-    return { ok: true, ambito, valor, monto, neta, prima, iva: t.iva > 0,
-             primaClp: d ? Math.ceil(prima * d.valor) : null, dolar: d ? d.valor : null, fecha: d ? d.fecha : '' };
-}
-const ivaTxt = c => (c.iva ? 'IVA incluido' : 'exento de IVA');
-const textoCotizacionCarga = c => c && c.ok
-    ? `${c.primaClp ? `$${numCl(c.primaClp)} ` : ''}(US$${numCl(c.prima, 2)}, ${ivaTxt(c)}) · monto asegurado US$${numCl(c.monto)}${c.ambito === 'internacional' ? ' (CIF + 10%)' : ''}${c.dolar ? ` · dólar observado ${c.fecha}: $${numCl(c.dolar, 2)}` : ''}`
-    : c && c.motivo === 'excluida' ? 'Sin precio automático: mercadería fuera del programa por embarque (ofrecer póliza anual)'
-    : c && c.motivo === 'limite' ? `Sin precio automático: monto asegurado US$${numCl(c.monto)} sobre el límite por embarque (pedir a la compañía)` : '';
 const escHtml = v => String(v ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
-// Correo al cliente con la cotización (formato de los correos de cotización: botón verde de WhatsApp con ícono).
-function correoCotizacionCarga(b, c) {
-    const nombre = String(b.nombre || '').trim().split(/\s+/)[0];
-    const wa = `https://wa.me/56934364934?text=${encodeURIComponent(`Hola Mercurial, soy ${nombre} de ${String(b.empresa || '').trim()}. Quiero emitir el certificado de mi embarque (cotización de US$${numCl(c.prima, 2)}).`)}`;
-    const precio = c.primaClp ? `$${numCl(c.primaClp)}` : `US$${numCl(c.prima, 2)}`;
-    const detalle = `${c.primaClp ? `US$${numCl(c.prima, 2)}, ` : ''}${ivaTxt(c)}`;
-    const operacion = { Importación: 'importación', Exportación: 'exportación', Nacional: 'transporte nacional' }[b.operacion] || 'embarque';
-    const filas = [
-        ['Operación', b.operacion], ['Mercadería', b.mercaderia], ['Medio', b.medio], ['Embalaje', b.embalaje],
-        ['Valor de la mercadería', `US$${numCl(c.valor)}`], ['Monto asegurado', `US$${numCl(c.monto)}${c.ambito === 'internacional' ? ' (CIF + 10%)' : ''}`],
-        ['Transbordo', b.transbordo || 'No']
-    ].filter(([, v]) => v);
-    const html = `<div style="font-family:Arial,Helvetica,sans-serif;color:#1f2a44;font-size:14px;line-height:1.5">
-<p>Hola ${escHtml(nombre)},</p>
-<p>Gracias por cotizar con Mercurial. Este es el valor del certificado de seguro de tu ${escHtml(operacion)}:</p>
-<table cellpadding="0" cellspacing="0" role="presentation" style="border-collapse:collapse;width:420px"><tr><td bgcolor="#e8f4fa" style="background-color:#e8f4fa;padding:14px 16px">
-<span style="font-size:13px;color:#536479">Certificado por embarque</span><br><b style="font-size:24px;color:#0d2340">${escHtml(precio)}</b><br><span style="color:#536479">${escHtml(detalle)}${c.dolar ? ` · dólar observado del ${escHtml(c.fecha)}` : ''}</span>
-</td></tr></table>
-<table cellpadding="0" cellspacing="0" role="presentation" style="border-collapse:collapse;width:420px;margin-top:12px;font-size:14px">
-${filas.map(([k, v], i) => `<tr><td style="padding:6px 12px;border-bottom:1px solid #e6e9f0;color:#536479">${escHtml(k)}</td><td style="padding:6px 12px;border-bottom:1px solid #e6e9f0" align="right">${escHtml(v)}</td></tr>`).join('\n')}
-</table>
-<p style="margin-top:16px"><b>¿Lo emitimos?</b> Te pedimos unos datos del embarque y te enviamos el link de pago. Pagado, el certificado te llega por correo.</p>
-<table cellpadding="0" cellspacing="0" role="presentation" style="border-collapse:separate;margin:4px 0 16px"><tr><td bgcolor="#25D366" style="background-color:#25D366;border-radius:24px;padding:11px 22px"><a href="${escHtml(wa)}" target="_blank" style="color:#ffffff;text-decoration:none;font-weight:bold;font-size:15px;font-family:Arial,Helvetica,sans-serif;display:inline-block;line-height:20px"><img src="https://mercurial.cl/src/img/correo/whatsapp-blanco.png" width="20" height="20" alt="" style="vertical-align:middle;border:0;margin-right:8px"><span style="vertical-align:middle">Escríbenos por WhatsApp</span></a></td></tr></table>
-<p>Saludos,<br>Mercurial Corredores de Seguros</p>
-<p style="font-size:11px;color:#9ca3af">Valor referencial calculado con los datos que nos enviaste; se confirma al emitir. Cobertura sujeta a las condiciones de la póliza. ${c.ambito === 'internacional' ? 'Pide el certificado antes del arribo (importación) o hasta 72 horas después del zarpe (exportación).' : 'El certificado se emite antes del inicio del viaje.'}</p>
-</div>`;
-    const texto = `Hola ${nombre},\n\nGracias por cotizar con Mercurial. El certificado de seguro de tu ${operacion} sale ${precio} (${detalle}).\n\n`
-        + filas.map(([k, v]) => `${k}: ${v}`).join('\n')
-        + `\n\n¿Lo emitimos? Te pedimos unos datos del embarque y te enviamos el link de pago. Escríbenos por WhatsApp: ${wa}\n\nSaludos,\nMercurial Corredores de Seguros`;
-    return { asunto: `Tu cotización de seguro de carga: ${precio} – Mercurial`, html, texto };
-}
 let ultimaLimpiezaContacto = 0;
 function contactoPermitido(ip) {
     const ahora = Date.now();
@@ -515,8 +431,8 @@ const terrestre = require('./transporte-terrestre');
 const cotTransporte = require('./transporte-cotizar');
 const { paginaLimpia } = atribucion;
 
-// Mismo criterio que el motor de leads (telefono_e164): celular chileno, 9 dígitos que parten con 9, con o sin 56.
-// Todos los formularios lo exigen (QA 15-12-2026): el motor rechaza (422) los fijos y el lead no llegaba a Chatwoot.
+// Celular chileno: 9 dígitos que parten con 9, con o sin 56. Todos los formularios lo exigen (QA 15-12-2026), porque
+// la respuesta va por WhatsApp (antes, además, el motor de leads rechazaba los fijos).
 const celOk = v => typeof v === 'string' && v.length <= 20 && /^9\d{8}$/.test(v.replace(/\D/g, '').replace(/^56(?=\d{9}$)/, ''));
 
 function validarContacto(b) {
@@ -604,7 +520,7 @@ function validarContacto(b) {
     } else {
         if (!txt(b.nombre, 120)) errors.push('nombre');
         if (!correoOk(b.correo)) errors.push('correo');
-        // WhatsApp obligatorio (02-12-2026): las consultas van al motor, que rechaza (422) un lead sin celular válido.
+        // WhatsApp obligatorio (02-12-2026): la respuesta va por WhatsApp.
         if (!celOk(b.telefono)) errors.push('telefono');
         if (!txt(b.mensaje, 3000)) errors.push('mensaje');
     }
@@ -685,11 +601,9 @@ async function procesarContacto(req, b, at) {
     // Cotizador de transporte: ref de la rama (lista blanca). POLIZA-ANUAL viene también de la página vieja en caché.
     const rama = b.tipo === 'carga' && cotTransporte.RAMAS[b.ref] ? cotTransporte.RAMAS[b.ref] : null;
     const tipo = rama ? 'Seguro de transporte' : TIPOS_CONTACTO[b.tipo];
-    // Certificado: el precio se calcula aquí y se le envía al cliente por WhatsApp y por correo (no en la página).
-    const cotCarga = b.tipo === 'certificado' ? await cotizarCarga(b) : null;
     // Referencia fija de la página de póliza anual (lista blanca); cualquier otro valor se ignora.
     const polizaAnual = b.tipo === 'carga' && b.ref === 'POLIZA-ANUAL';
-    // Póliza anual terrestre: clasificación (en línea o suscripción) y resumen para el correo y el motor.
+    // Póliza anual terrestre: clasificación (en línea o suscripción) y resumen para el correo y Kommo.
     // Viaje, importación y exportación: resumen de transporte-cotizar.js (sin clasificación para el visitante).
     const ter = polizaAnual ? terrestre.resumen(b) : rama ? cotTransporte.resumen(b) : null;
     const esCarga = b.tipo === 'carga' || b.tipo === 'certificado';
@@ -733,7 +647,6 @@ async function procesarContacto(req, b, at) {
         b.tipo === 'certificado' && `Mercadería: ${limpio(b.mercaderia)}`,
         b.tipo === 'certificado' && `Valor de la mercadería: US$${numCl(valorUsd(b.valor_mercaderia))}`,
         b.tipo === 'certificado' && `Medio: ${b.medio} · Embalaje: ${b.embalaje} · Transbordo: ${b.transbordo}`,
-        cotCarga && `Cotización enviada al cliente: ${textoCotizacionCarga(cotCarga)}`,
         ...(ter ? ['', ...ter.lineas] : []),
         ter && b.asegura_hoy && `Cómo asegura hoy: ${b.asegura_hoy}`,
         b.tipo === 'carga' && !ter && b.mercaderia && `Mercadería: ${limpio(b.mercaderia)}`,
@@ -749,118 +662,38 @@ async function procesarContacto(req, b, at) {
         `Fecha: ${new Date().toLocaleString('es-CL', { timeZone: 'America/Santiago' })}`
     ].filter(Boolean);
 
-    const origenMotor = atribucion.camposMotor(at);
+    const origen = atribucion.camposMotor(at);
     try {
-        // Auto con el motor activo: el lead va al motor y el correo sobra. Si el motor no lo deja en
-        // Chatwoot (caído, lento o Chatwoot falló), sale el correo de siempre, marcado como respaldo.
-        // Carga (certificados por embarque) también va al motor desde el 19-nov: una conversación en WhatsApp con
-        // los datos como nota y etiqueta «transporte». El bot de auto no la atiende: avisa a una persona.
-        const conMotor = (b.tipo === 'auto' || esCarga) && (motor.configurado || motor.dryRun);
-        // Resto de los ramos (no auto, no carga). Los reclamos no son leads: siguen solo por correo a reclamos@ (CMF).
+        // Kommo es el destino de todos los leads web (Pepa, 21-12-2026: «manda todos los leads a Kommo»). El motor de
+        // leads y Chatwoot se quitaron. Se espera a Kommo (plazo 8 s; kommo.js nunca lanza) para marcar el correo:
+        // «· ya está en Kommo» o «[RESPALDO: no llegó a Kommo]» + Telegram. Los reclamos no son leads: solo correo (CMF).
         const otroRamo = b.tipo === 'cotizacion' ? (PRODUCTO_RAMO[b.seguro] || 'otro')
             : b.tipo === 'desgravamen' ? 'desgravamen' : b.tipo === 'consulta' ? 'consulta' : '';
-        let enMotor = false;
-        if (conMotor && esCarga) {
-            const r = await motor.enviar({
-                producto: 'transporte',
-                // La salida corta del cotizador (TRANSPORTE-CONTACTO) no pide nombre: va la empresa.
-                nombre: limpio(b.nombre) || limpio(b.empresa),
-                telefono: limpio(b.telefono),
-                correo: limpio(b.correo).toLowerCase(),
-                // Póliza anual terrestre: RUT del contratante y los datos nuevos (el motor acepta cualquier clave de
-                // texto en `datos`; las que no tienen rótulo en su PRODUCTOS salen en la nota con la clave capitalizada).
-                ...(ter && b.rut ? { rut: rutConFormato(b.rut) } : {}),
-                datos: ter ? {
-                    empresa: limpio(b.empresa), operacion: ter.operacion, mercaderia: ter.mercaderia,
-                    ...ter.datos,
-                    ...(desdeCotizador || !polizaAnual ? { ref: b.ref } : {}),
-                    ...(b.asegura_hoy ? { asegura_hoy: b.asegura_hoy } : {}),
-                    ...origenMotor.datos
-                } : {
-                    empresa: limpio(b.empresa), operacion: b.operacion, mercaderia: limpio(b.mercaderia),
-                    origen: limpio(b.origen), embarques: b.embarques || '', valor: b.valor || '', asegura_hoy: b.asegura_hoy || '',
-                    como_nos_encontro: b.fuente || (b.tipo === 'certificado' ? 'Anuncio (landing de certificados)' : ''),
-                    ...(b.tipo === 'certificado' ? {
-                        valor_mercaderia: `US$${numCl(valorUsd(b.valor_mercaderia))}`, medio: b.medio, embalaje: b.embalaje,
-                        transbordo: b.transbordo, cotizacion: textoCotizacionCarga(cotCarga)
-                    } : {}),
-                    ...origenMotor.datos
-                },
-                // Con precio: la plantilla de WhatsApp lleva la cotización (si Meta aún no la aprueba, el motor manda la de bienvenida).
-                ...(cotCarga && cotCarga.ok ? {
-                    plantilla: 'cotizacion_carga',
-                    plantilla_parametros: [limpio(b.nombre).split(' ')[0], `US$${numCl(cotCarga.valor)}`,
-                        cotCarga.primaClp ? `$${numCl(cotCarga.primaClp)}` : `US$${numCl(cotCarga.prima, 2)}`,
-                        `US$${numCl(cotCarga.prima, 2)}, ${ivaTxt(cotCarga)}`]
-                } : {}),
-                ...origenMotor.arriba,
-                procedencia: procedenciaCarga,
-                pagina: paginaLimpia(b.pagina)
-            });
-            enMotor = r.entregado;
-        } else if (conMotor) {
-            const r = await motor.enviar({
-                producto: 'auto',
-                nombre: limpio(b.nombre),
-                telefono: limpio(b.telefono),
-                correo: limpio(b.correo).toLowerCase(),
-                rut: rutConFormato(b.rut),
-                datos: {
-                    ...(b.auto_nuevo === 'si'
-                        ? { auto: 'Nuevo 0 km (sin patente)', marca: limpio(b.marca), modelo: limpio(b.modelo), anio: String(b.anio).trim(), comuna: comunaOficial(b.comuna) }
-                        : { patente: patenteLimpia(b.patente), comuna: comunaOficial(b.comuna) }),
-                    ...origenMotor.datos
-                },
-                ...origenMotor.arriba,
-                procedencia: 'Página de seguro de auto',
-                pagina: paginaLimpia(b.pagina)
-            });
-            enMotor = r.entregado;
-        } else if (otroRamo && (motor.configurado || motor.dryRun)) {
-            // Cotizaciones de las páginas de cada ramo, portada, consultas y desgravamen: también al motor, para que
-            // TODO lead web tenga su conversación en Chatwoot (lead C&G logística, 23-nov-2026, quedó solo en el correo).
-            const r = await motor.enviar({
-                producto: otroRamo,
-                nombre: limpio(b.nombre) || limpio(b.empresa),
-                telefono: limpio(b.telefono),
-                correo: limpio(b.correo).toLowerCase(),
-                datos: Object.fromEntries(Object.entries({
-                    tipo, seguro: b.seguro || '', empresa: limpio(b.empresa), banco: limpio(b.banco),
-                    situacion: b.situacion || '', rechazo: b.rechazo || '', capital: b.capital || '',
-                    // Campaña de Meta de desgravamen (lista blanca): queda en el lead del motor, no solo en el correo.
-                    ref: b.tipo === 'desgravamen' && b.ref === 'DH-META' ? 'DH-META' : '',
-                    mensaje: limpio(b.mensaje).slice(0, 1000)
-                }).filter(([, v]) => v).concat(Object.entries(origenMotor.datos))),
-                ...origenMotor.arriba,
-                procedencia: `Formulario web (${tipo}${b.seguro ? ' ' + b.seguro : ''})${b.tipo === 'desgravamen' && b.ref === 'DH-META' ? ' · anuncio de Meta (ref: DH-META)' : ''}`,
-                pagina: paginaLimpia(b.pagina)
-            });
-            enMotor = r.entregado;
-        }
-        // Carga: el correo sale SIEMPRE (nadie cotiza carga en automático y el aviso es lo que hace responder rápido).
-        // Los demás ramos también mandan siempre el correo (nadie los cotiza en automático), avisando si quedó en Chatwoot.
-        if (!enMotor || esCarga || otroRamo) {
+        const conKommo = b.tipo !== 'reclamo' && (kommo.configurado || kommo.dryRun);
+        const enKommo = conKommo ? (await kommo.enviar({
+            titulo: asunto.replace(/^\[Web\]\s*/, ''),
+            // La salida corta del cotizador de transporte (TRANSPORTE-CONTACTO) no pide nombre: va la empresa.
+            nombre: limpio(b.nombre) || limpio(b.empresa),
+            telefono: limpio(b.telefono),
+            correo: limpio(b.correo),
+            empresa: limpio(b.empresa),
+            etiquetas: etiquetasKommo(b, otroRamo, origen.arriba.fuente),
+            nota: lineas.join('\n')
+        })).enviado : false;
+        // Auto con el lead en Kommo: el correo sobra (igual que antes con el motor). El resto manda siempre el correo,
+        // porque nadie los cotiza en automático y el aviso es lo que hace responder rápido.
+        if (!enKommo || b.tipo !== 'auto') {
             await mailer.sendMail({
                 from: `"Sitio Mercurial" <${MAIL_FROM}>`,
                 to: b.tipo === 'auto' ? MAIL_TO_AUTO : b.tipo === 'reclamo' ? MAIL_TO_RECLAMOS : MAIL_TO,
                 replyTo: b.correo ? limpio(b.correo) : undefined,
-                subject: (conMotor || (otroRamo && (motor.configurado || motor.dryRun))) && !enMotor
-                    ? `[RESPALDO: no llegó a Chatwoot] ${asunto}`
-                    : ((esCarga || otroRamo) && enMotor ? `${asunto} · ya está en Chatwoot` : asunto),
+                subject: conKommo && !enKommo ? `[RESPALDO: no llegó a Kommo] ${asunto}`
+                    : enKommo ? `${asunto} · ya está en Kommo` : asunto,
                 text: lineas.join('\n')
             });
         }
-        // Respaldo también por Telegram (mismo grupo que avisa los leads de Chatwoot). Sin variables no hace nada.
-        if (!enMotor && (conMotor || (otroRamo && (motor.configurado || motor.dryRun)))) avisarTelegramRespaldo(asunto, lineas);
-        if (cotCarga && cotCarga.ok) {
-            try {
-                const c = correoCotizacionCarga(b, cotCarga);
-                await mailer.sendMail({
-                    from: `"Mercurial Seguros" <${MAIL_FROM}>`, to: limpio(b.correo), replyTo: MAIL_TO,
-                    subject: c.asunto, html: c.html, text: c.texto
-                });
-            } catch (e) { console.error('[Carga] No se pudo enviar la cotización al cliente:', e.message); }
-        }
+        // Respaldo también por Telegram. Sin variables no hace nada.
+        if (conKommo && !enKommo) avisarTelegramRespaldo(asunto, lineas, 'Lead web que NO llegó a Kommo');
         // Lead hacia Meta (API de conversiones) para toda cotización y consulta; los reclamos no son leads.
         // - Auto y carga: SIEMPRE, con o sin cookies: el formulario lo avisa bajo el botón y la política de privacidad
         //   lo explica (decisión de Pepa, nov 2026; carga desde el 19-nov).
@@ -883,16 +716,6 @@ async function procesarContacto(req, b, at) {
                 customData: { content_name: nombreLeadMeta(b) }
             });
         }
-        // Copia en Kommo (sin await: nunca demora ni rompe la respuesta). Los reclamos no son leads.
-        if (b.tipo !== 'reclamo') kommo.enviar({
-            titulo: asunto.replace(/^\[Web\]\s*/, ''),
-            nombre: limpio(b.nombre) || limpio(b.empresa),
-            telefono: limpio(b.telefono),
-            correo: limpio(b.correo),
-            empresa: limpio(b.empresa),
-            etiquetas: etiquetasKommo(b, otroRamo, origenMotor.arriba.fuente),
-            nota: lineas.join('\n')
-        });
         // Póliza anual terrestre: la página muestra un mensaje distinto si se cotiza en línea o va a suscripción.
         // Las otras ramas del cotizador no se clasifican para el visitante.
         return respuesta(200, polizaAnual ? { success: true, clasificacion: ter.clasificacion } : { success: true });

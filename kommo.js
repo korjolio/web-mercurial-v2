@@ -1,5 +1,6 @@
-// Leads de la web → Kommo (CRM en prueba, dic. 2026). Es una COPIA en paralelo: no reemplaza el motor de leads,
-// el correo ni el CRM propio; si Kommo falla, el lead sigue su camino de siempre.
+// Leads de la web → Kommo (CRM en prueba, dic. 2026). Desde el 21-12-2026 es el destino de todos los leads de
+// /api/contacto (server.js espera la respuesta para marcar el correo) y recibe una copia de /cotizar-incendio.
+// Si Kommo falla, el correo sale marcado como respaldo.
 //
 // Crea en una sola llamada el lead, su contacto (nombre, celular, correo) y la empresa, con etiquetas por ramo
 // (POST /api/v4/leads/complex), y después deja el resumen del formulario como nota del lead
