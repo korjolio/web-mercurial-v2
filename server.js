@@ -25,7 +25,7 @@ app.use((err, req, res, next) => {
 // Bloquear acceso público a archivos internos del servidor antes de servir estáticos.
 // express.static(__dirname) sirve TODO el directorio por defecto (incluído él mismo), así
 // que cualquier archivo que no sea un asset público debe listarse acá explícitamente.
-const BLOCKED_STATIC_FILES = new Set(['server.js', 'package.json', 'package-lock.json', 'claude.md', 'product.md', 'skills-lock.json', 'chatwoot.js', 'motor.js', 'atribucion.js', 'deskcomm-pyme.js', 'transporte-terrestre.js', 'transporte-cotizar.js']);
+const BLOCKED_STATIC_FILES = new Set(['server.js', 'package.json', 'package-lock.json', 'claude.md', 'product.md', 'skills-lock.json', 'chatwoot.js', 'motor.js', 'atribucion.js', 'deskcomm-pyme.js', 'transporte-terrestre.js', 'transporte-cotizar.js', 'kommo.js']);
 app.use((req, res, next) => {
     let requestedPath;
     try {
@@ -325,6 +325,20 @@ if (!motor.configurado && !motor.dryRun) {
     if (!chatwoot.configurado && !chatwoot.dryRun) {
         console.warn('[AVISO] CHATWOOT_URL/CHATWOOT_ACCOUNT_ID/CHATWOOT_API_TOKEN/CHATWOOT_INBOX_ID incompletas: los leads de auto no van a Chatwoot.');
     }
+}
+// Copia de cada lead web en Kommo (CRM en prueba, dic. 2026), en paralelo al motor, al correo y al CRM propio.
+// Sin KOMMO_SUBDOMINIO/KOMMO_TOKEN no se envía nada; si Kommo falla, el formulario responde igual (kommo.js no lanza).
+const kommo = require('./kommo.js').crearKommo();
+if (!kommo.configurado && !kommo.dryRun) {
+    console.warn('[AVISO] KOMMO_SUBDOMINIO/KOMMO_TOKEN no definidas: los leads web no se copian a Kommo.');
+}
+// Etiquetas de Kommo por formulario: «web», el ramo y la fuente de la visita (utm_source o la deducida).
+function etiquetasKommo(b, otroRamo, fuente) {
+    const ramo = b.tipo === 'auto' ? 'auto'
+        : b.tipo === 'carga' || b.tipo === 'certificado' ? 'transporte'
+        : otroRamo || b.tipo;
+    const sub = b.tipo === 'certificado' ? 'certificado' : b.tipo === 'carga' && typeof b.ref === 'string' ? b.ref : '';
+    return ['web', ramo, sub, fuente].filter(Boolean);
 }
 
 const SEGUROS_CONTACTO = ['Flotas', 'Transporte', 'Incendio', 'Responsabilidad civil', 'Colectivo de salud', 'Condominio', 'Otro'];
@@ -889,6 +903,16 @@ async function procesarContacto(req, b, at) {
                 customData: { content_name: nombreLeadMeta(b) }
             });
         }
+        // Copia en Kommo (sin await: nunca demora ni rompe la respuesta). Los reclamos no son leads.
+        if (b.tipo !== 'reclamo') kommo.enviar({
+            titulo: asunto.replace(/^\[Web\]\s*/, ''),
+            nombre: limpio(b.nombre) || limpio(b.empresa),
+            telefono: limpio(b.telefono),
+            correo: limpio(b.correo),
+            empresa: limpio(b.empresa),
+            etiquetas: etiquetasKommo(b, otroRamo, origenMotor.arriba.fuente),
+            nota: lineas.join('\n')
+        });
         // Póliza anual terrestre: la página muestra un mensaje distinto si se cotiza en línea o va a suscripción.
         // Las otras ramas del cotizador no se clasifican para el visitante.
         return respuesta(200, polizaAnual ? { success: true, clasificacion: ter.clasificacion } : { success: true });
@@ -1050,6 +1074,22 @@ app.post('/api/cotizaciones/pyme', async (req, res) => {
         });
     };
 
+    // Copia en Kommo (sin await), solo cuando el lead quedó recibido (en el CRM o en el correo de respaldo).
+    // El try evita que un error al armar la copia caiga en el catch de abajo (que ya respondió o manda el respaldo).
+    const copiaKommo = () => { try {
+        const { contact = {}, holder = {} } = req.body;
+        const nombre = `${contact.firstName || ''} ${contact.lastName || ''}`.trim();
+        kommo.enviar({
+            titulo: `Cotización Seguro Pyme (incendio) · ${String(holder.businessName || nombre).replace(/[\u0000-\u001f\u007f]+/g, ' ').slice(0, 120)}`,
+            nombre,
+            telefono: contact.phone,
+            correo: contact.email,
+            empresa: holder.businessName,
+            etiquetas: ['web', 'incendio', 'pyme', at && at.ultimo && at.ultimo.fuente],
+            nota: lineasPyme(req.body, payload.tracking).join('\n')
+        });
+    } catch (e) { console.error('[Kommo] No se pudo armar la copia del lead pyme'); } };
+
     try {
         const crmResponse = await axios.post(`${CRM_URL}/api/public/prospects`, payload, {
             headers: { 'Content-Type': 'application/json', 'x-api-key': CRM_API_KEY, 'Idempotency-Key': idempotencyKey },
@@ -1057,6 +1097,7 @@ app.post('/api/cotizaciones/pyme', async (req, res) => {
         });
         leadMeta();
         res.status(200).json({ success: true, message: 'Antecedentes recibidos', prospectId: crmResponse.data?.prospectId || null });
+        copiaKommo();
         // Después de responder y solo si el CRM propio aceptó: copia al piloto DeskcommCRM, sin esperarla.
         // Nunca lanza ni cambia la respuesta; si falla deja `[Pyme→Deskcomm] <status>` en el log.
         if (pilotoPyme.configurado) {
@@ -1082,6 +1123,7 @@ app.post('/api/cotizaciones/pyme', async (req, res) => {
                     text: lineas.concat(`\nCRM: ${status || 'sin respuesta'} · Idempotency-Key: ${idempotencyKey}`).join('\n')
                 });
                 leadMeta();
+                copiaKommo();
                 return res.status(200).json({ success: true, message: 'Antecedentes recibidos', prospectId: null });
             } catch (e) {
                 console.error('[Pyme] Tampoco salió el correo de respaldo:', e.code || e.responseCode || 'ERROR_SMTP');
