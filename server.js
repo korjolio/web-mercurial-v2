@@ -144,6 +144,8 @@ app.get(['/condominio', '/condominio.html'], (req, res) => res.redirect(301, con
 app.get(['/transporte', '/transporte.html'], (req, res) => res.redirect(301, conQuery(req, '/seguros/transporte')));
 // Seguro de mascotas: retirado del sitio el 30-11-2026 (no hay página de personas, va a la portada).
 app.get(['/seguro-mascotas', '/mascotas', '/mascotas.html'], (req, res) => res.redirect(301, conQuery(req, '/')));
+// ai.txt se retiró el 21-12-2026: repetía el contenido de llms.txt, que queda como único archivo para asistentes de IA.
+app.get('/ai.txt', (req, res) => res.redirect(301, '/llms.txt'));
 
 // --- Páginas de cada seguro (sitio nuevo, octubre 2026) ---
 app.get('/seguros/flotas', (req, res) => res.sendFile('seguro-flotas.html', { root: __dirname }));
@@ -340,7 +342,8 @@ if (!mailer) {
 // Leads web → Kommo (kommo.js), desde el 21-12-2026 el destino de todos los leads (Pepa: «manda todos los leads a
 // Kommo»). Se quitaron el motor de leads (motor.js) y Chatwoot (chatwoot.js): Chatwoot ya no existe.
 // Sin KOMMO_SUBDOMINIO/KOMMO_TOKEN los leads siguen solo por correo; si Kommo falla, sale el correo de respaldo.
-const kommo = require('./kommo.js').crearKommo();
+const { crearKommo, camposContacto, camposPyme } = require('./kommo.js');
+const kommo = crearKommo();
 if (!kommo.configurado && !kommo.dryRun) {
     console.warn('[AVISO] KOMMO_SUBDOMINIO/KOMMO_TOKEN no definidas: los leads web van solo por correo.');
 }
@@ -738,6 +741,15 @@ async function procesarContacto(req, b, at) {
             correo: limpio(b.correo),
             empresa: limpio(b.empresa),
             etiquetas: etiquetasKommo(b, otroRamo, origen.arriba.fuente),
+            // Respuestas como campos propios del lead (kommo.js, CAMPOS); la nota lleva todo igual.
+            campos: camposContacto(b, {
+                ramo: esCarga ? 'transporte' : b.tipo === 'auto' ? 'auto' : otroRamo,
+                ter,
+                rut: (b.tipo === 'auto' || (ter && b.rut)) ? rutConFormato(b.rut) : '',
+                comuna: b.tipo === 'auto' ? comunaOficial(b.comuna) : '',
+                vehiculo: b.tipo !== 'auto' ? '' : b.auto_nuevo === 'si' ? `${autoNuevoTxt(b)} (0 km)` : patenteLimpia(b.patente),
+                fueraDeAlcance: b.tipo === 'desgravamen' && fueraDeAlcanceDesgravamen(b)
+            }),
             nota: lineas.join('\n')
         })).enviado : false;
         // Auto con el lead en Kommo: el correo sobra (igual que antes con el motor). El resto manda siempre el correo,
@@ -937,6 +949,7 @@ app.post('/api/cotizaciones/pyme', async (req, res) => {
         correo: contact.email,
         empresa: holder.businessName,
         etiquetas: ['web', 'incendio', 'pyme', at && at.ultimo && at.ultimo.fuente],
+        campos: camposPyme(req.body),
         nota: lineas.join('\n')
     })).enviado : false;
     if (enKommo) {

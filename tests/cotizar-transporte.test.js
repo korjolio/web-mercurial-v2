@@ -285,6 +285,12 @@ test.before(async () => {
   // Kommo falso: guarda cada lead (/leads/complex) con su nota (/leads/notes) en `recibidos`.
   kommoFalso = http.createServer((req, res) => {
     let b = ''; req.on('data', c => { b += c; }); req.on('end', () => {
+      if (req.method === 'GET') { // campos propios del lead que existen en este Kommo falso
+        res.writeHead(200, { 'content-type': 'application/json' });
+        return res.end(JSON.stringify({ _embedded: { custom_fields: [
+          { id: 11, name: 'Ramo', type: 'select', enums: [{ id: 111, value: 'Transporte' }] }, { id: 12, name: 'Origen', type: 'text' },
+          { id: 13, name: 'Fecha de inicio', type: 'date' }, { id: 14, name: 'Monto a asegurar', type: 'text' }] } }));
+      }
       const cuerpo = JSON.parse(b || '{}');
       const lead = req.url === '/api/v4/leads/complex';
       if (lead) recibidos.push({ lead: cuerpo[0], nota: '' });
@@ -327,6 +333,11 @@ test('/api/contacto: viaje específico llega a Kommo como transporte, con ref, R
   assert.deepEqual(etiquetas(lead), ['web', 'transporte', 'viaje-especifico']);
   assert.deepEqual(lead._embedded.companies, [{ name: 'Comercial Prueba SpA' }]);
   assert.equal(lead._embedded.contacts[0].name, 'Cliente Prueba');
+  const campo = id => (lead.custom_fields_values.find(c => c.field_id === id) || {}).values;
+  assert.deepEqual(campo(11), [{ enum_id: 111 }]);
+  assert.deepEqual(campo(12), [{ value: 'Quilicura, Metropolitana' }]);
+  assert.ok(Number.isInteger(campo(13)[0].value));
+  assert.deepEqual(campo(14), [{ value: 'UF 1.500' }]);
   const l = lineasDe(nota);
   for (const linea of ['RUT: 76.826.322-1', 'Procedencia: Cotizador de transporte (/cotizar-transporte): seguro de transporte por viaje',
     'Origen: Quilicura, Metropolitana', 'Destino: Puerto Montt, Los Lagos', 'Vehículo: Camión', 'Monto asegurado del envío: UF 1.500',
