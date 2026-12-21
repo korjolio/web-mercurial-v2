@@ -406,7 +406,7 @@ const FUENTES_CARGA = ['Google (búsqueda)', 'Google (respuesta de IA)', 'ChatGP
 // Situación del crédito en el formulario de desgravamen (sin datos de salud).
 const SITUACIONES_CREDITO = ['Compra con crédito hipotecario nuevo', 'Refinanciamiento o portabilidad', 'Cambiar solo el seguro, sin refinanciar', 'Cobrar o reclamar un seguro'];
 const RECHAZOS_DESGRAVAMEN = ['Sí, me lo rechazaron', 'Todavía no lo solicito', 'No, me lo aprobaron'];
-// Banco donde quedará el crédito (en un refinanciamiento puede ser el mismo banco).
+// Banco donde rechazaron el seguro. Pepa, 21-12-2026: es únicamente para desgravámenes hipotecarios rechazados en estos bancos.
 const BANCOS_DESGRAVAMEN = ['Santander', 'Banco de Chile', 'Itaú', 'BancoEstado', 'Banco Internacional', 'Consorcio', 'Otro'];
 // Capital asegurado = monto del crédito (confirmado por Pepa); mínimo UF 2.000 según la ficha. "No lo sé" pasa a revisión humana.
 const CAPITALES_DESGRAVAMEN = ['Menos de UF 2.000', 'Desde UF 2.000', 'No lo sé, necesito orientación'];
@@ -700,7 +700,7 @@ async function procesarContacto(req, b, at) {
         b.tipo === 'auto' && (b.auto_nuevo === 'si'
             ? `Auto nuevo 0 km (sin patente): ${autoNuevoTxt(b)}`
             : `Patente: ${patenteLimpia(b.patente)}`),
-        b.banco && `Banco: ${limpio(b.banco)}`,
+        b.banco && `Banco donde lo rechazaron: ${limpio(b.banco)}`,
         b.situacion && `Para qué necesita el seguro: ${b.situacion}`,
         // Referencia fija de la campaña de Meta (lista blanca); cualquier otro valor se ignora.
         b.tipo === 'desgravamen' && b.ref === 'DH-META' && 'Procedencia: anuncio de Meta, formulario V2 (ref: DH-META)',

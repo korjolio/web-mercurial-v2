@@ -112,3 +112,12 @@ test('la página ofrece las mismas opciones que valida el servidor y no afirma u
   // Sin plazo de respuesta (Pepa, 21-12-2026: «quita el plazo»).
   assert.doesNotMatch(html, /lo antes posible|horas hábiles|el mismo día|de inmediato/i);
 });
+
+test('la página dice que es únicamente para hipotecarios rechazados en los bancos de la lista', () => {
+  const html = fs.readFileSync(path.join(RAIZ, 'desgravamen.html'), 'utf8');
+  const hero = html.slice(html.indexOf('<p class="sub">'), html.indexOf('</p>', html.indexOf('<p class="sub">')));
+  assert.match(hero, /únicamente para créditos hipotecarios con el desgravamen rechazado/);
+  for (const banco of ['Santander', 'Banco de Chile', 'Itaú', 'BancoEstado', 'Banco Internacional', 'Consorcio']) assert.ok(hero.includes(banco), banco);
+  assert.match(html, /Banco donde te rechazaron el seguro/);
+  assert.doesNotMatch(html, /Banco donde quedará|en tu mismo banco o en otro/);
+});
