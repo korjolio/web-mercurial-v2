@@ -9,7 +9,7 @@ Revisa las 16 páginas a 1440 y 390 px:
   - un solo <main>, un solo <h1>, encabezados sin saltos dentro de <main>, todas las <img> con alt;
   - a lo más un formulario por página (y el número esperado);
   - a lo más un botón relleno en la primera pantalla y al menos una acción visible;
-  - noindex donde corresponde (certificado, promoción).
+  - noindex donde corresponde (hoy, ninguna de la lista).
 Con --enviar, además envía cada formulario con datos ficticios y exige respuesta 200 y mensaje de éxito.
 
 Uso (desde la raíz del repo):
@@ -47,13 +47,14 @@ PAGINAS = [
     ('/', 'portada', 1, 'barra', False),
     ('/seguros/flotas', 'flotas', 1, 'pasos', False),
     ('/seguros/transporte', 'transporte', 0, None, False),  # sin formulario: lleva a /cotizar-transporte (16-dic)
-    ('/seguros/transporte/importaciones-exportaciones', 'comex', 0, None, False),  # cotizar va a /certificado (Pepa, 20-nov)
-    ('/seguros/transporte/certificado', 'certificado', 1, 'certificado', True),
+    ('/seguros/transporte/importaciones-exportaciones', 'comex', 0, None, False),  # sin formulario: lleva a /cotizar-transporte
     ('/seguros/transporte/poliza-anual', 'poliza-anual', 0, None, False),  # ídem, ?tipo=anual
     ('/cotizar-transporte', 'cotizar-transporte', 1, 'poliza', False),
     ('/seguros/incendio', 'incendio', 1, 'incendio', False),
+    ('/seguros/construccion', 'obras', 1, 'pasos', False),
     ('/seguros/responsabilidad-civil', 'responsabilidad-civil', 1, 'pasos', False),
     ('/seguros/colectivos-de-salud', 'colectivos-salud', 1, 'pasos', False),
+    ('/seguros/accidentes-personales', 'accidentes-personales', 1, 'pasos', False),
     ('/seguro-auto', 'seguro-auto', 1, 'auto', False),
     ('/desgravamen-rechazado', 'desgravamen', 1, 'desgravamen', False),
     ('/consultas-y-reclamos', 'consultas', 1, 'consulta', False),
@@ -154,14 +155,6 @@ def llenar(page, tipo):
         page.fill(f'{f} [name=telefono]', TEL)
         page.check(f'{f} input[name=operacion][value=Exporto]')
         elegir(page, f'{f} [name=asegura_hoy]', 'Forwarder')
-    elif tipo == 'certificado':
-        elegir(page, f'{f} [name=operacion]', 'Importación')
-        page.fill(f'{f} [name=valor_mercaderia]', '40000')
-        page.fill(f'{f} [name=mercaderia]', 'Repuestos de prueba')
-        page.fill(f'{f} [name=nombre]', NOMBRE)
-        page.fill(f'{f} [name=empresa]', EMPRESA)
-        page.fill(f'{f} [name=telefono]', TEL)
-        page.fill(f'{f} [name=correo]', CORREO)
     elif tipo == 'auto':
         page.fill(f'{f} [name=nombre]', NOMBRE)
         page.fill(f'{f} [name=rut]', RUT)
@@ -174,6 +167,8 @@ def llenar(page, tipo):
         elegir(page, f'{f} [name=rechazo]', 'Sí, me lo rechazaron')
         elegir(page, f'{f} [name=capital]', 'Desde UF 2.000')
         elegir(page, f'{f} [name=banco]', 'Santander')
+        elegir(page, f'{f} [name=edad]', '18 a 55 años')
+        elegir(page, f'{f} [name=plazo_credito]', '20 años')
         page.fill(f'{f} [name=nombre]', NOMBRE)
         page.fill(f'{f} [name=telefono]', TEL)
         page.fill(f'{f} [name=correo]', CORREO)

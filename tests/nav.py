@@ -19,14 +19,14 @@ from playwright.sync_api import sync_playwright
 
 RAIZ = Path(__file__).resolve().parent.parent
 PAGINAS = ['/', '/seguros/flotas', '/seguros/transporte', '/seguros/transporte/importaciones-exportaciones',
-           '/seguros/transporte/certificado', '/seguros/transporte/poliza-anual', '/seguros/incendio', '/seguros/responsabilidad-civil',
-           '/seguros/colectivos-de-salud', '/seguro-auto',
+           '/cotizar-transporte', '/seguros/transporte/poliza-anual', '/seguros/incendio', '/seguros/responsabilidad-civil',
+           '/seguros/construccion', '/seguros/colectivos-de-salud', '/seguros/accidentes-personales', '/seguro-auto',
            '/desgravamen-rechazado', '/consultas-y-reclamos', '/politica-privacidad',
            '/seguros/transporte/preguntas-frecuentes', '/seguro-auto/preguntas-frecuentes', '/quienes-somos']
 # Páginas que deben estar en el menú Seguros (escritorio y celular)
 EN_MENU = ['/seguros/flotas', '/seguros/transporte', '/seguros/transporte/importaciones-exportaciones',
-           '/seguros/transporte/certificado', '/seguros/transporte/poliza-anual', '/seguros/incendio', '/seguros/responsabilidad-civil',
-           '/seguros/colectivos-de-salud', '/seguro-auto', '/desgravamen-rechazado']
+           '/cotizar-transporte', '/seguros/transporte/poliza-anual', '/seguros/incendio', '/seguros/responsabilidad-civil',
+           '/seguros/construccion', '/seguros/colectivos-de-salud', '/seguros/accidentes-personales', '/seguro-auto', '/desgravamen-rechazado']
 ANCHOS = {1440: 900, 1024: 768, 390: 844}
 CONSENT = "localStorage.setItem('mercurial_cookie_consent', JSON.stringify({estado:'rechazado',fecha:'2026-11-19'}))"
 # Ninguna petición sale a formularios: se cortan los POST de la API por si algo se enviara por error

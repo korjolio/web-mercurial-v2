@@ -17,6 +17,7 @@
 // duplicados de Kommo no sirve aquí: marca esta integración como fuente que no lo admite (probado el 21-12-2026).
 //   - Mismo ramo y lead abierto (y no cotiza otra cosa, ver esRepetido): nota en ese lead y se llenan sus campos vacíos.
 //   - Otro ramo u otra cosa: lead nuevo en el mismo contacto (POST /api/v4/leads, .../reference/adding-leads).
+//   - Aviso de siniestro: siempre lead propio, nunca se junta con una venta ni con otro siniestro.
 //   - Sin contacto, o si algo de esto falla: se crea lead y contacto como siempre. Ante la duda se crea: un lead
 //     repetido se borra, uno perdido no se recupera.
 //
@@ -72,6 +73,7 @@ const CAMPOS = {
     rut: { nombre: 'RUT', tipo: 'text' },
     comuna: { nombre: 'Comuna', tipo: 'text' },
     fecha_inicio: { nombre: 'Fecha de inicio', tipo: 'date' },
+    fecha_termino: { nombre: 'Fecha de término', tipo: 'date' },
     // Flota (y camiones de la póliza anual de transporte)
     cantidad_vehiculos: { nombre: 'Cantidad de vehículos', tipo: 'text' },
     tipo_vehiculos: { nombre: 'Tipo de vehículos', tipo: 'text' },
@@ -107,12 +109,12 @@ const CAMPOS = {
 // línea de su formulario (el `seguro` de las cotizaciones; en el resto, el `tipo`). Solo claves YA validadas en
 // server.js: lo que no está en la lista no se manda como campo.
 const CLAVES_FORMULARIO = {
-    // Los tres primeros salen de las preguntas de sus formularios por pasos (cotizar-preguntas.js).
+    // Los cuatro primeros salen de las preguntas de sus formularios por pasos (cotizar-preguntas.js).
     Flotas: CLAVES.Flotas,
     'Responsabilidad civil': CLAVES['Responsabilidad civil'],
     'Colectivo de salud': CLAVES['Colectivo de salud'],
-    Obras: [],
-    desgravamen: []
+    Obras: CLAVES.Obras,
+    desgravamen: ['edad', 'plazo_credito']
 };
 
 const numCl = n => Number(n).toLocaleString('es-CL');
@@ -215,7 +217,9 @@ const CERRADOS = [142, 143]; // Etapas fijas de Kommo en todos los embudos: gana
 // Respuestas que dicen QUÉ se asegura: si una cambia respecto del lead abierto, es otra cotización.
 const IDENTIDAD = ['rut', 'vehiculo', 'direccion', 'operacion', 'mercaderia', 'origen', 'destino', 'fecha_inicio'];
 // En incendio la comuna también: la misma calle y número existen en varias.
-const identidadDe = ramo => (ramo === RAMOS.incendio ? [...IDENTIDAD, 'comuna'] : IDENTIDAD);
+const IDENTIDAD_INCENDIO = ['comuna'];
+// Obras: una constructora cotiza varias. Otro tipo, comuna, valor o término es otra obra; «No lo sé» no distingue.
+const IDENTIDAD_OBRAS = ['actividad', 'comuna', 'monto', 'fecha_termino'];
 const DIA_S = 24 * 60 * 60;
 const plano = v => String(v == null ? '' : v).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 const primero = f => { const v = f && Array.isArray(f.values) && f.values[0]; return v ? (v.enum_id ?? v.value) : undefined; };
@@ -227,16 +231,25 @@ const mismoValor = (a, b) => (typeof a === 'number' && typeof b === 'number' && 
  * de la cuenta. Transporte solo se junta dentro del mismo día: un cliente pide un certificado por cada embarque.
  */
 function esRepetido(lead, valores, existentes, abierto, ahoraS = Date.now() / 1000) {
+    // Un aviso de siniestro nunca se junta con nada: ni con una venta, ni con otro siniestro, ni una venta con él (aunque
+    // después alguien le ponga el Ramo a mano en Kommo).
+    const etiquetasAbierto = ((abierto._embedded || {}).tags || []).map(t => etiqueta(t && t.name));
+    if ((lead.etiquetas || []).includes('siniestro') || etiquetasAbierto.includes('siniestro') || plano(abierto.name).startsWith('siniestro ')) return false;
     const ramo = (lead.campos || {}).ramo;
     if (!ramo || ramo === RAMOS.otro || abierto.is_deleted || CERRADOS.includes(abierto.status_id)) return false;
     const idCampo = clave => ((existentes || []).find(f => f && etiqueta(f.name) === etiqueta(CAMPOS[clave].nombre)) || {}).id;
     const nuevo = clave => primero(valores.find(v => v.field_id === idCampo(clave)));
     const previo = clave => primero((abierto.custom_fields_values || []).find(v => v.field_id === idCampo(clave)));
     if (nuevo('ramo') === undefined || nuevo('ramo') !== previo('ramo')) return false;
+    // Desgravamen: si antes no calificaba y ahora sí (o al revés) es un lead nuevo. Como nota, quien ahora califica quedaría
+    // escondido en un lead «fuera de alcance».
+    if ((nuevo('fuera_de_alcance') === true) !== (previo('fuera_de_alcance') === true)) return false;
     if (ramo === RAMOS.transporte && !(ahoraS - abierto.created_at < DIA_S)) return false;
     // El título del lead lleva la empresa: otra empresa con el mismo celular (un contador, por ejemplo) es otra cotización.
     if (lead.empresa && !plano(abierto.name).includes(plano(lead.empresa))) return false;
-    return identidadDe(ramo).every(k => nuevo(k) === undefined || previo(k) === undefined || mismoValor(nuevo(k), previo(k)));
+    const sinDato = v => v === undefined || plano(v) === 'no lo se';
+    const claves = [...IDENTIDAD, ...(ramo === RAMOS.obras ? IDENTIDAD_OBRAS : ramo === RAMOS.incendio ? IDENTIDAD_INCENDIO : [])];
+    return claves.every(k => sinDato(nuevo(k)) || sinDato(previo(k)) || mismoValor(nuevo(k), previo(k)));
 }
 
 // Claves de CAMPOS que un lead de Kommo ya trae con valor.

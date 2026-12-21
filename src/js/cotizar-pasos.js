@@ -1,5 +1,5 @@
 /**
- * Formularios por pasos de flotas, responsabilidad civil y colectivos: <form data-envio data-pasos>.
+ * Formularios por pasos de flotas, responsabilidad civil, obras y colectivos: <form data-envio data-pasos>.
  * Se carga ANTES de sitio.js. Aquí se validan las preguntas y se cambia de paso; el último paso (empresa, nombre y
  * celular), el envío a /api/contacto, la medición y el mensaje final siguen en sitio.js, igual que en los demás formularios.
  *
@@ -45,9 +45,13 @@
       const monto = $('[data-monto]', g);
       return monto && !monto.disabled ? montoOk(monto.value.trim()) : $$('input', g).some(i => i.checked);
     };
+    // Campo con <datalist> (comuna): si la lista cargó, lo escrito tiene que estar en ella, sin importar tildes ni mayúsculas.
+    const plano = v => v.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim().replace(/\s+/g, ' ');
+    const enLista = (i, v) => !i.list || !i.list.options.length || [...i.list.options].some(o => plano(o.value) === plano(v));
     const campoOk = i => {
       const v = i.value.trim();
       if (!v) return !i.required && !(i.validity && i.validity.badInput);
+      if (!enLista(i, v)) return false;
       return !('fechaFutura' in i.dataset) || (v >= hoy() && v <= hoy(2));
     };
     // Devuelve los controles con error del paso, en el orden en que se ven.

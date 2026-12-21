@@ -6,7 +6,7 @@ analítica y píxeles bloqueados. Playwright a 390×844 (móvil) y 1440×900 (de
     PORT=3995 node server.js &
     node qa/cotizar-transporte/qa.js http://localhost:3995        # 4 ramas, cada paso, alturas, payload y dataLayer
     node qa/cotizar-transporte/paginas.js http://localhost:3995 despues   # alto de las páginas de transporte
-    node qa/cotizar-transporte/qa-ux.js http://localhost:3995     # arreglos de la revisión UX (salida corta, comex, precio al instante…)
+    node qa/cotizar-transporte/qa-ux.js http://localhost:3995     # arreglos de la revisión UX (salida corta, comex, un solo embarque…)
     node qa/cotizar-transporte/buscador.js http://localhost:3995  # buscador de materias y embalaje, camiones, «¿Cómo aseguras hoy?»
     node qa/cotizar-transporte/buscador.js http://localhost:3996 antes   # solo alturas, contra un server.js de main (chips)
 
