@@ -35,7 +35,7 @@ from playwright.async_api import async_playwright
 
 PAGES = [
     '/', '/seguros/flotas', '/seguros/transporte', '/seguros/transporte/importaciones-exportaciones',
-    '/seguros/transporte/certificado', '/seguros/transporte/poliza-anual', '/seguros/incendio', '/seguros/responsabilidad-civil',
+    '/cotizar-transporte', '/seguros/transporte/poliza-anual', '/seguros/incendio', '/seguros/responsabilidad-civil',
     '/seguros/colectivos-de-salud', '/seguro-auto',
     '/desgravamen-rechazado', '/cotizar-incendio', '/consultas-y-reclamos', '/quienes-somos', '/politica-privacidad',
 ]

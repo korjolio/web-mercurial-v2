@@ -80,7 +80,7 @@ test('el aviso llega a Kommo con etiqueta propia y siempre sale el correo', asyn
   assert.deepEqual(lead._embedded.tags.map(t => t.name), ['web', 'siniestro', 'siniestro-vehiculo']);
   assert.equal(lead.pipeline_id, 10);
   const nota = recibidos.find(x => x.ruta.includes('/notes')).cuerpo[0].params.text;
-  for (const t of ['¿Hay personas heridas?: Sí', 'Dónde: Ruta 68, Curacaví', 'Patente o número de póliza: ABCD12', 'Choque por alcance a las 10.', 'falta confirmar si el cliente ya denunció']) assert.ok(nota.includes(t), t);
+  for (const t of ['¿Hubo personas heridas?: Sí', 'Dónde: Ruta 68, Curacaví', 'Patente o número de póliza: ABCD12', 'Choque por alcance a las 10.', 'falta confirmar si el cliente ya denunció']) assert.ok(nota.includes(t), t);
   assert.match(comun.proceso.log, /\[Correo DRY-RUN\] → contacto@mercurial\.cl · \[Web\] SINIESTRO con personas heridas .* · ya está en Kommo/);
 });
 
@@ -126,16 +126,15 @@ test('un siniestro no es un lead: sin píxeles de anuncios ni conversión', () =
   assert.match(sitio, /datos\.tipo === 'siniestro' \? 'siniestro_enviado'/);
 });
 
-test('emergencias antes que todo, y dice dos veces que el aviso no reemplaza la denuncia', () => {
+test('es para después del siniestro (sin números de emergencia), y dice dos veces que el aviso no reemplaza la denuncia', () => {
   const main = HTML.split('<main')[1].split('</main>')[0];
-  for (const n of ['131', '132', '133']) assert.ok(main.indexOf(`href="tel:${n}"`) < main.indexOf('<details'), n);
+  assert.doesNotMatch(main, /tel:13[123]\b|llama(r)? al 13[123]/i);
   assert.equal(main.match(/no reemplaza la denuncia/g).length, 2);
   assert.ok(main.indexOf('<details') < main.indexOf('<form'));
 });
 
 test('todas las páginas enlazan a /siniestros en la franja y en el menú del celular', () => {
-  // El certificado por embarque se retira en otro PR (un solo formulario de transporte): no se toca aquí.
-  for (const f of paginas.filter(f => f !== 'seguro-carga-certificado.html')) {
+  for (const f of paginas) {
     const html = leer(f);
     assert.match(html, /<div class="der"><a href="\/siniestros"/, f);
     assert.match(html.split('id="panel-movil"')[1].split('</nav>')[0], /href="\/siniestros"/, f);

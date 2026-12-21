@@ -10,10 +10,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="index, follow">
   <title>Tuve un siniestro: qué hacer y cómo avisar | Mercurial</title>
-  <meta name="description" content="Qué hacer en el momento si tuviste un choque, un robo, un incendio, un daño a tu carga o un accidente, y cómo avisarle a Mercurial para que te ayude con tu seguro.">
+  <meta name="description" content="Qué hacer si tuviste un choque, un robo, un incendio, un daño a tu carga o un accidente, y cómo avisarle a Mercurial para que te ayude con tu seguro.">
   <link rel="canonical" href="https://mercurial.cl/siniestros">
   <meta property="og:title" content="Tuve un siniestro: qué hacer y cómo avisar | Mercurial">
-  <meta property="og:description" content="Qué hacer en el momento si tuviste un choque, un robo, un incendio, un daño a tu carga o un accidente, y cómo avisarle a Mercurial para que te ayude con tu seguro.">
+  <meta property="og:description" content="Qué hacer si tuviste un choque, un robo, un incendio, un daño a tu carga o un accidente, y cómo avisarle a Mercurial para que te ayude con tu seguro.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://mercurial.cl/siniestros">
   <meta property="og:image" content="https://mercurial.cl/src/img/og-image-dark.png">
@@ -49,17 +49,10 @@
   <link rel="stylesheet" href="/src/css/marco.css?v=20261120c">
   <link rel="stylesheet" href="/src/css/sitio.css?v=20261215">
   <style>
-    /* Siniestros: pensada para leer en el celular y bajo estrés. Emergencias arriba, pasos por tipo de seguro y formulario corto. */
+    /* Siniestros: pensada para leer en el celular, después de un siniestro (no durante: Pepa, 21-12-2026). Pasos por tipo de seguro y formulario corto. */
     .si-cab { padding: 40px 0 0; }
     .si-cab h1 { color: var(--navy); }
     .si-cab .bajada { margin-top: 14px; font-size: 18px; color: var(--tx2); max-width: 56ch; }
-    .si-sos { margin-top: 28px; padding: 24px; border-radius: 20px; background: #fdecea; border: 1.5px solid #e9b4aa; }
-    .si-sos h2 { font-size: 20px; font-weight: 600; color: #8c2a1b; }
-    .si-sos ul { list-style: none; margin-top: 16px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-    .si-sos a { display: flex; align-items: center; gap: 14px; min-height: 72px; padding: 10px 18px; border-radius: 14px; background: #a3301d; color: #fff; }
-    .si-sos a:hover { background: #8c2a1b; }
-    .si-sos a b { font-size: 30px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
-    .si-sos a span { font-size: 15px; font-weight: 500; line-height: 1.25; }
     .si-sec { padding: 56px 0 0; scroll-margin-top: 24px; }
     .si-sec > .wrap > h2 { font-weight: 600; font-size: clamp(24px, 2.6vw, 32px); letter-spacing: -.01em; color: var(--navy); }
     .si-sec .entrada { margin: 8px 0 20px; color: var(--tx2); font-size: 17px; max-width: 60ch; }
@@ -82,17 +75,11 @@
     #aviso .consultas { margin-top: 24px; }
     #aviso .lado h2 { color: var(--navy); }
     #aviso .si-ojo { background: #fff; }
-    .si-heridos { display: flex; gap: 12px; margin-top: 10px; padding: 14px 16px; border-radius: 10px; background: #fdecea; color: #8c2a1b; font-size: 16px; }
-    .si-heridos[hidden] { display: none; }
-    .si-heridos a { font-weight: 700; text-decoration: underline; }
     .exito .si-ojo { text-align: left; background: #fff6ea; }
     .exito .si-ojo p { max-width: none; color: inherit; }
     @media (max-width: 560px) {
       .si-cab { padding-top: 24px; }
-      .si-sos { margin-top: 20px; padding: 16px; }
-      .si-sos ul { grid-template-columns: 1fr; gap: 8px; }
-      .si-sos a { min-height: 60px; }
-      .si-sec { padding-top: 40px; }
+            .si-sec { padding-top: 40px; }
       .si-tipos .pregunta summary { padding: 14px 16px; }
       .si-tipos .pregunta .resp { padding: 0 16px 18px; }
       .si-tipos .resp .avisar { width: 100%; }
@@ -151,11 +138,12 @@
             <div class="grupo-menu"><p class="tit-menu" id="dm-emp">Empresas</p><ul aria-labelledby="dm-emp">
               <li><a href="/seguros/flotas"><svg class="ico" aria-hidden="true"><use href="#camion"/></svg><div><b>Flotas</b><span>Camiones, camionetas y autos de la empresa</span></div></a></li>
               <li><a href="/seguros/transporte"><svg class="ico" aria-hidden="true"><use href="#caja"/></svg><div><b>Transporte</b><span>Carga por ruta, puerto o importada</span></div></a>
-                <ul class="sub-menu" aria-label="Transporte: más opciones"><li><a href="/seguros/transporte/importaciones-exportaciones">Importaciones y exportaciones</a></li><li><a href="/seguros/transporte/certificado">Certificado por embarque</a></li><li><a href="/seguros/transporte/poliza-anual">Póliza anual</a></li></ul>
+                <ul class="sub-menu" aria-label="Transporte: más opciones"><li><a href="/seguros/transporte/importaciones-exportaciones">Importaciones y exportaciones</a></li><li><a href="/seguros/transporte/poliza-anual">Póliza anual</a></li><li><a href="/cotizar-transporte">Cotizar seguro de transporte</a></li></ul>
               </li>
               <li><a href="/seguros/incendio"><svg class="ico" aria-hidden="true"><use href="#llama"/></svg><div><b>Incendio</b><span>Locales, oficinas, bodegas y plantas</span></div></a></li>
               <li><a href="/seguros/responsabilidad-civil"><svg class="ico" aria-hidden="true"><use href="#balanza"/></svg><div><b>Responsabilidad civil</b><span>Daños a terceros y defensa judicial</span></div></a></li>
               <li><a href="/seguros/colectivos-de-salud"><svg class="ico" aria-hidden="true"><use href="#salud"/></svg><div><b>Colectivos de salud</b><span>Complemento a la Isapre o Fonasa</span></div></a></li>
+              <li><a href="/seguros/accidentes-personales"><svg class="ico" aria-hidden="true"><use href="#personas"/></svg><div><b>Accidentes personales</b><span>Muerte, invalidez y gastos médicos</span></div></a></li>
             </ul></div>
             <div class="grupo-menu"><p class="tit-menu" id="dm-per">Personas</p><ul aria-labelledby="dm-per">
               <li><a href="/seguro-auto"><svg class="ico" aria-hidden="true"><use href="#auto"/></svg><div><b>Seguro de auto</b><span>Cobertura completa, pérdida total o RC</span></div></a></li>
@@ -175,10 +163,11 @@
       <p class="sub" id="pm-emp">Seguros para empresas</p>
       <ul aria-labelledby="pm-emp">
         <li><a href="/seguros/flotas"><svg class="ico" aria-hidden="true"><use href="#camion"/></svg>Flotas</a></li>
-        <li><a href="/seguros/transporte"><svg class="ico" aria-hidden="true"><use href="#caja"/></svg>Transporte</a><ul class="sub-menu"><li><a href="/seguros/transporte/importaciones-exportaciones">Importaciones y exportaciones</a></li><li><a href="/seguros/transporte/certificado">Certificado por embarque</a></li><li><a href="/seguros/transporte/poliza-anual">Póliza anual</a></li></ul></li>
+        <li><a href="/seguros/transporte"><svg class="ico" aria-hidden="true"><use href="#caja"/></svg>Transporte</a><ul class="sub-menu"><li><a href="/seguros/transporte/importaciones-exportaciones">Importaciones y exportaciones</a></li><li><a href="/seguros/transporte/poliza-anual">Póliza anual</a></li><li><a href="/cotizar-transporte">Cotizar seguro de transporte</a></li></ul></li>
         <li><a href="/seguros/incendio"><svg class="ico" aria-hidden="true"><use href="#llama"/></svg>Incendio</a></li>
         <li><a href="/seguros/responsabilidad-civil"><svg class="ico" aria-hidden="true"><use href="#balanza"/></svg>Responsabilidad civil</a></li>
         <li><a href="/seguros/colectivos-de-salud"><svg class="ico" aria-hidden="true"><use href="#salud"/></svg>Colectivos de salud</a></li>
+        <li><a href="/seguros/accidentes-personales"><svg class="ico" aria-hidden="true"><use href="#personas"/></svg>Accidentes personales</a></li>
       </ul>
       <p class="sub" id="pm-per">Seguros para personas</p>
       <ul aria-labelledby="pm-per">
@@ -199,15 +188,7 @@
          ni usar el plazo o el teléfono de una compañía para otra. -->
     <section class="si-cab"><div class="wrap">
       <h1>¿Tuviste un <b>siniestro</b>?</h1>
-      <p class="bajada">Mira qué hacer ahora según tu seguro y después déjanos el aviso.</p>
-      <div class="si-sos">
-        <h2>Si hay heridos, fuego o peligro, llama primero</h2>
-        <ul>
-          <li><a href="tel:131"><b>131</b><span>Ambulancia</span></a></li>
-          <li><a href="tel:132"><b>132</b><span>Bomberos</span></a></li>
-          <li><a href="tel:133"><b>133</b><span>Carabineros</span></a></li>
-        </ul>
-      </div>
+      <p class="bajada">Revisa qué hacer según tu seguro y después déjanos el aviso.</p>
     </div></section>
 
     <section class="si-sec" id="que-hacer" aria-labelledby="h-que-hacer"><div class="wrap">
@@ -217,16 +198,14 @@
 
         <details class="pregunta" id="vehiculo"><summary><svg class="ico" aria-hidden="true"><use href="#auto"/></svg>Choque o robo de un vehículo<svg class="ico" aria-hidden="true"><use href="#chev"/></svg></summary><div class="resp">
           <ol>
-            <li>¿Hay heridos? Llama al <a href="tel:131">131</a> y al <a href="tel:133">133</a>.</li>
-            <li>Si fue robo o hurto, o hay lesionados, haz la denuncia en Carabineros de inmediato.</li>
+            <li>Si fue robo o hurto, o hubo lesionados, haz la denuncia en Carabineros de inmediato.</li>
             <li>Si fue un choque con daños, avisa a Carabineros aunque no haya heridos. Lo exige la Ley de Tránsito.</li>
             <li>Saca fotos de los daños, las patentes y el lugar.</li>
             <li>Anota del otro conductor: nombre, RUT, teléfono y correo, y la patente, marca y modelo de su vehículo.</li>
             <li>No aceptes la culpa ni acuerdes un pago sin hablar antes con tu compañía de seguros.</li>
-            <li>Si necesitas grúa, llama al número de asistencia que sale en tu póliza.</li>
           </ol>
           <div class="cia">
-            <p><b>Si tu póliza es Mini Flota de Zurich:</b> denuncia en el <a href="tel:6006009090">600 600 9090</a>, de inmediato y a más tardar en 10 días hábiles. Grúa y asistencia: <a href="tel:+56229418945">+56 2 2941 8945</a>.</p>
+            <p><b>Si tu póliza es Mini Flota de Zurich:</b> denuncia en el <a href="tel:6006009090">600 600 9090</a>, de inmediato y a más tardar en 10 días hábiles.</p>
             <p><b>Si es otra póliza u otra compañía:</b> usa el teléfono y el plazo que salen en tu póliza, porque son distintos.</p>
           </div>
           <a class="btn btn-azul avisar" href="#aviso" data-siniestro="Vehículo o flota">Avisar a Mercurial</a>
@@ -234,7 +213,7 @@
 
         <details class="pregunta" id="transporte"><summary><svg class="ico" aria-hidden="true"><use href="#caja"/></svg>Robo o daño de mi carga<svg class="ico" aria-hidden="true"><use href="#chev"/></svg></summary><div class="resp">
           <ol>
-            <li>Si fue un robo o un accidente, llama al <a href="tel:133">133</a>. Con heridos, también al <a href="tel:131">131</a>.</li>
+            <li>Si fue un robo, haz la denuncia en Carabineros.</li>
             <li>Al recibir la carga, deja escrito cómo llegó en el documento de entrega del transportista.</li>
             <li>Saca fotos de la carga, el embalaje y el camión o contenedor.</li>
             <li>Protege lo que se salvó y guarda lo dañado. No lo botes.</li>
@@ -249,10 +228,8 @@
 
         <details class="pregunta" id="incendio"><summary><svg class="ico" aria-hidden="true"><use href="#llama"/></svg>Incendio o daño en mi local o bodega<svg class="ico" aria-hidden="true"><use href="#chev"/></svg></summary><div class="resp">
           <ol>
-            <li>Si hay fuego, sal y llama al <a href="tel:132">132</a>. Con heridos, también al <a href="tel:131">131</a>.</li>
-            <li>Si es una filtración de agua, corta la llave de paso.</li>
-            <li>Si entraron a robar, haz la denuncia en Carabineros, <a href="tel:133">133</a>.</li>
-            <li>Cuando sea seguro, saca fotos de los daños y del lugar.</li>
+            <li>Si entraron a robar, haz la denuncia en Carabineros.</li>
+            <li>Saca fotos de los daños y del lugar.</li>
             <li>Protege lo que se salvó y guarda los restos de lo dañado. No los botes.</li>
             <li>Avisa a la compañía apenas puedas. El teléfono y el plazo salen en tu póliza.</li>
           </ol>
@@ -261,7 +238,6 @@
 
         <details class="pregunta" id="terceros"><summary><svg class="ico" aria-hidden="true"><use href="#balanza"/></svg>Daño a otra persona o empresa<svg class="ico" aria-hidden="true"><use href="#chev"/></svg></summary><div class="resp">
           <ol>
-            <li>¿Hay heridos? Llama al <a href="tel:131">131</a>.</li>
             <li>No aceptes la culpa ni acuerdes un pago sin la autorización de la compañía. Si lo haces, puede no pagar.</li>
             <li>Contar los hechos como fueron está bien: eso no es aceptar la culpa.</li>
             <li>Saca fotos y anota el nombre y teléfono de los afectados.</li>
@@ -272,7 +248,6 @@
 
         <details class="pregunta" id="accidente"><summary><svg class="ico" aria-hidden="true"><use href="#personas"/></svg>Accidente de una persona<svg class="ico" aria-hidden="true"><use href="#chev"/></svg></summary><div class="resp">
           <ol>
-            <li>Llama al <a href="tel:131">131</a> o lleva a la persona a un centro de salud.</li>
             <li>Si fue en el trabajo o en el trayecto, avisa a la jefatura. El empleador tiene 24 horas para denunciarlo a su mutualidad o al ISL.</li>
             <li>Esa denuncia es aparte del seguro: hay que hacer las dos.</li>
             <li>Guarda las boletas, los bonos y el parte policial, si hay.</li>
@@ -296,8 +271,7 @@
         </div>
         <div class="tarjeta-form">
           <form class="form" data-envio="siniestro" aria-labelledby="h-aviso" novalidate>
-            <div class="campo t-input-wrap"><label for="s-heridos">¿Hay personas heridas?</label><select class="t-input" id="s-heridos" name="heridos" required aria-describedby="se-heridos" data-msg="Dinos si hay personas heridas."><option value="">Elige una opción</option><option value="No">No</option><option value="Sí">Sí</option></select><span class="t-error-msg" id="se-heridos"></span>
-              <p class="si-heridos" role="alert" hidden><svg class="ico" aria-hidden="true"><use href="#alerta"/></svg><span>Llama ahora al <a href="tel:131">131</a>. El aviso puede esperar.</span></p></div>
+            <div class="campo t-input-wrap"><label for="s-heridos">¿Hubo personas heridas?</label><select class="t-input" id="s-heridos" name="heridos" required aria-describedby="se-heridos" data-msg="Dinos si hubo personas heridas."><option value="">Elige una opción</option><option value="No">No</option><option value="Sí">Sí</option></select><span class="t-error-msg" id="se-heridos"></span></div>
             <div class="campo t-input-wrap"><label for="s-seguro">¿Qué seguro es?</label><select class="t-input" id="s-seguro" name="seguro" required aria-describedby="se-seguro" data-msg="Elige el seguro."><option value="">Elige una opción</option><option>Vehículo o flota</option><option>Transporte de carga</option><option>Incendio o daño en un local</option><option>Responsabilidad civil (daño a terceros)</option><option>Accidentes personales</option><option>Otro o no sé</option></select><span class="t-error-msg" id="se-seguro"></span></div>
             <div class="campo t-input-wrap"><label for="s-que">¿Qué pasó?</label><textarea class="t-input" id="s-que" name="que_paso" maxlength="2000" required aria-describedby="se-que" placeholder="Cuéntalo en una o dos frases, con la hora. No incluyas datos de salud." data-msg="Cuéntanos qué pasó."></textarea><span class="t-error-msg" id="se-que"></span></div>
             <div class="dos">
@@ -330,7 +304,7 @@
   <footer class="oscuro mc-marco"><div class="wrap">
     <div class="pie">
       <div><img class="logo-pie" src="/src/img/logo/mercurial-horizontal-blanco.svg" alt="Mercurial Corredores de Seguros" width="655" height="190" loading="lazy"><p class="pie-txt">Corredores de seguros para empresas y personas. Santiago, Chile. Lunes a viernes, de 9:00 a 18:30 h.</p></div>
-      <div><h2 class="pie-tit">Empresas</h2><ul><li><a href="/seguros/flotas">Flotas</a></li><li><a href="/seguros/transporte">Transporte</a></li><li><a href="/seguros/transporte/importaciones-exportaciones">Importaciones y exportaciones</a></li><li><a href="/seguros/transporte/certificado">Certificado por embarque</a></li><li><a href="/seguros/transporte/poliza-anual">Póliza anual de transporte</a></li><li><a href="/seguros/incendio">Incendio</a></li><li><a href="/seguros/responsabilidad-civil">Responsabilidad civil</a></li><li><a href="/seguros/colectivos-de-salud">Colectivos de salud</a></li><li><a href="/cotizar-incendio">Cotizar seguro de incendio</a></li></ul><h2 class="pie-tit">Personas</h2><ul><li><a href="/seguro-auto">Seguro de auto</a></li><li><a href="/desgravamen-rechazado">Seguro de desgravamen</a></li></ul></div>
+      <div><h2 class="pie-tit">Empresas</h2><ul><li><a href="/seguros/flotas">Flotas</a></li><li><a href="/seguros/transporte">Transporte</a></li><li><a href="/seguros/transporte/importaciones-exportaciones">Importaciones y exportaciones</a></li><li><a href="/seguros/transporte/poliza-anual">Póliza anual de transporte</a></li><li><a href="/seguros/incendio">Incendio</a></li><li><a href="/seguros/responsabilidad-civil">Responsabilidad civil</a></li><li><a href="/seguros/colectivos-de-salud">Colectivos de salud</a></li><li><a href="/seguros/accidentes-personales">Accidentes personales</a></li><li><a href="/cotizar-transporte">Cotizar seguro de transporte</a></li><li><a href="/cotizar-incendio">Cotizar seguro de incendio</a></li></ul><h2 class="pie-tit">Personas</h2><ul><li><a href="/seguro-auto">Seguro de auto</a></li><li><a href="/desgravamen-rechazado">Seguro de desgravamen</a></li></ul></div>
       <div><h2 class="pie-tit">Contacto</h2><ul><li><a href="https://wa.me/56934364934?text=Hola%20Mercurial%2C%20tuve%20un%20siniestro." target="_blank" rel="noopener">WhatsApp +56 9 3436 4934</a></li><li><a href="/consultas-y-reclamos">Consultas y reclamos</a></li><li><a href="/seguros/transporte/preguntas-frecuentes">Preguntas frecuentes: transporte</a></li><li><a href="/seguro-auto/preguntas-frecuentes">Preguntas frecuentes: auto</a></li></ul></div>
       <div><h2 class="pie-tit">Información regulatoria</h2><ul><li>Registro CMF N° 8929</li><li>RUT 76.826.322-1</li><li>Reclamos según la Circular CMF N° 2131</li><li><a href="https://www.cmfchile.cl" target="_blank" rel="noopener">Portal CMF</a></li></ul></div>
     </div>
@@ -343,16 +317,15 @@
   <script src="/src/vendor/ScrollTrigger.min.js"></script>
   <script src="/src/js/sitio.js?v=20261221s"></script>
   <script>
-    // Siniestros: «Avisar a Mercurial» deja marcado el seguro del caso, la fecha no pasa de hoy (hora de Chile) y, si hay
-    // personas heridas, aparece el 131. El envío y la validación son los de sitio.js.
+    // Siniestros: «Avisar a Mercurial» deja marcado el seguro del caso y la fecha no pasa de hoy (hora de
+    // Chile). El envío y la validación son los de sitio.js.
     (() => {
-      const seguro = document.getElementById('s-seguro'), heridos = document.getElementById('s-heridos'), fecha = document.getElementById('s-fecha');
+      const seguro = document.getElementById('s-seguro'), fecha = document.getElementById('s-fecha');
       fecha.max = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Santiago' });
       document.querySelectorAll('[data-siniestro]').forEach(a => a.addEventListener('click', () => {
         seguro.value = a.dataset.siniestro;
         ['input', 'change'].forEach(t => seguro.dispatchEvent(new Event(t, { bubbles: true })));
       }));
-      heridos.addEventListener('change', () => { document.querySelector('.si-heridos').hidden = heridos.value !== 'Sí'; });
       // Enlaces directos al caso (/siniestros#vehiculo): se abre solo.
       const abrir = () => { const d = location.hash && document.getElementById(location.hash.slice(1)); if (d && d.tagName === 'DETAILS') d.open = true; };
       addEventListener('hashchange', abrir); abrir();

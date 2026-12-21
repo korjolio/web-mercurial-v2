@@ -84,8 +84,8 @@ const RUTA_LIMPIA = {
     'seguro-transporte.html': '/seguros/transporte',
     'seguro-incendio.html': '/seguros/incendio',
     'seguro-colectivos-salud.html': '/seguros/colectivos-de-salud',
+    'seguro-accidentes-personales.html': '/seguros/accidentes-personales',
     'seguro-carga-comex.html': '/seguros/transporte/importaciones-exportaciones',
-    'seguro-carga-certificado.html': '/seguros/transporte/certificado',
     'seguro-transporte-poliza-anual.html': '/seguros/transporte/poliza-anual',
     'preguntas-frecuentes-transporte.html': '/seguros/transporte/preguntas-frecuentes',
     'preguntas-frecuentes-auto.html': '/seguro-auto/preguntas-frecuentes',
@@ -153,12 +153,25 @@ app.get('/seguros/flotas', (req, res) => res.sendFile('seguro-flotas.html', { ro
 app.get('/seguros/transporte', (req, res) => res.sendFile('seguro-transporte.html', { root: __dirname }));
 app.get('/seguros/incendio', (req, res) => res.sendFile('seguro-incendio.html', { root: __dirname }));
 app.get('/seguros/colectivos-de-salud', (req, res) => res.sendFile('seguro-colectivos-salud.html', { root: __dirname }));
+// Accidentes personales para los trabajadores de una empresa (21-12-2026).
+app.get('/seguros/accidentes-personales', (req, res) => res.sendFile('seguro-accidentes-personales.html', { root: __dirname }));
 // Responsabilidad civil (15-12-2026): general, profesional, de productos y patronal. Formulario genérico de cotización.
 app.get('/seguros/responsabilidad-civil', (req, res) => res.sendFile('seguro-responsabilidad-civil.html', { root: __dirname }));
 // Seguro de carga para importaciones y exportaciones (certificado por embarque; indexable, en sitemap.xml).
 app.get('/seguros/transporte/importaciones-exportaciones', (req, res) => res.sendFile('seguro-carga-comex.html', { root: __dirname }));
-// Landing corta del anuncio de Meta (certificados por embarque) y página de póliza anual (límite máximo / STP).
-app.get('/seguros/transporte/certificado', (req, res) => res.sendFile('seguro-carga-certificado.html', { root: __dirname }));
+// Certificado por embarque: formulario retirado el 21-12-2026; el cotizador es el único formulario de carga. Los links
+// viejos (anuncios, Google) van a la elección Importación / Exportación, o directo a la rama si traían ?operacion=.
+// Conserva el resto de la query (UTM, gclid, fbclid, ref).
+app.get(['/seguros/transporte/certificado', '/seguro-carga-certificado.html'], (req, res) => {
+    const q = new URLSearchParams(conQuery(req, ''));
+    const operacion = (q.get('operacion') || '').toLowerCase();
+    q.delete('operacion');
+    q.delete('tipo');
+    const resto = q.toString();
+    const tipo = /^import/.test(operacion) ? 'importacion' : /^export/.test(operacion) ? 'exportacion' : 'comex';
+    res.redirect(301, `/cotizar-transporte?tipo=${tipo}${resto ? '&' + resto : ''}`);
+});
+// Página de póliza anual (límite máximo / STP).
 app.get('/seguros/transporte/poliza-anual', (req, res) => res.sendFile('seguro-transporte-poliza-anual.html', { root: __dirname }));
 // Preguntas frecuentes por línea (las páginas de producto muestran solo las 4 más decisivas)
 app.get('/seguros/transporte/preguntas-frecuentes', (req, res) => res.sendFile('preguntas-frecuentes-transporte.html', { root: __dirname }));
@@ -175,7 +188,7 @@ app.get('/wa/desgravamen', (req, res) => res.redirect(302, 'https://wa.me/569343
 // --- Consultas y reclamos de clientes (formulario → correo) ---
 app.get('/consultas-y-reclamos', (req, res) => res.sendFile('consultas.html', { root: __dirname }));
 
-// --- Siniestros (21-12-2026): qué hacer en el momento y aviso a Mercurial (tipo «siniestro» en /api/contacto) ---
+// --- Siniestros (21-12-2026): qué hacer después y aviso a Mercurial (tipo «siniestro» en /api/contacto) ---
 app.get('/siniestros', (req, res) => res.sendFile('siniestros.html', { root: __dirname }));
 app.get('/siniestro', (req, res) => res.redirect(301, conQuery(req, '/siniestros')));
 
@@ -443,7 +456,8 @@ function crearLimite(maximo, ventana) {
 const pymePermitido = crearLimite(5, VENTANA_CONTACTO);
 const metaPermitido = crearLimite(60, VENTANA_CONTACTO);
 
-// Listas cerradas del formulario de certificado por embarque (/seguros/transporte/certificado).
+// Listas cerradas del formulario de certificado por embarque (/seguros/transporte/certificado), retirado el 21-12-2026.
+// Se sigue aceptando el envío para no perder el lead de quien tenía la página abierta; se puede borrar en unas semanas.
 // Desde el 21-12-2026 ya no hay precio automático (Pepa: «sin precio, desconecta las automatizaciones, lo haremos en
 // Kommo»): se quitaron la tarifa, el dólar observado y el correo con la cotización al cliente.
 const OPERACIONES_CERTIFICADO = ['Importación', 'Exportación', 'Nacional'];
@@ -518,8 +532,10 @@ function validarContacto(b) {
         if (!txt(b.empresa, 160)) errors.push('empresa');
         if (!txt(b.nombre, 120)) errors.push('nombre');
         if (!celOk(b.telefono)) errors.push('telefono');
-        if (!correoOk(b.correo)) errors.push('correo');
-        if (!rutOk(b.rut)) errors.push('rut');
+        // Un solo viaje o embarque: correo y RUT opcionales; si vienen, tienen que ser válidos.
+        const opcional = v => cotTransporte.unSoloEnvio(b) && (v === undefined || v === '');
+        if (!opcional(b.correo) && !correoOk(b.correo)) errors.push('correo');
+        if (!opcional(b.rut) && !rutOk(b.rut)) errors.push('rut');
         if (!cotTransporte.aseguraHoyOk(b.asegura_hoy)) errors.push('asegura_hoy');
         errors.push(...cotTransporte.validar(b));
     } else if (b.tipo === 'carga') {
@@ -723,7 +739,7 @@ async function procesarContacto(req, b, at) {
         b.tipo === 'carga' && !ter && `Cómo asegura hoy: ${b.asegura_hoy}`,
         b.tipo === 'carga' && !ter && b.fuente && `Cómo nos encontró: ${b.fuente}`,
         ...(esSiniestro ? [
-            `¿Hay personas heridas?: ${b.heridos}`,
+            `¿Hubo personas heridas?: ${b.heridos}`,
             `Cuándo: ${b.fecha.split('-').reverse().join('-')}`,
             `Dónde: ${limpio(b.lugar)}`,
             `Patente o número de póliza: ${limpio(b.identificador) || 'no lo indicó'}`,

@@ -44,6 +44,13 @@ const fechaEnRango = (v, dias, ahora) => fechaValida(v) && v >= sumarDias(ter.ho
 const fechaCl = iso => iso.split('-').reverse().join('-');
 const corto = (v, n = 300) => (v.length > n ? v.slice(0, n - 1) + '…' : v);
 
+const vacio = v => v === undefined || v === '';
+/**
+ * Un solo viaje o embarque: RUT y correo son opcionales (21-12-2026), porque la respuesta va por WhatsApp. La póliza
+ * anual y «Varios al año» los siguen exigiendo. Si vienen, server.js los valida.
+ */
+const unSoloEnvio = b => b.ref === 'VIAJE-ESPECIFICO' || ((b.ref === 'IMPORTACION' || b.ref === 'EXPORTACION') && b.frecuencia === 'uno');
+
 /** Materias (misma lista y reglas que la póliza anual): de la lista y/o «Otra» con texto. */
 function validarMaterias(b, errors) {
     const materias = lista(b.materias);
@@ -79,6 +86,7 @@ function validar(b, ahora = new Date()) {
         if (!FRECUENCIAS[b.frecuencia]) errors.push('frecuencia');
         else if (b.frecuencia === 'uno') {
             if (!fechaEnRango(b.fecha_embarque, 365, ahora)) errors.push('fecha_embarque');
+            if (!vacio(b.transbordo) && !['Sí', 'No'].includes(b.transbordo)) errors.push('transbordo');
         } else {
             if (!EMBARQUES.includes(b.embarques)) errors.push('embarques');
             const anual = ter.uf(b.valor_anual_usd);
@@ -148,7 +156,7 @@ function resumen(b) {
         ...(exporta ? { incoterm: b.incoterm } : {}),
         materias: corto(mats), embalaje: b.embalaje || '',
         valor_embarque: `US$${numCl(valor)}`, frecuencia: FRECUENCIAS[b.frecuencia],
-        ...(varios ? { embarques: b.embarques, valor_anual: `US$${numCl(ter.uf(b.valor_anual_usd))}` } : { fecha_embarque: fechaCl(b.fecha_embarque) }),
+        ...(varios ? { embarques: b.embarques, valor_anual: `US$${numCl(ter.uf(b.valor_anual_usd))}` } : { fecha_embarque: fechaCl(b.fecha_embarque), transbordo: b.transbordo || '' }),
         tipo_persona: persona
     };
     return {
@@ -159,6 +167,7 @@ function resumen(b) {
             `Valor aproximado por embarque (CIF o FOB): US$${numCl(valor)}`,
             `Embarques: ${FRECUENCIAS[b.frecuencia]}`,
             varios ? `Embarques al año: ${b.embarques}` : `Fecha estimada del embarque: ${fechaCl(b.fecha_embarque)}`,
+            !varios && `Transbordo: ${b.transbordo || 'no indicó'}`,
             varios && `Valor anual estimado: US$${numCl(ter.uf(b.valor_anual_usd))}`,
             `Contratante: ${persona}`
         ].filter(Boolean),
@@ -168,4 +177,4 @@ function resumen(b) {
     };
 }
 
-module.exports = { RAMAS, REGIONES, MEDIOS, EMBARQUES, INCOTERMS, FRECUENCIAS, ASEGURA_HOY, NECESIDADES, validar, validarContacto, resumen, aseguraHoyOk };
+module.exports = { RAMAS, REGIONES, MEDIOS, EMBARQUES, INCOTERMS, FRECUENCIAS, ASEGURA_HOY, NECESIDADES, validar, validarContacto, resumen, aseguraHoyOk, unSoloEnvio };
