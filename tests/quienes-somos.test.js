@@ -53,6 +53,11 @@ test('está en el sitemap y el menú de la portada lleva a ella', () => {
   assert.match(leer('index.html'), /id="mercurial"/); // el ancla vieja sigue para los enlaces que ya existen
 });
 
+test('«Cotizar» de la cabecera lleva al formulario general, no a un seguro en particular', () => {
+  assert.match(HTML, /<a class="btn btn-azul" href="\/#cotizar">Cotizar<\/a>/);
+  assert.match(leer('index.html'), /id="cotizar"/);
+});
+
 test('los enlaces internos y los íconos existen', async () => {
   const internos = [...new Set([...HTML.matchAll(/href="(\/[^"#?]*)/g)].map(m => m[1]))].filter(h => h !== '/');
   for (const h of internos) assert.equal((await fetch(base + h)).status, 200, h);
