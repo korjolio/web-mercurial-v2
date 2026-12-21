@@ -482,7 +482,7 @@ test('un solo formulario de carga: ninguna página enlaza el certificado ni ofre
   assert.match(leer('preguntas-frecuentes-transporte.html'), /<a class="btn btn-azul" href="\/cotizar-transporte">Cotizar<\/a>/);
   // La carga nacional tiene condiciones restringidas: el cotizador y las páginas que la ofrecen no dicen «Todo Riesgo».
   for (const f of ['cotizar-transporte.html', 'src/js/cotizar-transporte.js', 'seguro-transporte.html', 'seguro-transporte-poliza-anual.html'])
-    assert.doesNotMatch(leer(f), /todo riesgo/i, f);
+    assert.doesNotMatch(leer(f), /todo riesgo(?! construcción)/i, f); // el menú nombra el seguro de obras
 });
 
 test('cotizador: el subtítulo cuenta los mismos pasos que el contador, y RUT, correo y transbordo son opcionales con un solo envío', () => {

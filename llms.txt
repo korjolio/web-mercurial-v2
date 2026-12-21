@@ -27,6 +27,7 @@ Mercurial es corredora, no compañía de seguros. Compara propuestas, explica la
 - [Póliza anual de transporte terrestre](https://mercurial.cl/seguros/transporte/poliza-anual): para empresas que mueven carga en Chile todo el año.
 - [Incendio](https://mercurial.cl/seguros/incendio): edificio, contenidos, mercaderías, equipos y maquinaria de locales, oficinas, bodegas y plantas.
 - [Responsabilidad civil](https://mercurial.cl/seguros/responsabilidad-civil): daños a terceros y defensa judicial, incluidas las pólizas que exige un contrato o una licitación.
+- [Obras en construcción](https://mercurial.cl/seguros/construccion): seguro todo riesgo construcción (TRC), con daños a la obra por incendio, terremoto y riesgos de la naturaleza, y daños a terceros con un límite propio. Qué no cubre y qué se necesita para cotizar.
 - [Colectivos de salud](https://mercurial.cl/seguros/colectivos-de-salud): seguro complementario para trabajadores, con cargas familiares y opción de vida y dental.
 - [Accidentes personales](https://mercurial.cl/seguros/accidentes-personales): seguro que contrata la empresa, desde 5 trabajadores. Le paga al trabajador o a sus herederos legales, no a la empresa, y no reemplaza el seguro obligatorio de la Ley 16.744.
 

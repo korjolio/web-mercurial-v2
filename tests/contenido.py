@@ -51,6 +51,7 @@ PAGINAS = [
     ('/seguros/transporte/poliza-anual', 'poliza-anual', 0, None, False),  # ídem, ?tipo=anual
     ('/cotizar-transporte', 'cotizar-transporte', 1, 'poliza', False),
     ('/seguros/incendio', 'incendio', 1, 'barra', False),
+    ('/seguros/construccion', 'obras', 1, 'pasos', False),
     ('/seguros/responsabilidad-civil', 'responsabilidad-civil', 1, 'pasos', False),
     ('/seguros/colectivos-de-salud', 'colectivos-salud', 1, 'pasos', False),
     ('/seguros/accidentes-personales', 'accidentes-personales', 1, 'pasos', False),

@@ -97,6 +97,7 @@ const RUTA_LIMPIA = {
     'quienes-somos.html': '/quienes-somos',
     'seguro-auto.html': '/seguro-auto',
     'seguro-responsabilidad-civil.html': '/seguros/responsabilidad-civil',
+    'seguro-obras.html': '/seguros/construccion',
     'cotizar-incendio.html': '/cotizar-incendio',
     'cotizar-transporte.html': '/cotizar-transporte',
     // Formulario pyme renombrado a incendio el 15-12-2026: el .html viejo va directo a la ruta nueva.
@@ -157,6 +158,8 @@ app.get('/seguros/colectivos-de-salud', (req, res) => res.sendFile('seguro-colec
 app.get('/seguros/accidentes-personales', (req, res) => res.sendFile('seguro-accidentes-personales.html', { root: __dirname }));
 // Responsabilidad civil (15-12-2026): general, profesional, de productos y patronal. Formulario genérico de cotización.
 app.get('/seguros/responsabilidad-civil', (req, res) => res.sendFile('seguro-responsabilidad-civil.html', { root: __dirname }));
+// Obras (21-12-2026): todo riesgo construcción (TRC), con el formulario por pasos.
+app.get('/seguros/construccion', (req, res) => res.sendFile('seguro-obras.html', { root: __dirname }));
 // Seguro de carga para importaciones y exportaciones (certificado por embarque; indexable, en sitemap.xml).
 app.get('/seguros/transporte/importaciones-exportaciones', (req, res) => res.sendFile('seguro-carga-comex.html', { root: __dirname }));
 // Certificado por embarque: formulario retirado el 21-12-2026; el cotizador es el único formulario de carga. Los links
@@ -385,9 +388,9 @@ function etiquetasKommo(b, otroRamo, fuente) {
     return ['web', ramo, sub, campana, alcance, fuente].filter(Boolean);
 }
 
-const SEGUROS_CONTACTO = ['Flotas', 'Transporte', 'Incendio', 'Responsabilidad civil', 'Colectivo de salud', 'Condominio', 'Otro'];
+const SEGUROS_CONTACTO = ['Flotas', 'Transporte', 'Incendio', 'Responsabilidad civil', 'Obras', 'Colectivo de salud', 'Condominio', 'Otro'];
 // Ramo de cada seguro del formulario genérico: etiqueta del lead en Kommo (etiquetasKommo).
-const PRODUCTO_RAMO = { Flotas: 'flotas', Transporte: 'transporte', Incendio: 'incendio', 'Responsabilidad civil': 'responsabilidad_civil', 'Colectivo de salud': 'colectivos', Condominio: 'condominio', Otro: 'otro' };
+const PRODUCTO_RAMO = { Flotas: 'flotas', Transporte: 'transporte', Incendio: 'incendio', 'Responsabilidad civil': 'responsabilidad_civil', Obras: 'obras', 'Colectivo de salud': 'colectivos', Condominio: 'condominio', Otro: 'otro' };
 const TIPOS_CONTACTO = { cotizacion: 'Cotización', consulta: 'Consulta', reclamo: 'Reclamo', desgravamen: 'Desgravamen hipotecario', carga: 'Seguro de carga internacional', certificado: 'Certificado de carga (anuncio)', auto: 'Seguro de auto', siniestro: 'Aviso de siniestro' };
 // Aviso de siniestro (/siniestros): seguros del formulario → final de la etiqueta en Kommo. Deben calzar con siniestros.html.
 const SEGUROS_SINIESTRO = { 'Vehículo o flota': 'vehiculo', 'Transporte de carga': 'transporte', 'Incendio o daño en un local': 'incendio', 'Responsabilidad civil (daño a terceros)': 'rc', 'Accidentes personales': 'accidentes', 'Otro o no sé': 'otro' };
@@ -503,7 +506,7 @@ const atribucion = require('./atribucion');
 const terrestre = require('./transporte-terrestre');
 // Cotizador de transporte (/cotizar-transporte): ramas viaje específico, importación y exportación.
 const cotTransporte = require('./transporte-cotizar');
-// Formularios por pasos de flotas, responsabilidad civil y colectivos.
+// Formularios por pasos de flotas, responsabilidad civil, obras y colectivos.
 const preguntas = require('./cotizar-preguntas');
 const { paginaLimpia } = atribucion;
 

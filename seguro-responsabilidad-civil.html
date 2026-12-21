@@ -206,6 +206,7 @@
               </li>
               <li><a href="/seguros/incendio"><svg class="ico" aria-hidden="true"><use href="#llama"/></svg><div><b>Incendio</b><span>Locales, oficinas, bodegas y plantas</span></div></a></li>
               <li><a href="/seguros/responsabilidad-civil" aria-current="page"><svg class="ico" aria-hidden="true"><use href="#balanza"/></svg><div><b>Responsabilidad civil</b><span>Daños a terceros y defensa judicial</span></div></a></li>
+              <li><a href="/seguros/construccion"><svg class="ico" aria-hidden="true"><use href="#edificio"/></svg><div><b>Obras en construcción</b><span>Todo riesgo construcción (TRC)</span></div></a></li>
               <li><a href="/seguros/colectivos-de-salud"><svg class="ico" aria-hidden="true"><use href="#salud"/></svg><div><b>Colectivos de salud</b><span>Complemento a la Isapre o Fonasa</span></div></a></li>
               <li><a href="/seguros/accidentes-personales"><svg class="ico" aria-hidden="true"><use href="#personas"/></svg><div><b>Accidentes personales</b><span>Muerte, invalidez y gastos médicos</span></div></a></li>
             </ul></div>
@@ -230,6 +231,7 @@
         <li><a href="/seguros/transporte"><svg class="ico" aria-hidden="true"><use href="#caja"/></svg>Transporte</a><ul class="sub-menu"><li><a href="/seguros/transporte/importaciones-exportaciones">Importaciones y exportaciones</a></li><li><a href="/seguros/transporte/poliza-anual">Póliza anual</a></li><li><a href="/cotizar-transporte">Cotizar seguro de transporte</a></li></ul></li>
         <li><a href="/seguros/incendio"><svg class="ico" aria-hidden="true"><use href="#llama"/></svg>Incendio</a></li>
         <li><a href="/seguros/responsabilidad-civil" aria-current="page"><svg class="ico" aria-hidden="true"><use href="#balanza"/></svg>Responsabilidad civil</a></li>
+        <li><a href="/seguros/construccion"><svg class="ico" aria-hidden="true"><use href="#edificio"/></svg>Obras en construcción</a></li>
         <li><a href="/seguros/colectivos-de-salud"><svg class="ico" aria-hidden="true"><use href="#salud"/></svg>Colectivos de salud</a></li>
         <li><a href="/seguros/accidentes-personales"><svg class="ico" aria-hidden="true"><use href="#personas"/></svg>Accidentes personales</a></li>
       </ul>
@@ -279,6 +281,7 @@
               <div class="opciones op-dos"><label class="op"><input type="radio" name="motivo" value="Contrato o licitación"><span>Me lo pide un contrato o licitación</span></label><label class="op"><input type="radio" name="motivo" value="Proteger la operación"><span>Quiero proteger mi operación</span></label><label class="op"><input type="radio" name="motivo" value="Obra"><span>Por una obra</span></label><label class="op"><input type="radio" name="motivo" value="Evento"><span>Por un evento</span></label><label class="op"><input type="radio" name="motivo" value="Comunidad o edificio"><span>Para una comunidad o edificio</span></label><label class="op"><input type="radio" name="motivo" value="No lo sé"><span>No estoy seguro</span></label></div>
               <span class="t-error-msg" role="alert"></span>
             </fieldset>
+            <p class="cz-pista" data-si="motivo=Obra" hidden>¿También quieres asegurar la obra? Eso lo cubre el <a href="/seguros/construccion" style="text-decoration:underline">seguro todo riesgo construcción</a>.</p>
             <p class="cz-pista" data-si="motivo=Evento" hidden>Los eventos deportivos se evalúan aparte. Déjanos tus datos igual y lo revisamos.</p>
             <div class="campo t-input-wrap"><label for="b-actividad">¿A qué se dedican?</label><input class="t-input" id="b-actividad" name="actividad" maxlength="160" placeholder="Ej.: mantención eléctrica en edificios" autocomplete="off" required aria-describedby="be-actividad" data-msg="Cuéntanos en una línea a qué se dedican."><span class="t-error-msg" id="be-actividad" role="alert"></span></div>
             <fieldset class="campo t-input-wrap" data-pregunta="monto_rc" data-msg="Escribe el monto en UF o marca «No lo sé».">
@@ -349,14 +352,14 @@
 
     <section class="sec"><div class="wrap">
       <div class="cabeza"><h2 class="grande">Otros seguros <b>para tu empresa</b></h2></div>
-      <div class="otras"><a href="/seguros/flotas"><svg class="ico" aria-hidden="true"><use href="#camion"/></svg>Flotas</a><a href="/seguros/transporte"><svg class="ico" aria-hidden="true"><use href="#caja"/></svg>Transporte</a><a href="/seguros/incendio"><svg class="ico" aria-hidden="true"><use href="#llama"/></svg>Incendio</a><a href="/seguros/colectivos-de-salud"><svg class="ico" aria-hidden="true"><use href="#salud"/></svg>Colectivos de salud</a></div>
+      <div class="otras"><a href="/seguros/flotas"><svg class="ico" aria-hidden="true"><use href="#camion"/></svg>Flotas</a><a href="/seguros/transporte"><svg class="ico" aria-hidden="true"><use href="#caja"/></svg>Transporte</a><a href="/seguros/incendio"><svg class="ico" aria-hidden="true"><use href="#llama"/></svg>Incendio</a><a href="/seguros/construccion"><svg class="ico" aria-hidden="true"><use href="#edificio"/></svg>Obras en construcción</a><a href="/seguros/colectivos-de-salud"><svg class="ico" aria-hidden="true"><use href="#salud"/></svg>Colectivos de salud</a></div>
     </div></section>
   </main>
 
   <footer class="oscuro mc-marco"><div class="wrap">
     <div class="pie">
       <div><img class="logo-pie" src="/src/img/logo/mercurial-horizontal-blanco.svg" alt="Mercurial Corredores de Seguros" width="655" height="190" loading="lazy"><p class="pie-txt">Corredores de seguros para empresas y personas. Santiago, Chile. Lunes a viernes, de 9:00 a 18:30 h.</p></div>
-      <div><h2 class="pie-tit">Empresas</h2><ul><li><a href="/seguros/flotas">Flotas</a></li><li><a href="/seguros/transporte">Transporte</a></li><li><a href="/seguros/transporte/importaciones-exportaciones">Importaciones y exportaciones</a></li><li><a href="/seguros/transporte/poliza-anual">Póliza anual de transporte</a></li><li><a href="/seguros/incendio">Incendio</a></li><li><a href="/seguros/responsabilidad-civil" aria-current="page">Responsabilidad civil</a></li><li><a href="/seguros/colectivos-de-salud">Colectivos de salud</a></li><li><a href="/seguros/accidentes-personales">Accidentes personales</a></li><li><a href="/cotizar-transporte">Cotizar seguro de transporte</a></li><li><a href="/cotizar-incendio">Cotizar seguro de incendio</a></li></ul><h2 class="pie-tit">Personas</h2><ul><li><a href="/seguro-auto">Seguro de auto</a></li><li><a href="/desgravamen-rechazado">Seguro de desgravamen</a></li></ul></div>
+      <div><h2 class="pie-tit">Empresas</h2><ul><li><a href="/seguros/flotas">Flotas</a></li><li><a href="/seguros/transporte">Transporte</a></li><li><a href="/seguros/transporte/importaciones-exportaciones">Importaciones y exportaciones</a></li><li><a href="/seguros/transporte/poliza-anual">Póliza anual de transporte</a></li><li><a href="/seguros/incendio">Incendio</a></li><li><a href="/seguros/responsabilidad-civil" aria-current="page">Responsabilidad civil</a></li><li><a href="/seguros/construccion">Obras en construcción</a></li><li><a href="/seguros/colectivos-de-salud">Colectivos de salud</a></li><li><a href="/seguros/accidentes-personales">Accidentes personales</a></li><li><a href="/cotizar-transporte">Cotizar seguro de transporte</a></li><li><a href="/cotizar-incendio">Cotizar seguro de incendio</a></li></ul><h2 class="pie-tit">Personas</h2><ul><li><a href="/seguro-auto">Seguro de auto</a></li><li><a href="/desgravamen-rechazado">Seguro de desgravamen</a></li></ul></div>
       <div><h2 class="pie-tit">Contacto</h2><ul><li><a href="https://wa.me/56934364934?text=Hola%20Mercurial%2C%20quiero%20cotizar%20un%20seguro%20de%20responsabilidad%20civil." target="_blank" rel="noopener">WhatsApp +56 9 3436 4934</a></li><li><a href="/consultas-y-reclamos">Consultas y reclamos</a></li><li><a href="/seguros/transporte/preguntas-frecuentes">Preguntas frecuentes: transporte</a></li><li><a href="/seguro-auto/preguntas-frecuentes">Preguntas frecuentes: auto</a></li></ul></div>
       <div><h2 class="pie-tit">Información regulatoria</h2><ul><li>Registro CMF N° 8929</li><li>RUT 76.826.322-1</li><li>Reclamos según la Circular CMF N° 2131</li><li><a href="https://www.cmfchile.cl" target="_blank" rel="noopener">Portal CMF</a></li></ul></div>
     </div>
@@ -368,7 +371,7 @@
 
   <script src="/src/vendor/gsap.min.js"></script>
   <script src="/src/vendor/ScrollTrigger.min.js"></script>
-  <script src="/src/js/cotizar-pasos.js?v=1"></script>
+  <script src="/src/js/cotizar-pasos.js?v=2"></script>
   <script src="/src/js/sitio.js?v=20261221c"></script>
 </body>
 

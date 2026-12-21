@@ -73,6 +73,7 @@ const CAMPOS = {
     rut: { nombre: 'RUT', tipo: 'text' },
     comuna: { nombre: 'Comuna', tipo: 'text' },
     fecha_inicio: { nombre: 'Fecha de inicio', tipo: 'date' },
+    fecha_termino: { nombre: 'Fecha de término', tipo: 'date' },
     // Flota (y camiones de la póliza anual de transporte)
     cantidad_vehiculos: { nombre: 'Cantidad de vehículos', tipo: 'text' },
     tipo_vehiculos: { nombre: 'Tipo de vehículos', tipo: 'text' },
@@ -108,11 +109,11 @@ const CAMPOS = {
 // línea de su formulario (el `seguro` de las cotizaciones; en el resto, el `tipo`). Solo claves YA validadas en
 // server.js: lo que no está en la lista no se manda como campo.
 const CLAVES_FORMULARIO = {
-    // Los tres primeros salen de las preguntas de sus formularios por pasos (cotizar-preguntas.js).
+    // Los cuatro primeros salen de las preguntas de sus formularios por pasos (cotizar-preguntas.js).
     Flotas: CLAVES.Flotas,
     'Responsabilidad civil': CLAVES['Responsabilidad civil'],
     'Colectivo de salud': CLAVES['Colectivo de salud'],
-    Obras: [],
+    Obras: CLAVES.Obras,
     desgravamen: ['edad', 'plazo_credito']
 };
 
@@ -212,6 +213,8 @@ function armarCampos(campos, existentes) {
 const CERRADOS = [142, 143]; // Etapas fijas de Kommo en todos los embudos: ganado y perdido.
 // Respuestas que dicen QUÉ se asegura: si una cambia respecto del lead abierto, es otra cotización.
 const IDENTIDAD = ['rut', 'vehiculo', 'direccion', 'operacion', 'mercaderia', 'origen', 'destino', 'fecha_inicio'];
+// Obras: una constructora cotiza varias. Otro tipo, comuna, valor o término es otra obra; «No lo sé» no distingue.
+const IDENTIDAD_OBRAS = ['actividad', 'comuna', 'monto', 'fecha_termino'];
 const DIA_S = 24 * 60 * 60;
 const plano = v => String(v == null ? '' : v).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 const primero = f => { const v = f && Array.isArray(f.values) && f.values[0]; return v ? (v.enum_id ?? v.value) : undefined; };
@@ -239,7 +242,9 @@ function esRepetido(lead, valores, existentes, abierto, ahoraS = Date.now() / 10
     if (ramo === RAMOS.transporte && !(ahoraS - abierto.created_at < DIA_S)) return false;
     // El título del lead lleva la empresa: otra empresa con el mismo celular (un contador, por ejemplo) es otra cotización.
     if (lead.empresa && !plano(abierto.name).includes(plano(lead.empresa))) return false;
-    return IDENTIDAD.every(k => nuevo(k) === undefined || previo(k) === undefined || mismoValor(nuevo(k), previo(k)));
+    const sinDato = v => v === undefined || plano(v) === 'no lo se';
+    const claves = ramo === RAMOS.obras ? [...IDENTIDAD, ...IDENTIDAD_OBRAS] : IDENTIDAD;
+    return claves.every(k => sinDato(nuevo(k)) || sinDato(previo(k)) || mismoValor(nuevo(k), previo(k)));
 }
 
 // lead: { titulo, nombre, telefono, correo, empresa, etiquetas: [..], campos: {clave: valor}, nota }
