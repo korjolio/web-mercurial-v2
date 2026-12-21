@@ -13,6 +13,14 @@
 // no existe, o cuyo tipo u opción no calza, se omite; si Kommo rechaza el lead con campos, se reintenta sin ellos. La
 // nota lleva siempre todo. Docs: https://developers.kommo.com/reference/custom-fields
 //
+// Envíos repetidos: antes de crear se busca el celular en los contactos (GET /api/v4/contacts?query=). El control de
+// duplicados de Kommo no sirve aquí: marca esta integración como fuente que no lo admite (probado el 21-12-2026).
+//   - Mismo ramo y lead abierto (y no cotiza otra cosa, ver esRepetido): nota en ese lead y se llenan sus campos vacíos.
+//   - Otro ramo u otra cosa: lead nuevo en el mismo contacto (POST /api/v4/leads, .../reference/adding-leads).
+//   - Aviso de siniestro: siempre lead propio, nunca se junta con una venta ni con otro siniestro.
+//   - Sin contacto, o si algo de esto falla: se crea lead y contacto como siempre. Ante la duda se crea: un lead
+//     repetido se borra, uno perdido no se recupera.
+//
 // Variables (solo en Railway, nunca en el repo):
 //   KOMMO_SUBDOMINIO  el de la cuenta: «mercurial» si se entra por https://mercurial.kommo.com
 //   KOMMO_TOKEN       token de larga duración de una integración privada (Ajustes → Integraciones → Crear integración
@@ -23,10 +31,15 @@
 // Si falta KOMMO_SUBDOMINIO o KOMMO_TOKEN no hace nada. Nunca lanza: server.js no lo espera y si Kommo falla o tarda
 // más de PLAZO_MS solo queda «[Kommo] …» en el log, sin datos personales.
 
+const { CLAVES } = require('./cotizar-preguntas');
+
 const PLAZO_MS = 8000;
 // Lectura de los campos de Kommo: plazo corto (si falla, el lead sale sin campos) y se recuerda 10 minutos.
 const PLAZO_CAMPOS_MS = 3000;
 const VIGENCIA_CAMPOS_MS = 10 * 60 * 1000;
+// Búsqueda del celular en Kommo: plazo de cada lectura (son dos, a la par de la de los campos, porque el
+// navegador espera 15 s en total). Si falla, el lead se crea como siempre.
+const PLAZO_BUSQUEDA_MS = 2000;
 
 // Celular chileno en E.164 (+569XXXXXXXX), así Kommo lo cruza con el chat de WhatsApp. Si no calza, va tal cual.
 const telefonoE164 = v => {
@@ -95,9 +108,10 @@ const CAMPOS = {
 // línea de su formulario (el `seguro` de las cotizaciones; en el resto, el `tipo`). Solo claves YA validadas en
 // server.js: lo que no está en la lista no se manda como campo.
 const CLAVES_FORMULARIO = {
-    Flotas: [],
-    'Responsabilidad civil': [],
-    'Colectivo de salud': [],
+    // Los tres primeros salen de las preguntas de sus formularios por pasos (cotizar-preguntas.js).
+    Flotas: CLAVES.Flotas,
+    'Responsabilidad civil': CLAVES['Responsabilidad civil'],
+    'Colectivo de salud': CLAVES['Colectivo de salud'],
     Obras: [],
     desgravamen: []
 };
@@ -194,6 +208,37 @@ function armarCampos(campos, existentes) {
     return { valores, omitidos };
 }
 
+// --- Envíos repetidos ---
+const CERRADOS = [142, 143]; // Etapas fijas de Kommo en todos los embudos: ganado y perdido.
+// Respuestas que dicen QUÉ se asegura: si una cambia respecto del lead abierto, es otra cotización.
+const IDENTIDAD = ['rut', 'vehiculo', 'direccion', 'operacion', 'mercaderia', 'origen', 'destino', 'fecha_inicio'];
+const DIA_S = 24 * 60 * 60;
+const plano = v => String(v == null ? '' : v).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+const primero = f => { const v = f && Array.isArray(f.values) && f.values[0]; return v ? (v.enum_id ?? v.value) : undefined; };
+// Las fechas de Kommo vuelven como segundos y pueden venir a otra hora del mismo día.
+const mismoValor = (a, b) => (typeof a === 'number' && typeof b === 'number' && a > 1e9 && b > 1e9 ? Math.abs(a - b) < DIA_S : plano(a) === plano(b));
+
+/**
+ * ¿El envío repite este lead abierto de Kommo? `valores` son los campos ya armados del envío y `existentes`, los campos
+ * de la cuenta. Transporte solo se junta dentro del mismo día: un cliente pide un certificado por cada embarque.
+ */
+function esRepetido(lead, valores, existentes, abierto, ahoraS = Date.now() / 1000) {
+    // Un aviso de siniestro nunca se junta con nada: ni con una venta, ni con otro siniestro, ni una venta con él (aunque
+    // después alguien le ponga el Ramo a mano en Kommo).
+    const etiquetasAbierto = ((abierto._embedded || {}).tags || []).map(t => etiqueta(t && t.name));
+    if ((lead.etiquetas || []).includes('siniestro') || etiquetasAbierto.includes('siniestro')) return false;
+    const ramo = (lead.campos || {}).ramo;
+    if (!ramo || ramo === RAMOS.otro || abierto.is_deleted || CERRADOS.includes(abierto.status_id)) return false;
+    const idCampo = clave => ((existentes || []).find(f => f && etiqueta(f.name) === etiqueta(CAMPOS[clave].nombre)) || {}).id;
+    const nuevo = clave => primero(valores.find(v => v.field_id === idCampo(clave)));
+    const previo = clave => primero((abierto.custom_fields_values || []).find(v => v.field_id === idCampo(clave)));
+    if (nuevo('ramo') === undefined || nuevo('ramo') !== previo('ramo')) return false;
+    if (ramo === RAMOS.transporte && !(ahoraS - abierto.created_at < DIA_S)) return false;
+    // El título del lead lleva la empresa: otra empresa con el mismo celular (un contador, por ejemplo) es otra cotización.
+    if (lead.empresa && !plano(abierto.name).includes(plano(lead.empresa))) return false;
+    return IDENTIDAD.every(k => nuevo(k) === undefined || previo(k) === undefined || mismoValor(nuevo(k), previo(k)));
+}
+
 // lead: { titulo, nombre, telefono, correo, empresa, etiquetas: [..], campos: {clave: valor}, nota }
 // Devuelve el cuerpo de /api/v4/leads/complex (un arreglo con un lead) y el texto de la nota.
 function armar(lead, env = process.env, valoresCampos = []) {
@@ -222,6 +267,20 @@ function armar(lead, env = process.env, valoresCampos = []) {
     return { cuerpo: [l], nota: texto(lead.nota, 8000) };
 }
 
+// El mismo lead, colgado de un contacto que ya está en Kommo (y de su empresa, si tiene). Cuerpo de POST /api/v4/leads,
+// que solo acepta ids: el nombre, el correo y la empresa que escribió ahora quedan en el título y en la nota.
+function armarEnContacto(lead, env, valoresCampos, contacto) {
+    const l = armar(lead, env, valoresCampos).cuerpo[0];
+    const empresa = ((contacto._embedded && contacto._embedded.companies) || [])[0];
+    const { tags } = l._embedded;
+    l._embedded = {
+        contacts: [{ id: contacto.id, is_main: true }],
+        ...(empresa && Number.isInteger(empresa.id) ? { companies: [{ id: empresa.id }] } : {}),
+        ...(tags ? { tags } : {})
+    };
+    return [l];
+}
+
 // El id del lead creado: la doc muestra un arreglo [{ id, contact_id, company_id, merged }]; por si acaso también
 // se acepta la forma HAL ({ _embedded: { leads: [...] } }).
 const idLead = data => {
@@ -248,12 +307,12 @@ function crearKommo(env = process.env, { log = console.log, logError = console.e
     const configurado = Boolean(subOk && token);
     const base = baseFalsa || baseKommo(env);
 
-    async function llamar(ruta, cuerpo, plazo = plazoMs) {
+    async function llamar(ruta, cuerpo, plazo = plazoMs, metodo = cuerpo ? 'POST' : 'GET') {
         const control = new AbortController();
         const reloj = setTimeout(() => control.abort(), plazo);
         try {
             const r = await fetch(base + ruta, {
-                method: cuerpo ? 'POST' : 'GET',
+                method: metodo,
                 headers: { Authorization: `Bearer ${token}`, ...(cuerpo ? { 'Content-Type': 'application/json' } : {}) },
                 body: cuerpo ? JSON.stringify(cuerpo) : undefined,
                 signal: control.signal
@@ -283,7 +342,57 @@ function crearKommo(env = process.env, { log = console.log, logError = console.e
         return [];
     }
 
+    // Contactos de Kommo con ese celular y sus leads, del más nuevo al más antiguo. Solo celulares chilenos completos, y
+    // se compara el número exacto porque la búsqueda de Kommo mira todos los campos. Nunca lanza: sin respuesta, nada.
+    async function buscarPorCelular(telefono) {
+        const nada = { contacto: null, leads: [] };
+        const celular = telefonoE164(telefono);
+        if (!/^\+569\d{8}$/.test(celular)) return nada;
+        const plazo = Math.min(plazoMs, PLAZO_BUSQUEDA_MS);
+        try {
+            const c = await llamar(`/contacts?query=${celular.slice(1)}&with=leads&limit=50`, null, plazo);
+            if (!c.ok) throw new Error(c.status);
+            const contactos = ((c.data && c.data._embedded && c.data._embedded.contacts) || []).filter(x => Number.isInteger(x.id) && !x.is_deleted
+                && (x.custom_fields_values || []).some(f => f.field_code === 'PHONE' && (f.values || []).some(v => telefonoE164(v.value) === celular)));
+            if (!contactos.length) return nada;
+            const susLeads = x => ((x._embedded && x._embedded.leads) || []).map(l => l.id).filter(Number.isInteger);
+            // El contacto del lead más nuevo; si ninguno tiene leads, el último creado.
+            const contacto = contactos.sort((a, b) => Math.max(0, ...susLeads(b)) - Math.max(0, ...susLeads(a)) || b.id - a.id)[0];
+            const ids = [...new Set(contactos.flatMap(susLeads))].sort((a, b) => b - a).slice(0, 20);
+            if (!ids.length) return { contacto, leads: [] };
+            const l = await llamar(`/leads?${ids.map(id => `filter[id][]=${id}`).join('&')}`, null, plazo);
+            if (!l.ok) throw new Error(l.status);
+            const leads = ((l.data && l.data._embedded && l.data._embedded.leads) || []).filter(x => ids.includes(x.id)).sort((a, b) => b.id - a.id);
+            return { contacto, leads };
+        } catch (e) {
+            // Sin el celular en el log.
+            logError('[Kommo] No se pudo buscar el celular; el lead se crea como siempre');
+            return nada;
+        }
+    }
+
+    // Repite un lead abierto: el resumen queda como nota y se llenan los campos que estaban vacíos (lo ya escrito no se
+    // toca). Falso si la nota no quedó: ahí se crea el lead.
+    async function sumarALead(abierto, nota, valores) {
+        const texto1 = 'Volvió a enviar un formulario del sitio.' + (nota ? '\n\n' + nota : '');
+        try {
+            const n = await llamar('/leads/notes', [{ entity_id: abierto.id, note_type: 'common', params: { text: texto1 } }]);
+            if (!n.ok) throw new Error(n.status);
+        } catch (e) {
+            logError(`[Kommo] Lead ${abierto.id}: no se pudo agregar la nota del envío repetido; se crea otro lead`);
+            return false;
+        }
+        const llenos = new Set((abierto.custom_fields_values || []).map(f => f.field_id));
+        const vacios = valores.filter(v => !llenos.has(v.field_id));
+        if (vacios.length) {
+            const p = await llamar(`/leads/${abierto.id}`, { custom_fields_values: vacios }, plazoMs, 'PATCH').catch(() => ({ status: 'sin respuesta' }));
+            if (!p.ok) logError(`[Kommo] Lead ${abierto.id}: no se pudieron llenar los campos vacíos: ${p.status}`);
+        }
+        return true;
+    }
+
     // Devuelve una promesa que nunca rechaza: { enviado, leadId, status } (para pruebas; server.js no la espera).
+    // Con un envío repetido leadId es el del lead que ya existía y viene además repetido: true.
     async function enviar(lead) {
         let armado;
         try { armado = armar(lead, env); } catch (e) { logError('[Kommo] No se pudo armar el lead'); return { enviado: false, status: 'armar' }; }
@@ -294,16 +403,28 @@ function crearKommo(env = process.env, { log = console.log, logError = console.e
         if (!configurado) return { enviado: false, status: 'sin-configurar' };
         try {
             const pedidos = Object.entries(lead.campos || {}).some(([k, v]) => CAMPOS[k] && !vacio(v));
-            const existentes = pedidos ? await camposExistentes() : [];
+            const [existentes, { contacto, leads }] = await Promise.all([pedidos ? camposExistentes() : [], buscarPorCelular(lead.telefono)]);
             const { valores, omitidos } = armarCampos(lead.campos, existentes);
             // Solo nombres de campos, nunca respuestas.
             if (existentes.length && omitidos.length) log(`[Kommo] Campos que no existen en Kommo o no calzan (van solo en la nota): ${omitidos.join(', ')}`);
-            let r = await llamar('/leads/complex', armar(lead, env, valores).cuerpo);
-            // Rechazo por datos (no por plazo ni caída, que podría duplicar el lead): otra vez, sin los campos propios.
-            if (valores.length && (r.status === 400 || r.status === 422)) {
-                logError(`[Kommo] Rechazó el lead con campos propios (${r.status}); se reintenta sin ellos`);
+            const abierto = leads.find(l => esRepetido(lead, valores, existentes, l));
+            if (abierto && await sumarALead(abierto, armado.nota, valores)) {
+                log(`[Kommo] Envío repetido: nota en el lead ${abierto.id}`);
+                return { enviado: true, leadId: abierto.id, status: 200, repetido: true };
+            }
+            // Del intento más completo al más simple. Se pasa al siguiente solo si Kommo rechaza los datos (400/422), no por
+            // plazo ni caída, que podría duplicar el lead.
+            const intentos = [
+                contacto && ['/leads', armarEnContacto(lead, env, valores, contacto), 'en el contacto que ya existía'],
+                valores.length && ['/leads/complex', armar(lead, env, valores).cuerpo, 'con campos propios'],
+                ['/leads/complex', armado.cuerpo, '']
+            ].filter(Boolean);
+            let r;
+            for (const [ruta, cuerpo, como] of intentos) {
+                r = await llamar(ruta, cuerpo);
+                if (r.status !== 400 && r.status !== 422) break;
+                if (como) logError(`[Kommo] Rechazó el lead ${como} (${r.status}); se intenta de otra forma`);
                 leidos = { t: 0, lista: [] };
-                r = await llamar('/leads/complex', armado.cuerpo);
             }
             const id = r.ok ? idLead(r.data) : null;
             if (!id) {
@@ -315,8 +436,7 @@ function crearKommo(env = process.env, { log = console.log, logError = console.e
                 const n = await llamar('/leads/notes', [{ entity_id: id, note_type: 'common', params: { text: armado.nota } }]);
                 if (!n.ok) logError(`[Kommo] Lead ${id} creado, pero la nota falló: ${n.status}`);
             }
-            const unido = Array.isArray(r.data) && r.data[0] && r.data[0].merged === true;
-            log(`[Kommo] Lead ${id} ${unido ? 'unido a uno que ya existía' : 'creado'}`);
+            log(`[Kommo] Lead ${id} creado`);
             return { enviado: true, leadId: id, status: r.status };
         } catch (e) {
             const status = e.name === 'AbortError' ? 'timeout' : (e.cause && e.cause.code) || 'error-red';
@@ -328,4 +448,4 @@ function crearKommo(env = process.env, { log = console.log, logError = console.e
     return { configurado, dryRun, enviar };
 }
 
-module.exports = { crearKommo, armar, armarCampos, camposContacto, camposPyme, CAMPOS, RAMOS, CLAVES_FORMULARIO, baseKommo, telefonoE164, etiqueta, idLead, PLAZO_MS };
+module.exports = { crearKommo, armar, armarEnContacto, armarCampos, esRepetido, camposContacto, camposPyme, CAMPOS, RAMOS, CLAVES_FORMULARIO, baseKommo, telefonoE164, etiqueta, idLead, PLAZO_MS };
