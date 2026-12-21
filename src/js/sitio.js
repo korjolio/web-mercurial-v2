@@ -252,7 +252,7 @@
       // Lead de Meta para toda cotización y consulta (los reclamos no son leads), con el id de envío como event_id
       // en el navegador y en el servidor. Sin consentimiento de cookies newEventId() no devuelve nada: no hay píxel y
       // el servidor solo manda el Lead de auto y carga (como antes, avisado en esos formularios).
-      const midoMeta = datos.tipo !== 'reclamo';
+      const midoMeta = datos.tipo !== 'reclamo' && datos.tipo !== 'siniestro';
       const idMeta = midoMeta && window.mercurialMeta && window.mercurialMeta.newEventId() ? datos.envio_id : undefined;
       if (idMeta) datos.meta_event_id = idMeta;
       enviar.disabled = true; textoSuave(etiqueta, 'Enviando…');
@@ -301,7 +301,7 @@
       // no es un lead, así que empuja su propio evento (no dispara nada). form_type, insurance_type, submission_method,
       // has_company y has_message son los parámetros que lee la etiqueta de GA4; form_tipo y form_seguro se mantienen.
       window.dataLayer.push({
-        event: datos.tipo === 'reclamo' ? 'reclamo_enviado' : 'formulario_enviado',
+        event: datos.tipo === 'siniestro' ? 'siniestro_enviado' : datos.tipo === 'reclamo' ? 'reclamo_enviado' : 'formulario_enviado',
         form_tipo: tipoMedido, form_seguro: datos.seguro || '',
         form_type: tipoMedido,
         insurance_type: datos.tipo === 'desgravamen' ? 'personas' : (datos.seguro || datos.ref || datos.tipo),

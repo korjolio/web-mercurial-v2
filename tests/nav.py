@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Pruebas de navegación y elementos globales de mercurial.cl (menú, panel móvil, aviso de cookies, botón fijo del
-celular, enlace de salto, aria-current, pie y puntos del carrusel) en las 16 páginas, a 1440, 1024 y 390 px.
+celular, enlace de salto, aria-current, pie y puntos del carrusel) en las 17 páginas, a 1440, 1024 y 390 px.
 
 Requiere el sitio local en modo prueba (nunca se envían formularios, ni aquí ni contra mercurial.cl):
     PORT=3982 MAIL_DRY_RUN=1 MOTOR_LEADS_DRY_RUN=1 node server.js
@@ -21,7 +21,7 @@ RAIZ = Path(__file__).resolve().parent.parent
 PAGINAS = ['/', '/seguros/flotas', '/seguros/transporte', '/seguros/transporte/importaciones-exportaciones',
            '/seguros/transporte/certificado', '/seguros/transporte/poliza-anual', '/seguros/incendio', '/seguros/responsabilidad-civil',
            '/seguros/colectivos-de-salud', '/seguro-auto',
-           '/desgravamen-rechazado', '/cotizar-incendio', '/consultas-y-reclamos', '/politica-privacidad',
+           '/desgravamen-rechazado', '/cotizar-incendio', '/consultas-y-reclamos', '/siniestros', '/politica-privacidad',
            '/seguros/transporte/preguntas-frecuentes', '/seguro-auto/preguntas-frecuentes']
 # Páginas que deben estar en el menú Seguros (escritorio y celular)
 EN_MENU = ['/seguros/flotas', '/seguros/transporte', '/seguros/transporte/importaciones-exportaciones',

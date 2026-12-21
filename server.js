@@ -91,6 +91,7 @@ const RUTA_LIMPIA = {
     'preguntas-frecuentes-auto.html': '/seguro-auto/preguntas-frecuentes',
     'desgravamen.html': '/desgravamen-rechazado',
     'consultas.html': '/consultas-y-reclamos',
+    'siniestros.html': '/siniestros',
     'privacidad.html': '/politica-privacidad',
     'terminos.html': '/terminos',
     'seguro-auto.html': '/seguro-auto',
@@ -170,6 +171,10 @@ app.get('/wa/desgravamen', (req, res) => res.redirect(302, 'https://wa.me/569343
 
 // --- Consultas y reclamos de clientes (formulario → correo) ---
 app.get('/consultas-y-reclamos', (req, res) => res.sendFile('consultas.html', { root: __dirname }));
+
+// --- Siniestros (21-12-2026): qué hacer en el momento y aviso a Mercurial (tipo «siniestro» en /api/contacto) ---
+app.get('/siniestros', (req, res) => res.sendFile('siniestros.html', { root: __dirname }));
+app.get('/siniestro', (req, res) => res.redirect(301, conQuery(req, '/siniestros')));
 
 // --- Ruta limpia para Política de Privacidad (requerida por Meta for Developers / WhatsApp Business API) ---
 app.get('/politica-privacidad', (req, res) => res.sendFile('privacidad.html', { root: __dirname }));
@@ -307,6 +312,8 @@ const MAIL_TO = process.env.MAIL_TO || 'contacto@mercurial.cl';
 const MAIL_TO_AUTO = process.env.MAIL_TO_AUTO || 'ppbugueno@mercurial.cl';
 // Reclamos de clientes (Circular CMF N° 2131): desde el 03-12-2026 van a contacto@mercurial.cl (reclamos@ se eliminó).
 const MAIL_TO_RECLAMOS = process.env.MAIL_TO_RECLAMOS || 'contacto@mercurial.cl';
+// Avisos de siniestro: casilla propia si se define; si no, la misma de los demás formularios.
+const MAIL_TO_SINIESTROS = process.env.MAIL_TO_SINIESTROS || MAIL_TO;
 const MAIL_DRY_RUN = process.env.MAIL_DRY_RUN === '1';
 const SMTP_USER = process.env.SMTP_USER;
 const SMTP_PASS = process.env.SMTP_PASS;
@@ -337,8 +344,15 @@ const kommo = require('./kommo.js').crearKommo();
 if (!kommo.configurado && !kommo.dryRun) {
     console.warn('[AVISO] KOMMO_SUBDOMINIO/KOMMO_TOKEN no definidas: los leads web van solo por correo.');
 }
+// Los avisos de siniestro son de clientes, no ventas: pueden ir a su propio embudo (KOMMO_PIPELINE_SINIESTROS y, si se
+// quiere, KOMMO_STATUS_SINIESTROS). Sin esas variables entran al embudo de siempre, separados solo por la etiqueta.
+const kommoSiniestros = !process.env.KOMMO_PIPELINE_SINIESTROS ? kommo : require('./kommo.js').crearKommo({
+    ...process.env, KOMMO_PIPELINE_ID: process.env.KOMMO_PIPELINE_SINIESTROS, KOMMO_STATUS_ID: process.env.KOMMO_STATUS_SINIESTROS || ''
+});
 // Etiquetas de Kommo por formulario: «web», el ramo y la fuente de la visita (utm_source o la deducida).
 function etiquetasKommo(b, otroRamo, fuente) {
+    // Siniestro: sin la etiqueta del ramo, para que no aparezca al filtrar las ventas de ese ramo.
+    if (b.tipo === 'siniestro') return ['web', 'siniestro', `siniestro-${SEGUROS_SINIESTRO[b.seguro]}`];
     const ramo = b.tipo === 'auto' ? 'auto'
         : b.tipo === 'carga' || b.tipo === 'certificado' ? 'transporte'
         : otroRamo || b.tipo;
@@ -351,7 +365,15 @@ function etiquetasKommo(b, otroRamo, fuente) {
 const SEGUROS_CONTACTO = ['Flotas', 'Transporte', 'Incendio', 'Responsabilidad civil', 'Colectivo de salud', 'Condominio', 'Otro'];
 // Ramo de cada seguro del formulario genérico: etiqueta del lead en Kommo (etiquetasKommo).
 const PRODUCTO_RAMO = { Flotas: 'flotas', Transporte: 'transporte', Incendio: 'incendio', 'Responsabilidad civil': 'responsabilidad_civil', 'Colectivo de salud': 'colectivos', Condominio: 'condominio', Otro: 'otro' };
-const TIPOS_CONTACTO = { cotizacion: 'Cotización', consulta: 'Consulta', reclamo: 'Reclamo', desgravamen: 'Desgravamen hipotecario', carga: 'Seguro de carga internacional', certificado: 'Certificado de carga (anuncio)', auto: 'Seguro de auto' };
+const TIPOS_CONTACTO = { cotizacion: 'Cotización', consulta: 'Consulta', reclamo: 'Reclamo', desgravamen: 'Desgravamen hipotecario', carga: 'Seguro de carga internacional', certificado: 'Certificado de carga (anuncio)', auto: 'Seguro de auto', siniestro: 'Aviso de siniestro' };
+// Aviso de siniestro (/siniestros): seguros del formulario → final de la etiqueta en Kommo. Deben calzar con siniestros.html.
+const SEGUROS_SINIESTRO = { 'Vehículo o flota': 'vehiculo', 'Transporte de carga': 'transporte', 'Incendio o daño en un local': 'incendio', 'Responsabilidad civil (daño a terceros)': 'rc', 'Accidentes personales': 'accidentes', 'Otro o no sé': 'otro' };
+// Fecha AAAA-MM-DD que existe y no es posterior a hoy en Chile.
+const fechaPasadaOk = v => {
+    if (typeof v !== 'string' || !/^20\d{2}-\d{2}-\d{2}$/.test(v)) return false;
+    const d = new Date(v + 'T12:00:00Z');
+    return !isNaN(d) && d.toISOString().slice(0, 10) === v && v <= new Date().toLocaleDateString('en-CA', { timeZone: 'America/Santiago' });
+};
 // Patente chilena sin puntos ni guiones: 6 caracteres en autos (ABCD12 o AB1234), 5 en motos.
 const patenteLimpia = v => (typeof v === 'string' ? v.toUpperCase().replace(/[^A-Z0-9]/g, '') : '');
 const patenteOk = v => /^(?=.*\d)[A-Z0-9]{5,6}$/.test(patenteLimpia(v));
@@ -525,6 +547,15 @@ function validarContacto(b) {
             if (!anioOk(b.anio)) errors.push('anio');
         } else if (!patenteOk(b.patente)) errors.push('patente');
         if (!correoOk(b.correo)) errors.push('correo');
+    } else if (b.tipo === 'siniestro') {
+        if (!Object.hasOwn(SEGUROS_SINIESTRO, String(b.seguro))) errors.push('seguro');
+        if (!['Sí', 'No'].includes(b.heridos)) errors.push('heridos');
+        if (!txt(b.que_paso, 2000)) errors.push('que_paso');
+        if (!txt(b.lugar, 200)) errors.push('lugar');
+        if (!fechaPasadaOk(b.fecha)) errors.push('fecha');
+        if (!optTxt(b.identificador, 60)) errors.push('identificador');
+        if (!txt(b.nombre, 120)) errors.push('nombre');
+        if (!celOk(b.telefono)) errors.push('telefono');
     } else if (b.tipo === 'desgravamen') {
         if (!txt(b.nombre, 120)) errors.push('nombre');
         if (!celOk(b.telefono)) errors.push('telefono');
@@ -629,6 +660,9 @@ async function procesarContacto(req, b, at) {
         : desdeCotizador || (rama && !polizaAnual) ? `Cotizador de transporte (/cotizar-transporte): ${rama.titulo.toLowerCase()}`
         : polizaAnual ? 'Página de póliza anual de transporte (/seguros/transporte/poliza-anual)'
         : 'Página de carga comex (/seguros/transporte/importaciones-exportaciones)';
+    // Aviso de siniestro: es un cliente con un problema, no un lead. Nunca va a Meta, aunque llegue un meta_event_id.
+    const esSiniestro = b.tipo === 'siniestro';
+    if (esSiniestro) delete b.meta_event_id;
     const limpio = v => (typeof v === 'string' ? v.trim() : '');
     // El asunto lleva texto del visitante: sin saltos de línea ni caracteres de control.
     const enLinea = v => limpio(v).replace(/[\u0000-\u001f\u007f]+/g, ' ').slice(0, 120);
@@ -636,6 +670,8 @@ async function procesarContacto(req, b, at) {
         ? `[Web] Cotización ${b.seguro} · ${enLinea(b.empresa)}`
         : ter
             ? `[Web] ${rama.titulo} (${ter.etiqueta}) · ${enLinea(b.empresa)}`
+        : esSiniestro
+            ? `[Web] SINIESTRO${b.heridos === 'Sí' ? ' con personas heridas' : ''} · ${b.seguro} · ${enLinea(b.nombre)}`
         : b.tipo === 'carga'
             ? `[Web] ${polizaAnual ? 'Póliza anual de transporte' : 'Seguro de carga'} (${b.operacion}, ${b.embarques} embarques/año) · ${enLinea(b.empresa)}`
         : b.tipo === 'certificado'
@@ -671,6 +707,14 @@ async function procesarContacto(req, b, at) {
         b.tipo === 'carga' && !ter && `Valor típico por embarque: ${b.valor}`,
         b.tipo === 'carga' && !ter && `Cómo asegura hoy: ${b.asegura_hoy}`,
         b.tipo === 'carga' && !ter && b.fuente && `Cómo nos encontró: ${b.fuente}`,
+        ...(esSiniestro ? [
+            `¿Hay personas heridas?: ${b.heridos}`,
+            `Cuándo: ${b.fecha.split('-').reverse().join('-')}`,
+            `Dónde: ${limpio(b.lugar)}`,
+            `Patente o número de póliza: ${limpio(b.identificador) || 'no lo indicó'}`,
+            `\nQué pasó:\n${limpio(b.que_paso)}`,
+            '\nEs solo un aviso a Mercurial: falta confirmar si el cliente ya denunció a la compañía de seguros.'
+        ] : []),
         b.capital && `Monto del crédito a asegurar: ${b.capital}${b.capital.startsWith('No lo sé') ? ' (revisión humana)' : ''}`,
         b.mensaje && `\nMensaje:\n${limpio(b.mensaje)}`,
         `\nEnviado desde: ${paginaLimpia(b.pagina) || 'mercurial.cl'}`,
@@ -686,7 +730,7 @@ async function procesarContacto(req, b, at) {
         const otroRamo = b.tipo === 'cotizacion' ? (PRODUCTO_RAMO[b.seguro] || 'otro')
             : b.tipo === 'desgravamen' ? 'desgravamen' : b.tipo === 'consulta' ? 'consulta' : '';
         const conKommo = b.tipo !== 'reclamo' && (kommo.configurado || kommo.dryRun);
-        const enKommo = conKommo ? (await kommo.enviar({
+        const enKommo = conKommo ? (await (esSiniestro ? kommoSiniestros : kommo).enviar({
             titulo: asunto.replace(/^\[Web\]\s*/, ''),
             // La salida corta del cotizador de transporte (TRANSPORTE-CONTACTO) no pide nombre: va la empresa.
             nombre: limpio(b.nombre) || limpio(b.empresa),
@@ -701,7 +745,7 @@ async function procesarContacto(req, b, at) {
         if (!enKommo || b.tipo !== 'auto') {
             await mailer.sendMail({
                 from: `"Sitio Mercurial" <${MAIL_FROM}>`,
-                to: b.tipo === 'auto' ? MAIL_TO_AUTO : b.tipo === 'reclamo' ? MAIL_TO_RECLAMOS : MAIL_TO,
+                to: b.tipo === 'auto' ? MAIL_TO_AUTO : b.tipo === 'reclamo' ? MAIL_TO_RECLAMOS : esSiniestro ? MAIL_TO_SINIESTROS : MAIL_TO,
                 replyTo: b.correo ? limpio(b.correo) : undefined,
                 subject: conKommo && !enKommo ? `[RESPALDO: no llegó a Kommo] ${asunto}`
                     : enKommo ? `${asunto} · ya está en Kommo` : asunto,
@@ -709,7 +753,7 @@ async function procesarContacto(req, b, at) {
             });
         }
         // Respaldo también por Telegram. Sin variables no hace nada.
-        if (conKommo && !enKommo) avisarTelegramRespaldo(asunto, lineas, 'Lead web que NO llegó a Kommo');
+        if (conKommo && !enKommo) avisarTelegramRespaldo(asunto, lineas, `${esSiniestro ? 'Aviso de siniestro' : 'Lead web'} que NO llegó a Kommo`);
         // Lead hacia Meta (API de conversiones) para toda cotización y consulta; los reclamos no son leads.
         // - Auto y carga: SIEMPRE, con o sin cookies: el formulario lo avisa bajo el botón y la política de privacidad
         //   lo explica (decisión de Pepa, nov 2026; carga desde el 19-nov).
