@@ -2,7 +2,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const http = require('node:http');
-const { crearKommo, armar, armarCampos, esRepetido, camposContacto, camposPyme, CAMPOS, RAMOS, CLAVES_FORMULARIO, baseKommo, telefonoE164, etiqueta, idLead } = require('../kommo.js');
+const { crearKommo, armar, armarCampos, esRepetido, faltaEnContacto, camposContacto, camposPyme, CAMPOS, RAMOS, CLAVES_FORMULARIO, baseKommo, telefonoE164, etiqueta, idLead } = require('../kommo.js');
 const cotTransporte = require('../transporte-cotizar.js');
 const terrestre = require('../transporte-terrestre.js');
 
@@ -268,7 +268,8 @@ test('un 500 con campos no se reintenta (podría duplicar el lead): sale el resp
 const AHORA_S = Math.floor(Date.now() / 1000);
 const campo = (clave, valor) => ({ field_id: idDe(clave), values: [clave === 'ramo' ? { value: valor, enum_id: RAMO(valor) } : { value: valor }] });
 const contactoKommo = (extra = {}) => ({
-  id: 50, name: 'Cliente Prueba', custom_fields_values: [{ field_code: 'PHONE', values: [{ value: '+56960000009' }] }], _embedded: { leads: [{ id: 300 }], companies: [] }, ...extra });
+  id: 50, name: 'Cliente Prueba', custom_fields_values: [{ field_code: 'PHONE', values: [{ value: '+56960000009' }] }, { field_code: 'EMAIL', values: [{ value: 'ya@example.com' }] }],
+  _embedded: { leads: [{ id: 300 }], companies: [{ id: 60 }] }, ...extra });
 const leadKommo = (extra = {}) => ({
   id: 300, name: 'Cotización Flotas · Empresa Prueba SpA', status_id: 1, created_at: AHORA_S - 5 * 86400, is_deleted: false,
   custom_fields_values: [campo('ramo', 'Flotas')], ...extra });
@@ -281,6 +282,7 @@ const kommoConDatos = ({ contactos = [contactoKommo()], leads = [leadKommo()], f
   if (url.includes('/leads?')) return [200, { _embedded: { leads: leads.filter(l => decodeURIComponent(url).includes(`filter[id][]=${l.id}`)) } }];
   if (url.endsWith('/leads/complex')) return [200, [{ id: 777, contact_id: 51 }]];
   if (url.endsWith('/leads')) return [200, { _embedded: { leads: [{ id: 778 }] } }];
+  if (url.endsWith('/companies')) return [200, { _embedded: { companies: [{ id: 61 }] } }];
   return [200, {}];
 });
 const probar = async (opciones, lead = conCampos) => {
@@ -309,7 +311,7 @@ test('otro ramo, lead cerrado u otra empresa → lead nuevo en el mismo contacto
     leadKommo({ custom_fields_values: [campo('ramo', 'Incendio')] }), leadKommo({ custom_fields_values: null }),
     leadKommo({ status_id: 142 }), leadKommo({ status_id: 143 }), leadKommo({ name: 'Cotización Flotas · Otra Empresa Ltda.' })
   ]) {
-    const { r, rutas, cuerpos } = await probar({ leads: [lead], contactos: [contactoKommo({ _embedded: { leads: [{ id: 300 }], companies: [{ id: 60 }] } })] });
+    const { r, rutas, cuerpos } = await probar({ leads: [lead] });
     assert.deepEqual(r, { enviado: true, leadId: 778, status: 200 });
     assert.deepEqual(rutas, ['POST /leads', 'POST /leads/notes']);
     assert.deepEqual(cuerpos[0][0]._embedded, { contacts: [{ id: 50, is_main: true }], companies: [{ id: 60 }], tags: [{ name: 'web' }, { name: 'flotas' }, { name: 'google-ads' }] });
@@ -425,4 +427,99 @@ test('la búsqueda que no responde no frena el lead', async () => {
     const r = await crearKommo(ENV, { ...silencio, plazoMs: 200, base: `http://127.0.0.1:${srv.address().port}/api/v4` }).enviar(conCampos);
     assert.deepEqual(r, { enviado: true, leadId: 5, status: 200 });
   } finally { srv.closeAllConnections(); srv.close(); }
+});
+
+// --- Completar el contacto que ya existía: solo lo vacío ---
+const PHONE = { field_code: 'PHONE', values: [{ value: '+56960000009' }] };
+const EMAIL = value => ({ field_code: 'EMAIL', values: [{ value, enum_code: 'WORK' }] });
+// Como lo devuelve la API de Kommo para quien escribió por WhatsApp sin nombre (leído el 21-12-2026): la pantalla muestra «...».
+const deWhatsApp = (extra = {}) => contactoKommo({ name: '', first_name: '', last_name: '', custom_fields_values: [PHONE], _embedded: { leads: [{ id: 300 }], companies: [] }, ...extra });
+const otroRamo = [leadKommo({ custom_fields_values: [campo('ramo', 'Incendio')] })];
+const CREA = ['POST /leads', 'POST /leads/notes'];
+const EMPRESA = ['POST /companies', 'POST /contacts/50/link', 'POST /leads/778/link'];
+
+test('contacto «...» de WhatsApp: se llenan nombre, correo y empresa, después de guardar el lead y la nota', async () => {
+  const { r, rutas, cuerpos } = await probar({ contactos: [deWhatsApp()], leads: otroRamo });
+  assert.deepEqual(r, { enviado: true, leadId: 778, status: 200 });
+  assert.deepEqual(rutas, [...CREA, 'PATCH /contacts/50', ...EMPRESA]);
+  assert.deepEqual(cuerpos[2], { name: 'Cliente Prueba', custom_fields_values: [EMAIL('cliente.prueba@example.com')] }); // el celular no se manda
+  assert.deepEqual(cuerpos[3], [{ name: 'Empresa Prueba SpA' }]);
+  assert.deepEqual(cuerpos[4], [{ to_entity_id: 61, to_entity_type: 'companies' }]);
+  assert.deepEqual(cuerpos[5], cuerpos[4]);
+});
+
+test('también al repetir un envío, y en el contacto dueño de ese lead', async () => {
+  const contactos = [deWhatsApp({ id: 90, _embedded: { leads: [{ id: 400 }], companies: [] } }), deWhatsApp()];
+  const leads = [leadKommo({ id: 400, status_id: 143 }), leadKommo({ custom_fields_values: [campo('ramo', 'Flotas'), campo('cantidad_vehiculos', '5 a 9')] })];
+  const { r, rutas } = await probar({ contactos, leads });
+  assert.equal(r.repetido, true);
+  assert.deepEqual(rutas, ['POST /leads/notes', 'PATCH /contacts/50', 'POST /companies', 'POST /contacts/50/link', 'POST /leads/300/link']);
+  // Si ese lead ya tenía empresa, no se le cambia.
+  const conEmpresa = await probar({ contactos: [deWhatsApp()], leads: [{ ...leads[1], _embedded: { companies: [{ id: 70 }] } }] });
+  assert.equal(conEmpresa.rutas.includes('POST /leads/300/link'), false);
+});
+
+test('lo que el contacto ya tiene no se pisa', async () => {
+  // Completo, con otros datos: ni se toca.
+  assert.deepEqual((await probar({ contactos: [contactoKommo({ name: 'Nombre Real' })], leads: otroRamo })).rutas, CREA);
+  // Nombre real, sin correo ni empresa.
+  const a = await probar({ contactos: [deWhatsApp({ name: 'Nombre Real' })], leads: otroRamo });
+  assert.deepEqual(a.rutas, [...CREA, 'PATCH /contacts/50', ...EMPRESA]);
+  assert.deepEqual(a.cuerpos[2], { custom_fields_values: [EMAIL('cliente.prueba@example.com')] });
+  // Con nombre y correo, sin empresa.
+  assert.deepEqual((await probar({ contactos: [contactoKommo({ _embedded: { leads: [{ id: 300 }], companies: [] } })], leads: otroRamo })).rutas, [...CREA, ...EMPRESA]);
+  // Con correo y empresa, sin nombre.
+  const b = await probar({ contactos: [contactoKommo({ name: '' })], leads: otroRamo });
+  assert.deepEqual(b.rutas, [...CREA, 'PATCH /contacts/50']);
+  assert.deepEqual(b.cuerpos[2], { name: 'Cliente Prueba' });
+});
+
+test('faltaEnContacto: qué cuenta como vacío, y no manda lo que el formulario no pidió', () => {
+  const nombre = (name, lead = {}) => faltaEnContacto(deWhatsApp({ name }), leadFalso(lead)).nombre;
+  for (const v of ['', null, undefined, '  ', '...', '…']) assert.equal(nombre(v), 'Cliente Prueba', String(v));
+  for (const v of ['Ana', 'J.', '🙂', '+56 9 6000 0009']) assert.equal(nombre(v), undefined, v);
+  assert.equal(nombre('', { nombre: '' }), 'Empresa Prueba SpA'); // igual que al crear un contacto
+  assert.deepEqual(faltaEnContacto(deWhatsApp(), leadFalso({ nombre: '', correo: '', empresa: '' })), {});
+  assert.equal(faltaEnContacto(deWhatsApp({ custom_fields_values: [PHONE, { field_code: 'EMAIL', values: [{ value: '' }] }] }), leadFalso()).correo, 'cliente.prueba@example.com');
+});
+
+test('aviso de siniestro: también completa el contacto', async () => {
+  const { rutas, cuerpos } = await probar({ contactos: [deWhatsApp()] }, leadFalso({ titulo: 'SINIESTRO · Vehículo o flota · Cliente Prueba', empresa: '', correo: '', etiquetas: ['web', 'siniestro'], campos: {} }));
+  assert.deepEqual(rutas, [...CREA, 'PATCH /contacts/50']);
+  assert.deepEqual(cuerpos[2], { name: 'Cliente Prueba' });
+});
+
+test('si Kommo falla al completar el contacto, el lead y la nota quedan y no se crea otro', async () => {
+  const bien = { enviado: true, leadId: 778, status: 200 };
+  const caso = async falla => { const { r, rutas } = await probar({ contactos: [deWhatsApp()], leads: otroRamo, falla }); assert.deepEqual(r, bien); assert.deepEqual(rutas.slice(0, 2), CREA); return rutas.slice(2); };
+  for (const status of [401, 403, 404, 429, 500]) assert.deepEqual(await caso(u => (u.endsWith('/contacts/50') ? [status, {}] : null)), ['PATCH /contacts/50', ...EMPRESA], String(status));
+  // Rechaza los datos: se intenta solo con el nombre.
+  let veces = 0;
+  assert.deepEqual(await caso(u => (u.endsWith('/contacts/50') && ++veces === 1 ? [400, {}] : null)), ['PATCH /contacts/50', 'PATCH /contacts/50', ...EMPRESA]);
+  // No crea la empresa, o responde sin id: no se enlaza nada.
+  for (const resp of [[403, {}], [200, {}]]) assert.deepEqual(await caso(u => (u.endsWith('/companies') ? resp : null)), ['PATCH /contacts/50', 'POST /companies']);
+  assert.deepEqual(await caso(u => (u.endsWith('/link') ? [400, {}] : null)), ['PATCH /contacts/50', ...EMPRESA]);
+});
+
+test('si Kommo no responde al completar el contacto, se deja ahí y el lead cuenta como enviado', async () => {
+  const rutas = [];
+  const srv = http.createServer((req, res) => {
+    if (req.method !== 'GET') rutas.push(`${req.method} ${req.url.replace('/api/v4', '')}`);
+    if (req.method === 'PATCH') return; // nunca responde
+    const data = req.url.includes('/contacts?') ? { _embedded: { contacts: [deWhatsApp({ _embedded: { leads: [], companies: [] } })] } } : { _embedded: { leads: [{ id: 778 }] } };
+    req.resume(); req.on('end', () => res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify(data)));
+  });
+  await new Promise(ok => srv.listen(0, '127.0.0.1', ok));
+  try {
+    const r = await crearKommo(ENV, { ...silencio, plazoMs: 200, base: `http://127.0.0.1:${srv.address().port}/api/v4` }).enviar(leadFalso());
+    assert.deepEqual(r, { enviado: true, leadId: 778, status: 200 });
+    assert.deepEqual(rutas, [...CREA, 'PATCH /contacts/50']);
+  } finally { srv.closeAllConnections(); srv.close(); }
+});
+
+test('un contacto nuevo sigue igual: todo va en la misma llamada y no se completa nada', async () => {
+  assert.deepEqual((await probar({ contactos: [] })).rutas, ['POST /leads/complex', 'POST /leads/notes']);
+  // Kommo no dejó colgar el lead del contacto «...» y se creó uno nuevo con todo: el viejo no se toca.
+  assert.deepEqual((await probar({ contactos: [deWhatsApp()], leads: [], falla: u => (u.endsWith('/leads') ? [400, {}] : null) })).rutas,
+    ['POST /leads', 'POST /leads/complex', 'POST /leads/notes']);
 });
