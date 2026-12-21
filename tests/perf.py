@@ -37,7 +37,7 @@ PAGES = [
     '/', '/seguros/flotas', '/seguros/transporte', '/seguros/transporte/importaciones-exportaciones',
     '/seguros/transporte/certificado', '/seguros/transporte/poliza-anual', '/seguros/incendio', '/seguros/responsabilidad-civil',
     '/seguros/colectivos-de-salud', '/seguro-auto',
-    '/desgravamen-rechazado', '/cotizar-incendio', '/consultas-y-reclamos', '/politica-privacidad',
+    '/desgravamen-rechazado', '/cotizar-incendio', '/consultas-y-reclamos', '/quienes-somos', '/politica-privacidad',
 ]
 MAX_FOTO = 200 * 1024
 TERCEROS = ('googletagmanager.com', 'google-analytics.com', 'googleadservices.com', 'doubleclick.net',
