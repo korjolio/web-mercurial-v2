@@ -25,7 +25,7 @@ Mercurial es corredora, no compañía de seguros. Compara propuestas, explica la
 - [Transporte de carga](https://mercurial.cl/seguros/transporte): carga propia o de terceros, nacional e internacional, y cómo elegir entre los tipos de seguro.
 - [Importaciones y exportaciones](https://mercurial.cl/seguros/transporte/importaciones-exportaciones): cobertura, deducibles, plazos y mercaderías excluidas del certificado por embarque.
 - [Póliza anual de transporte terrestre](https://mercurial.cl/seguros/transporte/poliza-anual): para empresas que mueven carga en Chile todo el año.
-- [Incendio](https://mercurial.cl/seguros/incendio): edificio, contenidos, mercaderías, equipos y maquinaria de locales, oficinas, bodegas y plantas.
+- [Incendio](https://mercurial.cl/seguros/incendio): edificio, contenidos, mercaderías, equipos y maquinaria de locales, oficinas, bodegas y plantas. Se cotiza ahí mismo, en 4 pasos.
 - [Responsabilidad civil](https://mercurial.cl/seguros/responsabilidad-civil): daños a terceros y defensa judicial, incluidas las pólizas que exige un contrato o una licitación.
 - [Obras en construcción](https://mercurial.cl/seguros/construccion): seguro todo riesgo construcción (TRC), con daños a la obra por incendio, terremoto y riesgos de la naturaleza, y daños a terceros con un límite propio. Qué no cubre y qué se necesita para cotizar.
 - [Colectivos de salud](https://mercurial.cl/seguros/colectivos-de-salud): seguro complementario para trabajadores, con cargas familiares y opción de vida y dental.
@@ -44,7 +44,6 @@ Mercurial es corredora, no compañía de seguros. Compara propuestas, explica la
 ## Cotizar y contacto
 
 - [Cotizador de transporte](https://mercurial.cl/cotizar-transporte): póliza anual, un viaje en Chile, importación o exportación.
-- [Cotizar seguro de incendio](https://mercurial.cl/cotizar-incendio): antecedentes del local, oficina, bodega o planta.
 - [WhatsApp +56 9 3436 4934](https://wa.me/56934364934): lunes a viernes, de 9:00 a 18:30, hora de Chile.
 - [Siniestros](https://mercurial.cl/siniestros): qué hacer después de un siniestro, por tipo de seguro, y aviso a Mercurial. El aviso no reemplaza la denuncia a la compañía ni a Carabineros.
 - [Consultas y reclamos](https://mercurial.cl/consultas-y-reclamos): para clientes. Los reclamos se responden según la Circular CMF N° 2131 y también se reciben en contacto@mercurial.cl.

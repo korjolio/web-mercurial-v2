@@ -296,7 +296,7 @@ const probar = async (opciones, lead = conCampos) => {
 test('repetido: mismo celular y ramo con el lead abierto → nota y campos vacíos en ese lead, sin crear otro', async () => {
   const { r, f, rutas, cuerpos } = await probar({ leads: [leadKommo({ custom_fields_values: [campo('ramo', 'Flotas'), campo('motivo', 'Lo que ya estaba')] })] },
     leadFalso({ campos: { ramo: RAMOS.flotas, motivo: 'Otro motivo', cantidad_vehiculos: '5 a 9' } }));
-  assert.deepEqual(r, { enviado: true, leadId: 300, status: 200, repetido: true });
+  assert.deepEqual(r, { enviado: true, leadId: 300, status: 200, repetido: true, llenas: ['ramo', 'motivo'] });
   assert.deepEqual(rutas, ['POST /leads/notes', 'PATCH /leads/300']);
   assert.ok(f.llamadas.some(l => l.url === '/api/v4/contacts?query=56960000009&with=leads&limit=50'));
   assert.equal(cuerpos[0][0].entity_id, 300);
@@ -325,6 +325,7 @@ test('esRepetido: otra patente, ruta o RUT es otra cotización; transporte solo 
   assert.equal(rep({ ramo: 'Auto', vehiculo: 'ABCD12' }, { ramo: 'Auto', vehiculo: 'WXYZ99' }), false);
   assert.equal(rep({ ramo: 'Incendio', rut: '1-9' }, { ramo: 'Incendio' }), true); // antes no se sabía el RUT
   assert.equal(rep({ ramo: 'Incendio', direccion: 'Uno 1' }, { ramo: 'Incendio', direccion: 'Dos 2' }), false);
+  assert.equal(rep({ ramo: 'Incendio', direccion: 'Uno 1', comuna: 'Maipú' }, { ramo: 'Incendio', direccion: 'Uno 1', comuna: 'Ñuñoa' }), false);
   // Corregir una respuesta que no identifica lo asegurado sigue siendo el mismo envío.
   assert.equal(rep({ ramo: 'Desgravamen', banco: 'Itaú' }, { ramo: 'Desgravamen', banco: 'Santander' }), true);
   // Si cambia si califica, es otro lead: quien ahora califica no puede quedar dentro de uno «fuera de alcance».

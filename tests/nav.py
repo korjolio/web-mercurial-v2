@@ -21,7 +21,7 @@ RAIZ = Path(__file__).resolve().parent.parent
 PAGINAS = ['/', '/seguros/flotas', '/seguros/transporte', '/seguros/transporte/importaciones-exportaciones',
            '/cotizar-transporte', '/seguros/transporte/poliza-anual', '/seguros/incendio', '/seguros/responsabilidad-civil',
            '/seguros/construccion', '/seguros/colectivos-de-salud', '/seguros/accidentes-personales', '/seguro-auto',
-           '/desgravamen-rechazado', '/cotizar-incendio', '/consultas-y-reclamos', '/politica-privacidad',
+           '/desgravamen-rechazado', '/consultas-y-reclamos', '/politica-privacidad',
            '/seguros/transporte/preguntas-frecuentes', '/seguro-auto/preguntas-frecuentes', '/quienes-somos']
 # Páginas que deben estar en el menú Seguros (escritorio y celular)
 EN_MENU = ['/seguros/flotas', '/seguros/transporte', '/seguros/transporte/importaciones-exportaciones',
