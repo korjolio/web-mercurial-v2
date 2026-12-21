@@ -46,7 +46,7 @@ const etiqueta = v => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/
 // Un campo más: agregarlo aquí y crearlo en Kommo con el mismo nombre. Kommo acepta hasta 40 valores por lead.
 const RAMOS = {
     flotas: 'Flotas', transporte: 'Transporte', incendio: 'Incendio', responsabilidad_civil: 'Responsabilidad civil',
-    colectivos: 'Colectivos', obras: 'Obras (TRC)', auto: 'Auto', desgravamen: 'Desgravamen', condominio: 'Condominio', otro: 'Otro'
+    colectivos: 'Colectivos', obras: 'Obras (TRC)', auto: 'Auto', desgravamen: 'Desgravamen', otro: 'Otro'
 };
 const CAMPOS = {
     // Comunes
@@ -99,7 +99,6 @@ const CLAVES_FORMULARIO = {
     'Responsabilidad civil': [],
     'Colectivo de salud': [],
     Obras: [],
-    Condominio: [],
     desgravamen: []
 };
 
