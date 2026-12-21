@@ -144,6 +144,8 @@ app.get(['/condominio', '/condominio.html'], (req, res) => res.redirect(301, con
 app.get(['/transporte', '/transporte.html'], (req, res) => res.redirect(301, conQuery(req, '/seguros/transporte')));
 // Seguro de mascotas: retirado del sitio el 30-11-2026 (no hay página de personas, va a la portada).
 app.get(['/seguro-mascotas', '/mascotas', '/mascotas.html'], (req, res) => res.redirect(301, conQuery(req, '/')));
+// ai.txt se retiró el 21-12-2026: repetía el contenido de llms.txt, que queda como único archivo para asistentes de IA.
+app.get('/ai.txt', (req, res) => res.redirect(301, '/llms.txt'));
 
 // --- Páginas de cada seguro (sitio nuevo, octubre 2026) ---
 app.get('/seguros/flotas', (req, res) => res.sendFile('seguro-flotas.html', { root: __dirname }));
