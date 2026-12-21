@@ -25,7 +25,7 @@ const telefonoE164 = v => {
 };
 
 const texto = (v, max) => String(v == null ? '' : v).trim().slice(0, max);
-// Etiqueta: minúsculas, sin tildes, números y guion (igual criterio que las de Chatwoot).
+// Etiqueta: minúsculas, sin tildes, números y guion.
 const etiqueta = v => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
     .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
 

@@ -25,7 +25,7 @@ app.use((err, req, res, next) => {
 // Bloquear acceso público a archivos internos del servidor antes de servir estáticos.
 // express.static(__dirname) sirve TODO el directorio por defecto (incluído él mismo), así
 // que cualquier archivo que no sea un asset público debe listarse acá explícitamente.
-const BLOCKED_STATIC_FILES = new Set(['server.js', 'package.json', 'package-lock.json', 'claude.md', 'product.md', 'skills-lock.json', 'chatwoot.js', 'motor.js', 'atribucion.js', 'deskcomm-pyme.js', 'transporte-terrestre.js', 'transporte-cotizar.js', 'kommo.js']);
+const BLOCKED_STATIC_FILES = new Set(['server.js', 'package.json', 'package-lock.json', 'claude.md', 'product.md', 'skills-lock.json', 'motor.js', 'atribucion.js', 'deskcomm-pyme.js', 'transporte-terrestre.js', 'transporte-cotizar.js', 'kommo.js']);
 app.use((req, res, next) => {
     let requestedPath;
     try {
@@ -317,14 +317,10 @@ if (!mailer) {
 // Leads de seguro de auto → motor de leads (motor.js): los guarda en su base y deja UNA conversación en
 // el inbox de WhatsApp de Chatwoot. Con el motor activo, el correo sale solo como respaldo si el motor falla.
 const motor = require('./motor.js').crearMotor();
-// Flujo anterior, solo mientras el motor no esté configurado: correo siempre + conversación en el
-// inbox API «Formulario web» (chatwoot.js).
-const chatwoot = require('./chatwoot.js').crearChatwoot();
+// Chatwoot ya no existe (Pepa, 21-12-2026): se quitó chatwoot.js, el envío directo de los leads de auto a su inbox
+// «Formulario web» cuando el motor no estaba configurado. Sin motor, los leads siguen por correo (y Kommo, abajo).
 if (!motor.configurado && !motor.dryRun) {
-    console.warn('[AVISO] MOTOR_LEADS_URL/MOTOR_LEADS_TOKEN no definidas: los leads de auto siguen por correo + Chatwoot «Formulario web».');
-    if (!chatwoot.configurado && !chatwoot.dryRun) {
-        console.warn('[AVISO] CHATWOOT_URL/CHATWOOT_ACCOUNT_ID/CHATWOOT_API_TOKEN/CHATWOOT_INBOX_ID incompletas: los leads de auto no van a Chatwoot.');
-    }
+    console.warn('[AVISO] MOTOR_LEADS_URL/MOTOR_LEADS_TOKEN no definidas: los leads web siguen solo por correo (y Kommo si está configurado).');
 }
 // Copia de cada lead web en Kommo (CRM en prueba, dic. 2026), en paralelo al motor, al correo y al CRM propio.
 // Sin KOMMO_SUBDOMINIO/KOMMO_TOKEN no se envía nada; si Kommo falla, el formulario responde igual (kommo.js no lanza).
@@ -864,22 +860,6 @@ async function procesarContacto(req, b, at) {
                     subject: c.asunto, html: c.html, text: c.texto
                 });
             } catch (e) { console.error('[Carga] No se pudo enviar la cotización al cliente:', e.message); }
-        }
-        if (b.tipo === 'auto' && !conMotor) {
-            // Sin await: Chatwoot nunca demora ni rompe la respuesta al visitante (chatwoot.js no lanza).
-            chatwoot.enviar({
-                nombre: limpio(b.nombre),
-                telefono: `+56${limpio(b.telefono).replace(/\D/g, '').replace(/^56/, '')}`,
-                correo: limpio(b.correo).toLowerCase(),
-                rut: rutConFormato(b.rut),
-                comuna: comunaOficial(b.comuna),
-                patente: b.auto_nuevo === 'si' ? `NUEVO 0 km: ${autoNuevoTxt(b)}` : patenteLimpia(b.patente),
-                origen: [origenMotor.arriba.fuente, origenMotor.arriba.contenido].filter(Boolean).join('/') || 'directo',
-                campana: origenMotor.arriba.campana,
-                procedencia: 'Página de seguro de auto',
-                etiquetaOrigen: origenMotor.arriba.fuente || 'directo',
-                atribucion: atribucion.lineasCorreo(at)
-            });
         }
         // Lead hacia Meta (API de conversiones) para toda cotización y consulta; los reclamos no son leads.
         // - Auto y carga: SIEMPRE, con o sin cookies: el formulario lo avisa bajo el botón y la política de privacidad
