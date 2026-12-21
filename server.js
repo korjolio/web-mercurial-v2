@@ -84,12 +84,14 @@ const RUTA_LIMPIA = {
     'seguro-transporte.html': '/seguros/transporte',
     'seguro-incendio.html': '/seguros/incendio',
     'seguro-colectivos-salud.html': '/seguros/colectivos-de-salud',
+    'seguro-accidentes-personales.html': '/seguros/accidentes-personales',
     'seguro-carga-comex.html': '/seguros/transporte/importaciones-exportaciones',
     'seguro-transporte-poliza-anual.html': '/seguros/transporte/poliza-anual',
     'preguntas-frecuentes-transporte.html': '/seguros/transporte/preguntas-frecuentes',
     'preguntas-frecuentes-auto.html': '/seguro-auto/preguntas-frecuentes',
     'desgravamen.html': '/desgravamen-rechazado',
     'consultas.html': '/consultas-y-reclamos',
+    'siniestros.html': '/siniestros',
     'privacidad.html': '/politica-privacidad',
     'terminos.html': '/terminos',
     'quienes-somos.html': '/quienes-somos',
@@ -152,6 +154,8 @@ app.get('/seguros/flotas', (req, res) => res.sendFile('seguro-flotas.html', { ro
 app.get('/seguros/transporte', (req, res) => res.sendFile('seguro-transporte.html', { root: __dirname }));
 app.get('/seguros/incendio', (req, res) => res.sendFile('seguro-incendio.html', { root: __dirname }));
 app.get('/seguros/colectivos-de-salud', (req, res) => res.sendFile('seguro-colectivos-salud.html', { root: __dirname }));
+// Accidentes personales para los trabajadores de una empresa (21-12-2026).
+app.get('/seguros/accidentes-personales', (req, res) => res.sendFile('seguro-accidentes-personales.html', { root: __dirname }));
 // Responsabilidad civil (15-12-2026): general, profesional, de productos y patronal. Formulario genérico de cotización.
 app.get('/seguros/responsabilidad-civil', (req, res) => res.sendFile('seguro-responsabilidad-civil.html', { root: __dirname }));
 // Obras (21-12-2026): todo riesgo construcción (TRC), con el formulario por pasos.
@@ -180,12 +184,17 @@ app.get('/seguro-auto/preguntas-frecuentes', (req, res) => res.sendFile('pregunt
 app.get('/desgravamen-rechazado', (req, res) => res.sendFile('desgravamen.html', { root: __dirname }));
 
 // --- Botón final del formulario instantáneo de Meta: Meta no acepta enlaces wa.me, así que pasa por aquí.
-// El texto lleva "DH-META" para que la automatización de Chatwoot etiquete la conversación.
+// El texto lleva "DH-META" para reconocer la campaña. Solo lo usa ese formulario: la página enlaza a wa.me directo, así
+// no marca como campaña a quien llegó por otra vía. No afirma el rechazo: el visitante cuenta su caso.
 app.get('/wa/desgravamen', (req, res) => res.redirect(302, 'https://wa.me/56934364934?text=' +
-    encodeURIComponent('Hola, me rechazaron el seguro de desgravamen y quiero consultar por una alternativa (ref: DH-META)')));
+    encodeURIComponent('Hola Mercurial, quiero consultar por el seguro de desgravamen (ref: DH-META)')));
 
 // --- Consultas y reclamos de clientes (formulario → correo) ---
 app.get('/consultas-y-reclamos', (req, res) => res.sendFile('consultas.html', { root: __dirname }));
+
+// --- Siniestros (21-12-2026): qué hacer después y aviso a Mercurial (tipo «siniestro» en /api/contacto) ---
+app.get('/siniestros', (req, res) => res.sendFile('siniestros.html', { root: __dirname }));
+app.get('/siniestro', (req, res) => res.redirect(301, conQuery(req, '/siniestros')));
 
 // --- Ruta limpia para Política de Privacidad (requerida por Meta for Developers / WhatsApp Business API) ---
 app.get('/politica-privacidad', (req, res) => res.sendFile('privacidad.html', { root: __dirname }));
@@ -326,6 +335,8 @@ const MAIL_TO = process.env.MAIL_TO || 'contacto@mercurial.cl';
 const MAIL_TO_AUTO = process.env.MAIL_TO_AUTO || 'ppbugueno@mercurial.cl';
 // Reclamos de clientes (Circular CMF N° 2131): desde el 03-12-2026 van a contacto@mercurial.cl (reclamos@ se eliminó).
 const MAIL_TO_RECLAMOS = process.env.MAIL_TO_RECLAMOS || 'contacto@mercurial.cl';
+// Avisos de siniestro: casilla propia si se define; si no, la misma de los demás formularios.
+const MAIL_TO_SINIESTROS = process.env.MAIL_TO_SINIESTROS || MAIL_TO;
 const MAIL_DRY_RUN = process.env.MAIL_DRY_RUN === '1';
 const SMTP_USER = process.env.SMTP_USER;
 const SMTP_PASS = process.env.SMTP_PASS;
@@ -357,21 +368,38 @@ const kommo = crearKommo();
 if (!kommo.configurado && !kommo.dryRun) {
     console.warn('[AVISO] KOMMO_SUBDOMINIO/KOMMO_TOKEN no definidas: los leads web van solo por correo.');
 }
+// Los avisos de siniestro son de clientes, no ventas: pueden ir a su propio embudo (KOMMO_PIPELINE_SINIESTROS y, si se
+// quiere, KOMMO_STATUS_SINIESTROS). Sin esas variables entran al embudo de siempre, separados solo por la etiqueta.
+const kommoSiniestros = !process.env.KOMMO_PIPELINE_SINIESTROS ? kommo : require('./kommo.js').crearKommo({
+    ...process.env, KOMMO_PIPELINE_ID: process.env.KOMMO_PIPELINE_SINIESTROS, KOMMO_STATUS_ID: process.env.KOMMO_STATUS_SINIESTROS || ''
+});
 // Etiquetas de Kommo por formulario: «web», el ramo y la fuente de la visita (utm_source o la deducida).
 function etiquetasKommo(b, otroRamo, fuente) {
+    // Siniestro: sin la etiqueta del ramo, para que no aparezca al filtrar las ventas de ese ramo.
+    if (b.tipo === 'siniestro') return ['web', 'siniestro', `siniestro-${SEGUROS_SINIESTRO[b.seguro]}`];
     const ramo = b.tipo === 'auto' ? 'auto'
         : b.tipo === 'carga' || b.tipo === 'certificado' ? 'transporte'
         : otroRamo || b.tipo;
     const sub = b.tipo === 'certificado' ? 'certificado' : b.tipo === 'carga' && typeof b.ref === 'string' ? b.ref : '';
     // Campaña de Meta de desgravamen (lista blanca), como antes en el motor.
     const campana = b.tipo === 'desgravamen' && b.ref === 'DH-META' ? 'dh-meta' : '';
-    return ['web', ramo, sub, campana, fuente].filter(Boolean);
+    // Desgravamen que no cumple los requisitos: el lead se guarda igual, separado con esta etiqueta.
+    const alcance = b.tipo === 'desgravamen' && fueraDeAlcanceDesgravamen(b) ? 'fuera-de-alcance' : '';
+    return ['web', ramo, sub, campana, alcance, fuente].filter(Boolean);
 }
 
 const SEGUROS_CONTACTO = ['Flotas', 'Transporte', 'Incendio', 'Responsabilidad civil', 'Obras', 'Colectivo de salud', 'Condominio', 'Otro'];
 // Ramo de cada seguro del formulario genérico: etiqueta del lead en Kommo (etiquetasKommo).
 const PRODUCTO_RAMO = { Flotas: 'flotas', Transporte: 'transporte', Incendio: 'incendio', 'Responsabilidad civil': 'responsabilidad_civil', Obras: 'obras', 'Colectivo de salud': 'colectivos', Condominio: 'condominio', Otro: 'otro' };
-const TIPOS_CONTACTO = { cotizacion: 'Cotización', consulta: 'Consulta', reclamo: 'Reclamo', desgravamen: 'Desgravamen hipotecario', carga: 'Seguro de carga internacional', certificado: 'Certificado de carga (anuncio)', auto: 'Seguro de auto' };
+const TIPOS_CONTACTO = { cotizacion: 'Cotización', consulta: 'Consulta', reclamo: 'Reclamo', desgravamen: 'Desgravamen hipotecario', carga: 'Seguro de carga internacional', certificado: 'Certificado de carga (anuncio)', auto: 'Seguro de auto', siniestro: 'Aviso de siniestro' };
+// Aviso de siniestro (/siniestros): seguros del formulario → final de la etiqueta en Kommo. Deben calzar con siniestros.html.
+const SEGUROS_SINIESTRO = { 'Vehículo o flota': 'vehiculo', 'Transporte de carga': 'transporte', 'Incendio o daño en un local': 'incendio', 'Responsabilidad civil (daño a terceros)': 'rc', 'Accidentes personales': 'accidentes', 'Otro o no sé': 'otro' };
+// Fecha AAAA-MM-DD que existe y no es posterior a hoy en Chile.
+const fechaPasadaOk = v => {
+    if (typeof v !== 'string' || !/^20\d{2}-\d{2}-\d{2}$/.test(v)) return false;
+    const d = new Date(v + 'T12:00:00Z');
+    return !isNaN(d) && d.toISOString().slice(0, 10) === v && v <= new Date().toLocaleDateString('en-CA', { timeZone: 'America/Santiago' });
+};
 // Patente chilena sin puntos ni guiones: 6 caracteres en autos (ABCD12 o AB1234), 5 en motos.
 const patenteLimpia = v => (typeof v === 'string' ? v.toUpperCase().replace(/[^A-Z0-9]/g, '') : '');
 const patenteOk = v => /^(?=.*\d)[A-Z0-9]{5,6}$/.test(patenteLimpia(v));
@@ -403,14 +431,26 @@ const FUENTES_CARGA = ['Google (búsqueda)', 'Google (respuesta de IA)', 'ChatGP
 // Situación del crédito en el formulario de desgravamen (sin datos de salud).
 const SITUACIONES_CREDITO = ['Compra con crédito hipotecario nuevo', 'Refinanciamiento o portabilidad', 'Cambiar solo el seguro, sin refinanciar', 'Cobrar o reclamar un seguro'];
 const RECHAZOS_DESGRAVAMEN = ['Sí, me lo rechazaron', 'Todavía no lo solicito', 'No, me lo aprobaron'];
-// Banco donde quedará el crédito (en un refinanciamiento puede ser el mismo banco).
+// Banco donde rechazaron el seguro. Pepa, 21-12-2026: es únicamente para desgravámenes hipotecarios rechazados en estos bancos.
 const BANCOS_DESGRAVAMEN = ['Santander', 'Banco de Chile', 'Itaú', 'BancoEstado', 'Banco Internacional', 'Consorcio', 'Otro'];
 // Capital asegurado = monto del crédito (confirmado por Pepa); mínimo UF 2.000 según la ficha. "No lo sé" pasa a revisión humana.
 const CAPITALES_DESGRAVAMEN = ['Menos de UF 2.000', 'Desde UF 2.000', 'No lo sé, necesito orientación'];
-// Casos válidos pero fuera del alcance: no se envían como lead.
-const fueraDeAlcanceDesgravamen = b =>
-    ['Cambiar solo el seguro, sin refinanciar', 'Cobrar o reclamar un seguro'].includes(b.situacion)
-    || b.rechazo !== 'Sí, me lo rechazaron' || b.banco === 'Otro' || b.capital === 'Menos de UF 2.000';
+// Tramo de edad y plazo del crédito, según los rangos de ingreso de la presentación de la compañía (21-12-2026): 18 a 70
+// años con plazo de 10, 15 o 20; hasta 60 con 25; hasta 55 con 30. "Otro plazo" y "No lo sé" pasan a revisión humana.
+const EDADES_DESGRAVAMEN = ['18 a 55 años', '56 a 60 años', '61 a 70 años', '71 años o más'];
+const PLAZOS_DESGRAVAMEN = ['10 años', '15 años', '20 años', '25 años', '30 años', 'Otro plazo', 'No lo sé, necesito orientación'];
+// Casos fuera del alcance: se reciben igual (Kommo con la etiqueta «fuera-de-alcance» y correo), pero no cuentan como
+// Lead en Meta. Devuelve los motivos; vacío = dentro del alcance. Misma regla que el aviso de desgravamen.html.
+const motivosFueraDesgravamen = b => [
+    ['Cambiar solo el seguro, sin refinanciar', 'Cobrar o reclamar un seguro'].includes(b.situacion) && 'no es compra ni refinanciamiento',
+    b.rechazo !== 'Sí, me lo rechazaron' && 'sin rechazo previo',
+    b.banco === 'Otro' && 'banco no indicado',
+    b.capital === 'Menos de UF 2.000' && 'crédito menor a UF 2.000',
+    b.edad === '71 años o más' && 'mayor de 70 años',
+    ((b.edad === '56 a 60 años' && b.plazo_credito === '30 años')
+        || (b.edad === '61 a 70 años' && ['25 años', '30 años'].includes(b.plazo_credito))) && 'plazo mayor al permitido para su edad'
+].filter(Boolean);
+const fueraDeAlcanceDesgravamen = b => motivosFueraDesgravamen(b).length > 0;
 
 // Límite simple por IP para frenar envíos automáticos (5 por 10 minutos).
 const contactoPorIp = new Map();
@@ -552,6 +592,15 @@ function validarContacto(b) {
             if (!anioOk(b.anio)) errors.push('anio');
         } else if (!patenteOk(b.patente)) errors.push('patente');
         if (!correoOk(b.correo)) errors.push('correo');
+    } else if (b.tipo === 'siniestro') {
+        if (!Object.hasOwn(SEGUROS_SINIESTRO, String(b.seguro))) errors.push('seguro');
+        if (!['Sí', 'No'].includes(b.heridos)) errors.push('heridos');
+        if (!txt(b.que_paso, 2000)) errors.push('que_paso');
+        if (!txt(b.lugar, 200)) errors.push('lugar');
+        if (!fechaPasadaOk(b.fecha)) errors.push('fecha');
+        if (!optTxt(b.identificador, 60)) errors.push('identificador');
+        if (!txt(b.nombre, 120)) errors.push('nombre');
+        if (!celOk(b.telefono)) errors.push('telefono');
     } else if (b.tipo === 'desgravamen') {
         if (!txt(b.nombre, 120)) errors.push('nombre');
         if (!celOk(b.telefono)) errors.push('telefono');
@@ -560,6 +609,9 @@ function validarContacto(b) {
         if (!RECHAZOS_DESGRAVAMEN.includes(b.rechazo)) errors.push('rechazo');
         if (!BANCOS_DESGRAVAMEN.includes(b.banco)) errors.push('banco');
         if (!CAPITALES_DESGRAVAMEN.includes(b.capital)) errors.push('capital');
+        // La página los exige. Sin el campo (pestaña abierta desde antes del 21-12-2026) el lead no se pierde.
+        if (b.edad !== undefined && !EDADES_DESGRAVAMEN.includes(b.edad)) errors.push('edad');
+        if (b.plazo_credito !== undefined && !PLAZOS_DESGRAVAMEN.includes(b.plazo_credito)) errors.push('plazo_credito');
     } else {
         if (!txt(b.nombre, 120)) errors.push('nombre');
         if (!correoOk(b.correo)) errors.push('correo');
@@ -632,9 +684,7 @@ async function procesarContacto(req, b, at) {
     if (errors.length) {
         return respuesta(400, { success: false, message: 'Hay datos incompletos o inválidos. Revisa el formulario.', fields: errors });
     }
-    if (b.tipo === 'desgravamen' && fueraDeAlcanceDesgravamen(b)) {
-        return respuesta(422, { success: false, message: 'Esta alternativa es para compras o refinanciamientos con el seguro de desgravamen rechazado, en los bancos indicados y con un crédito desde UF 2.000.' });
-    }
+    const motivosFuera = b.tipo === 'desgravamen' ? motivosFueraDesgravamen(b) : [];
     // El límite por IP va después de validar: un envío con error no gasta el cupo (antes, 5 errores dejaban fuera
     // el 6.º envío válido, y con IP compartida en redes móviles el cupo es de varias personas).
     if (!contactoPermitido(ipCliente(req))) {
@@ -659,6 +709,9 @@ async function procesarContacto(req, b, at) {
         : desdeCotizador || (rama && !polizaAnual) ? `Cotizador de transporte (/cotizar-transporte): ${rama.titulo.toLowerCase()}`
         : polizaAnual ? 'Página de póliza anual de transporte (/seguros/transporte/poliza-anual)'
         : 'Página de carga comex (/seguros/transporte/importaciones-exportaciones)';
+    // Aviso de siniestro: es un cliente con un problema, no un lead. Nunca va a Meta, aunque llegue un meta_event_id.
+    const esSiniestro = b.tipo === 'siniestro';
+    if (esSiniestro) delete b.meta_event_id;
     const limpio = v => (typeof v === 'string' ? v.trim() : '');
     // El asunto lleva texto del visitante: sin saltos de línea ni caracteres de control.
     const enLinea = v => limpio(v).replace(/[\u0000-\u001f\u007f]+/g, ' ').slice(0, 120);
@@ -666,11 +719,13 @@ async function procesarContacto(req, b, at) {
         ? `[Web] Cotización ${preguntas.nombreSeguro(b)} · ${enLinea(b.empresa)}`
         : ter
             ? `[Web] ${rama.titulo} (${ter.etiqueta}) · ${enLinea(b.empresa)}`
+        : esSiniestro
+            ? `[Web] SINIESTRO${b.heridos === 'Sí' ? ' con personas heridas' : ''} · ${b.seguro} · ${enLinea(b.nombre)}`
         : b.tipo === 'carga'
             ? `[Web] ${polizaAnual ? 'Póliza anual de transporte' : 'Seguro de carga'} (${b.operacion}, ${b.embarques} embarques/año) · ${enLinea(b.empresa)}`
         : b.tipo === 'certificado'
             ? `[Web] Certificado de carga – ${b.operacion}, US$${numCl(valorUsd(b.valor_mercaderia))} · ${enLinea(b.empresa)}`
-            : `[Web] ${tipo} · ${enLinea(b.nombre)}`;
+            : `[Web] ${tipo}${motivosFuera.length ? ' (fuera de alcance)' : ''} · ${enLinea(b.nombre)}`;
     const lineas = [
         `Tipo: ${tipo}`,
         b.seguro && `Seguro: ${b.seguro}`,
@@ -684,11 +739,14 @@ async function procesarContacto(req, b, at) {
         b.tipo === 'auto' && (b.auto_nuevo === 'si'
             ? `Auto nuevo 0 km (sin patente): ${autoNuevoTxt(b)}`
             : `Patente: ${patenteLimpia(b.patente)}`),
-        b.banco && `Banco: ${limpio(b.banco)}`,
+        b.banco && `Banco donde lo rechazaron: ${limpio(b.banco)}`,
         b.situacion && `Para qué necesita el seguro: ${b.situacion}`,
         // Referencia fija de la campaña de Meta (lista blanca); cualquier otro valor se ignora.
         b.tipo === 'desgravamen' && b.ref === 'DH-META' && 'Procedencia: anuncio de Meta, formulario V2 (ref: DH-META)',
         b.rechazo && `¿Rechazo previo?: ${b.rechazo}`,
+        b.tipo === 'desgravamen' && `Tramo de edad: ${b.edad || 'no indicado'}`,
+        b.tipo === 'desgravamen' && `Plazo del crédito: ${b.plazo_credito || 'no indicado'}${/^(Otro|No lo sé)/.test(b.plazo_credito || '') ? ' (revisión humana)' : ''}`,
+        motivosFuera.length && `Fuera de alcance: ${motivosFuera.join(', ')}`,
         esCarga && !ter && `Operación: ${b.operacion}`,
         esCarga && `Procedencia: ${procedenciaCarga}`,
         b.tipo === 'certificado' && `Mercadería: ${limpio(b.mercaderia)}`,
@@ -702,6 +760,14 @@ async function procesarContacto(req, b, at) {
         b.tipo === 'carga' && !ter && `Valor típico por embarque: ${b.valor}`,
         b.tipo === 'carga' && !ter && `Cómo asegura hoy: ${b.asegura_hoy}`,
         b.tipo === 'carga' && !ter && b.fuente && `Cómo nos encontró: ${b.fuente}`,
+        ...(esSiniestro ? [
+            `¿Hubo personas heridas?: ${b.heridos}`,
+            `Cuándo: ${b.fecha.split('-').reverse().join('-')}`,
+            `Dónde: ${limpio(b.lugar)}`,
+            `Patente o número de póliza: ${limpio(b.identificador) || 'no lo indicó'}`,
+            `\nQué pasó:\n${limpio(b.que_paso)}`,
+            '\nEs solo un aviso a Mercurial: falta confirmar si el cliente ya denunció a la compañía de seguros.'
+        ] : []),
         b.capital && `Monto del crédito a asegurar: ${b.capital}${b.capital.startsWith('No lo sé') ? ' (revisión humana)' : ''}`,
         b.mensaje && `\nMensaje:\n${limpio(b.mensaje)}`,
         `\nEnviado desde: ${paginaLimpia(b.pagina) || 'mercurial.cl'}`,
@@ -717,7 +783,7 @@ async function procesarContacto(req, b, at) {
         const otroRamo = b.tipo === 'cotizacion' ? (PRODUCTO_RAMO[b.seguro] || 'otro')
             : b.tipo === 'desgravamen' ? 'desgravamen' : b.tipo === 'consulta' ? 'consulta' : '';
         const conKommo = b.tipo !== 'reclamo' && (kommo.configurado || kommo.dryRun);
-        const enKommo = conKommo ? (await kommo.enviar({
+        const enKommo = conKommo ? (await (esSiniestro ? kommoSiniestros : kommo).enviar({
             titulo: asunto.replace(/^\[Web\]\s*/, ''),
             // La salida corta del cotizador de transporte (TRANSPORTE-CONTACTO) no pide nombre: va la empresa.
             nombre: limpio(b.nombre) || limpio(b.empresa),
@@ -741,7 +807,7 @@ async function procesarContacto(req, b, at) {
         if (!enKommo || b.tipo !== 'auto') {
             await mailer.sendMail({
                 from: `"Sitio Mercurial" <${MAIL_FROM}>`,
-                to: b.tipo === 'auto' ? MAIL_TO_AUTO : b.tipo === 'reclamo' ? MAIL_TO_RECLAMOS : MAIL_TO,
+                to: b.tipo === 'auto' ? MAIL_TO_AUTO : b.tipo === 'reclamo' ? MAIL_TO_RECLAMOS : esSiniestro ? MAIL_TO_SINIESTROS : MAIL_TO,
                 replyTo: b.correo ? limpio(b.correo) : undefined,
                 subject: conKommo && !enKommo ? `[RESPALDO: no llegó a Kommo] ${asunto}`
                     : enKommo ? `${asunto} · ya está en Kommo` : asunto,
@@ -749,16 +815,17 @@ async function procesarContacto(req, b, at) {
             });
         }
         // Respaldo también por Telegram. Sin variables no hace nada.
-        if (conKommo && !enKommo) avisarTelegramRespaldo(asunto, lineas, 'Lead web que NO llegó a Kommo');
+        if (conKommo && !enKommo) avisarTelegramRespaldo(asunto, lineas, `${esSiniestro ? 'Aviso de siniestro' : 'Lead web'} que NO llegó a Kommo`);
         // Lead hacia Meta (API de conversiones) para toda cotización y consulta; los reclamos no son leads.
         // - Auto y carga: SIEMPRE, con o sin cookies: el formulario lo avisa bajo el botón y la política de privacidad
         //   lo explica (decisión de Pepa, nov 2026; carga desde el 19-nov).
         // - El resto (cotizaciones de cada ramo, consultas, desgravamen): solo con consentimiento de cookies, que el
         //   navegador indica mandando meta_event_id (sin consentimiento newEventId() no devuelve nada).
+        // - Desgravamen fuera de alcance: nunca (no es una conversión calificada; sitio.js tampoco lo mide).
         // El event_id es el id de envío (el mismo en el píxel y en cada reintento): Meta deduplica.
         const siempreMeta = b.tipo === 'auto' || esCarga;
         const conConsentimiento = metaEventIdValido(b.meta_event_id);
-        if (b.tipo !== 'reclamo' && (siempreMeta || conConsentimiento)) {
+        if (b.tipo !== 'reclamo' && !motivosFuera.length && (siempreMeta || conConsentimiento)) {
             const partes = limpio(b.nombre).split(/\s+/);
             const clic = atribucion.clicMeta(at);
             enviarEventoMeta(req, {
@@ -774,6 +841,7 @@ async function procesarContacto(req, b, at) {
         }
         // Póliza anual terrestre: la página muestra un mensaje distinto si se cotiza en línea o va a suscripción.
         // Las otras ramas del cotizador no se clasifican para el visitante.
+        if (motivosFuera.length) return respuesta(200, { success: true, fuera_de_alcance: true });
         return respuesta(200, polizaAnual ? { success: true, clasificacion: ter.clasificacion } : { success: true });
     } catch (error) {
         // Sin datos personales en el log: solo el tipo y el código del error.

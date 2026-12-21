@@ -94,10 +94,11 @@ test('las opciones del formulario son las que valida el servidor, y están todas
   assert.ok(html.indexOf('/src/js/cotizar-pasos.js') < html.indexOf('/src/js/sitio.js'));
 });
 
-test('la portada ofrece obras y todas las páginas la enlazan en el menú y en el panel móvil', () => {
+test('la portada ofrece obras y todas las páginas la enlazan en el menú, en el panel móvil y en el pie', () => {
   assert.match(leer('index.html'), /<option value="Obras">Obra en construcción<\/option>/);
   for (const f of fs.readdirSync(RAIZ).filter(f => f.endsWith('.html'))) {
     assert.equal((leer(f).match(/<li><a href="\/seguros\/construccion"( aria-current="page")?><svg/g) || []).length, 2, f);
+    assert.match(leer(f).split('</main>')[1], /<li><a href="\/seguros\/construccion"( aria-current="page")?>Obras en construcción<\/a>/, `${f}: pie`);
   }
 });
 

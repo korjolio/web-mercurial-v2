@@ -255,13 +255,13 @@
       // Lead de Meta para toda cotización y consulta (los reclamos no son leads), con el id de envío como event_id
       // en el navegador y en el servidor. Sin consentimiento de cookies newEventId() no devuelve nada: no hay píxel y
       // el servidor solo manda el Lead de auto y carga (como antes, avisado en esos formularios).
-      const midoMeta = datos.tipo !== 'reclamo';
+      const midoMeta = datos.tipo !== 'reclamo' && datos.tipo !== 'siniestro';
       const idMeta = midoMeta && window.mercurialMeta && window.mercurialMeta.newEventId() ? datos.envio_id : undefined;
       if (idMeta) datos.meta_event_id = idMeta;
       enviar.disabled = true; textoSuave(etiqueta, 'Enviando…');
       if (estado) estado.textContent = 'Enviando.';
 
-      let ok = false, mensaje = '', camposServidor = [];
+      let ok = false, mensaje = '', camposServidor = [], fueraDeAlcance = false;
       // Tope de 15 s: si la red se queda colgada, el botón vuelve y se ofrece WhatsApp.
       const corte = new AbortController();
       const reloj = setTimeout(() => corte.abort(), 15000);
@@ -269,6 +269,7 @@
         const r = await fetch('/api/contacto', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(datos), signal: corte.signal });
         const j = await r.json().catch(() => ({}));
         ok = r.ok && j.success; mensaje = j.message || ''; camposServidor = Array.isArray(j.fields) ? j.fields : [];
+        fueraDeAlcance = j.fuera_de_alcance === true;
       } catch (err) {
         mensaje = err.name === 'AbortError' ? 'No pudimos confirmar el envío.' : '';
       } finally { clearTimeout(reloj); }
@@ -303,16 +304,17 @@
       // Desgravamen se mide solo como "personas": el tipo de caso sugiere datos de salud y no va a la analítica.
       const tipoMedido = datos.tipo === 'desgravamen' ? 'personas' : datos.tipo;
       // GTM dispara la conversión de Google Ads y el form_submission de GA4 con todo `formulario_enviado`: un reclamo
-      // no es un lead, así que empuja su propio evento (no dispara nada). form_type, insurance_type, submission_method,
+      // no es un lead, así que empuja su propio evento (no dispara nada). Igual un desgravamen fuera de alcance: se
+      // recibe, pero no es una conversión calificada (ni Google Ads ni Meta). form_type, insurance_type, submission_method,
       // has_company y has_message son los parámetros que lee la etiqueta de GA4; form_tipo y form_seguro se mantienen.
       window.dataLayer.push({
-        event: datos.tipo === 'reclamo' ? 'reclamo_enviado' : 'formulario_enviado',
+        event: datos.tipo === 'siniestro' ? 'siniestro_enviado' : datos.tipo === 'reclamo' ? 'reclamo_enviado' : fueraDeAlcance ? 'fuera_de_alcance_enviado' : 'formulario_enviado',
         form_tipo: tipoMedido, form_seguro: datos.seguro || '',
         form_type: tipoMedido,
         insurance_type: datos.tipo === 'desgravamen' ? 'personas' : (datos.seguro || datos.ref || datos.tipo),
         submission_method: 'formulario', has_company: !!(datos.empresa || '').trim(), has_message: !!(datos.mensaje || '').trim()
       });
-      if (idMeta) window.mercurialMeta.trackBrowser('Lead', { content_name: nombreLeadMeta(datos) }, idMeta);
+      if (idMeta && !fueraDeAlcance) window.mercurialMeta.trackBrowser('Lead', { content_name: nombreLeadMeta(datos) }, idMeta);
       // ChatGPT Ads (lead_created): los mismos envíos que el Lead de Meta, menos desgravamen (datos de salud).
       // Solo con consentimiento (openai.js lo verifica) y con el id de envío como event_id.
       if (midoMeta && datos.tipo !== 'desgravamen' && window.mercurialOpenAI) window.mercurialOpenAI.lead(datos.envio_id);

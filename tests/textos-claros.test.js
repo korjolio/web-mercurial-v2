@@ -12,8 +12,7 @@ const texto = h => h.replace(/<\/p><p>/g, ' ').replace(/<[^>]+>/g, '').replace(/
 
 test('ninguna página promete un plazo de respuesta', () => {
   const PLAZOS = [/\d+ a \d+ horas/i, /respondemos en/i, /respuesta rápida/i, /WhatsApp en un minuto/i, /respondemos de inmediato/i, /en horario hábil/i, /lo antes posible/i, /apenas recibimos tus datos/i];
-  // desgravamen.html se corrige aparte: sacar esta excepción cuando deje de decir «lo antes posible».
-  for (const f of paginas.filter(f => f !== 'desgravamen.html')) {
+  for (const f of paginas) {
     for (const re of PLAZOS) assert.ok(!re.test(leer(f)), `${f} contiene ${re}`);
   }
 });

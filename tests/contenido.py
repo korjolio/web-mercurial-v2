@@ -54,6 +54,7 @@ PAGINAS = [
     ('/seguros/construccion', 'obras', 1, 'pasos', False),
     ('/seguros/responsabilidad-civil', 'responsabilidad-civil', 1, 'pasos', False),
     ('/seguros/colectivos-de-salud', 'colectivos-salud', 1, 'pasos', False),
+    ('/seguros/accidentes-personales', 'accidentes-personales', 1, 'pasos', False),
     ('/seguro-auto', 'seguro-auto', 1, 'auto', False),
     ('/desgravamen-rechazado', 'desgravamen', 1, 'desgravamen', False),
     ('/cotizar-incendio', 'cotizar-incendio', 1, 'pyme', True),
@@ -167,6 +168,8 @@ def llenar(page, tipo):
         elegir(page, f'{f} [name=rechazo]', 'Sí, me lo rechazaron')
         elegir(page, f'{f} [name=capital]', 'Desde UF 2.000')
         elegir(page, f'{f} [name=banco]', 'Santander')
+        elegir(page, f'{f} [name=edad]', '18 a 55 años')
+        elegir(page, f'{f} [name=plazo_credito]', '20 años')
         page.fill(f'{f} [name=nombre]', NOMBRE)
         page.fill(f'{f} [name=telefono]', TEL)
         page.fill(f'{f} [name=correo]', CORREO)

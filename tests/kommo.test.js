@@ -172,6 +172,9 @@ test('campos por formulario: auto, desgravamen, genérico, consulta y certificad
   assert.deepEqual(mandados(camposContacto({ tipo: 'desgravamen', situacion: 'Refinanciamiento o portabilidad', rechazo: 'Sí, me lo rechazaron', banco: 'Itaú', capital: 'Desde UF 2.000' },
     { ramo: 'desgravamen', fueraDeAlcance: false })),
   { ramo: RAMO('Desgravamen'), motivo: 'Refinanciamiento o portabilidad', rechazo_previo: 'Sí, me lo rechazaron', banco: 'Itaú', monto: 'Desde UF 2.000' });
+  // Edad y plazo (PR 28) llegan a su campo, y el caso fuera de alcance marca la casilla.
+  const conEdad = mandados(camposContacto({ tipo: 'desgravamen', edad: '61 a 70 años', plazo_credito: '30 años' }, { ramo: 'desgravamen', fueraDeAlcance: true }));
+  assert.deepEqual(conEdad, { ramo: RAMO('Desgravamen'), edad: '61 a 70 años', plazo_credito: '30 años', fuera_de_alcance: true });
   // Claves que el servidor todavía no valida: no se mandan aunque vengan.
   assert.deepEqual(mandados(camposContacto({ tipo: 'cotizacion', seguro: 'Otro', motivo: 'x', actividad: 'y' }, { ramo: 'otro' })), { ramo: RAMO('Otro') });
   assert.deepEqual(mandados(camposContacto({ tipo: 'consulta' }, { ramo: 'consulta' })), { motivo: 'Consulta' });
@@ -324,6 +327,10 @@ test('esRepetido: otra patente, ruta o RUT es otra cotización; transporte solo 
   assert.equal(rep({ ramo: 'Incendio', direccion: 'Uno 1' }, { ramo: 'Incendio', direccion: 'Dos 2' }), false);
   // Corregir una respuesta que no identifica lo asegurado sigue siendo el mismo envío.
   assert.equal(rep({ ramo: 'Desgravamen', banco: 'Itaú' }, { ramo: 'Desgravamen', banco: 'Santander' }), true);
+  // Si cambia si califica, es otro lead: quien ahora califica no puede quedar dentro de uno «fuera de alcance».
+  assert.equal(rep({ ramo: 'Desgravamen', fuera_de_alcance: false }, { ramo: 'Desgravamen', fuera_de_alcance: true }), false);
+  assert.equal(rep({ ramo: 'Desgravamen', fuera_de_alcance: true }, { ramo: 'Desgravamen' }), false);
+  assert.equal(rep({ ramo: 'Desgravamen', fuera_de_alcance: true }, { ramo: 'Desgravamen', fuera_de_alcance: true }), true);
   const hoy = { created_at: AHORA_S - 3600 };
   assert.equal(rep({ ramo: 'Transporte', origen: 'Chile' }, { ramo: 'Transporte', origen: 'Chile' }), false);
   assert.equal(rep({ ramo: 'Transporte', origen: 'Chile' }, { ramo: 'Transporte', origen: 'Chile' }, hoy), true);
@@ -333,6 +340,30 @@ test('esRepetido: otra patente, ruta o RUT es otra cotización; transporte solo 
   assert.equal(rep({ ramo: 'Transporte', fecha_inicio: '2027-01-12' }, { ramo: 'Transporte', fecha_inicio: dia(3) }, hoy), false);
   assert.equal(rep({ ramo: 'Otro' }, { ramo: 'Otro' }), false);
   assert.equal(rep({ motivo: 'Consulta' }, { ramo: 'Auto' }), false);
+});
+
+test('siniestro: nunca se junta con una venta ni con otro siniestro, y va colgado del mismo contacto', async () => {
+  const tags = (...n) => ({ _embedded: { tags: n.map(name => ({ name })) } });
+  const aviso = leadFalso({ titulo: 'SINIESTRO · Vehículo o flota · Cliente Prueba', empresa: '', etiquetas: ['web', 'siniestro', 'siniestro-vehiculo'], campos: { ramo: undefined } });
+  const venta = leadFalso({ empresa: '', campos: { ramo: RAMOS.flotas } });
+  const siniestroAbierto = leadKommo({ name: 'SINIESTRO · Vehículo o flota · Cliente Prueba', ...tags('web', 'siniestro') });
+  const casos = [
+    [aviso, leadKommo(tags('web', 'flotas'))], // el cliente tiene una venta abierta
+    [{ ...aviso, campos: { ramo: RAMOS.flotas } }, leadKommo(tags('web', 'flotas'))], // aunque un día el aviso lleve Ramo
+    [aviso, siniestroAbierto], // segundo siniestro del mismo cliente
+    [venta, leadKommo({ name: siniestroAbierto.name })], // sin etiquetas en la respuesta: se reconoce por el título
+    [venta, siniestroAbierto] // cotiza con un siniestro abierto al que le pusieron el Ramo a mano
+  ];
+  for (const [envio, abierto] of casos) {
+    const { r, rutas, cuerpos } = await probar({ leads: [abierto] }, envio);
+    assert.deepEqual(r, { enviado: true, leadId: 778, status: 200 });
+    assert.deepEqual(rutas, ['POST /leads', 'POST /leads/notes']);
+    assert.deepEqual(cuerpos[0][0]._embedded.contacts, [{ id: 50, is_main: true }]);
+    assert.deepEqual(cuerpos[0][0]._embedded.tags.map(t => t.name), envio.etiquetas.map(etiqueta));
+    assert.equal(cuerpos[1][0].entity_id, 778);
+  }
+  // Sin la etiqueta, la misma venta sí se junta: la prueba de arriba mide la regla y no otra diferencia.
+  assert.equal((await probar({ leads: [leadKommo(tags('web', 'flotas'))] }, venta)).r.repetido, true);
 });
 
 test('cotizador de transporte: el mismo embarque enviado dos veces el mismo día se junta; otro embarque es otro lead', () => {
