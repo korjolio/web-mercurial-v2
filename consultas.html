@@ -53,6 +53,10 @@
   <link rel="stylesheet" href="/src/css/sitio.css?v=20261215">
   <style>
     .consultas .lado li a { color: var(--azul-h); text-decoration: underline; text-underline-offset: 3px; }
+    .a-siniestro { display: flex; align-items: center; gap: 14px; min-height: 64px; margin-bottom: 24px; padding: 14px 20px; border-radius: 14px; background: var(--navy); color: #fff; font-size: 17px; }
+    .a-siniestro span { flex: 1; }
+    .a-siniestro b { font-weight: 600; }
+    .a-siniestro:hover { background: var(--navy-2); }
   </style>
   <!-- Atribución de leads (UTM, clics de anuncios, referencia; ver src/js/atribucion.js): antes de sitio.js -->
   <script src="/src/js/atribucion.js?v=2"></script>
@@ -92,7 +96,7 @@
 
   <div class="util mc-marco"><div class="wrap">
     <span class="util-txt">Corredora de seguros inscrita en la CMF · <a href="https://www.cmfchile.cl" target="_blank" rel="noopener">Registro N° 8929</a></span>
-    <div class="der"><a href="/consultas-y-reclamos" aria-current="page">Consultas y reclamos</a><a href="https://wa.me/56934364934?text=Hola%20Mercurial%2C%20tengo%20una%20consulta." target="_blank" rel="noopener">WhatsApp +56 9 3436 4934</a></div>
+    <div class="der"><a href="/siniestros">Siniestros</a><a href="/consultas-y-reclamos" aria-current="page">Consultas y reclamos</a><a href="https://wa.me/56934364934?text=Hola%20Mercurial%2C%20tengo%20una%20consulta." target="_blank" rel="noopener">WhatsApp +56 9 3436 4934</a></div>
   </div></div>
 
   <header class="nav mc-marco" id="nav"><div class="wrap">
@@ -144,6 +148,7 @@
       <p class="sub" id="pm-mer">Mercurial</p>
       <ul aria-labelledby="pm-mer">
         <li><a href="/quienes-somos"><svg class="ico" aria-hidden="true"><use href="#escudo"/></svg>Quiénes somos</a></li>
+        <li><a href="/siniestros"><svg class="ico" aria-hidden="true"><use href="#alerta"/></svg>Tuve un siniestro</a></li>
         <li><a href="/consultas-y-reclamos" aria-current="page"><svg class="ico" aria-hidden="true"><use href="#mensaje"/></svg>Consultas y reclamos</a></li>
       </ul>
     </nav>
@@ -151,6 +156,7 @@
 
   <main id="contenido" tabindex="-1">
     <section class="sec" id="consultas"><div class="wrap">
+      <a class="a-siniestro" href="/siniestros"><svg class="ico" aria-hidden="true"><use href="#alerta"/></svg><span><b>¿Tuviste un siniestro?</b> Mira qué hacer ahora y déjanos el aviso</span><svg class="ico" aria-hidden="true"><use href="#der"/></svg></a>
       <div class="consultas">
         <div class="lado">
           <h1 class="grande">Consultas <b>y reclamos</b></h1>
