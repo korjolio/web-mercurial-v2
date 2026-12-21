@@ -25,12 +25,11 @@ PAGINAS = {
     'seguro-flotas.html': ('/seguros/flotas', '#cotizar', 'Hola Mercurial, quiero cotizar un seguro para la flota de mi empresa.', True),
     'seguro-transporte.html': ('/seguros/transporte', '#cotizar', 'Hola Mercurial, quiero cotizar un seguro de transporte de carga.', True),
     'seguro-carga-comex.html': ('/seguros/transporte/importaciones-exportaciones', '#contacto', 'Hola Mercurial, quiero cotizar un seguro de carga para importación o exportación.', True),
-    'seguro-carga-certificado.html': ('/seguros/transporte/certificado', '#formulario', 'Hola Mercurial, quiero cotizar el seguro de carga de un embarque.', False),
     'seguro-transporte-poliza-anual.html': ('/seguros/transporte/poliza-anual', '#contacto', 'Hola Mercurial, quiero cotizar una póliza anual de transporte.', True),
     'seguro-incendio.html': ('/seguros/incendio', '#cotizar', 'Hola Mercurial, quiero cotizar un seguro de incendio.', True),
     'seguro-colectivos-salud.html': ('/seguros/colectivos-de-salud', '#cotizar', 'Hola Mercurial, quiero cotizar un seguro colectivo de salud.', True),
     'seguro-auto.html': ('/seguro-auto', '#cotizar', 'Hola Mercurial, quiero cotizar mi seguro de auto.', True),
-    'preguntas-frecuentes-transporte.html': ('/seguros/transporte/preguntas-frecuentes', '/seguros/transporte/certificado#formulario', 'Hola Mercurial, tengo una pregunta sobre el seguro de transporte.', True),
+    'preguntas-frecuentes-transporte.html': ('/seguros/transporte/preguntas-frecuentes', '/cotizar-transporte', 'Hola Mercurial, tengo una pregunta sobre el seguro de transporte.', True),
     'preguntas-frecuentes-auto.html': ('/seguro-auto/preguntas-frecuentes', '/seguro-auto#cotizar', 'Hola Mercurial, tengo una pregunta sobre el seguro de auto.', True),
     'desgravamen.html': ('/desgravamen-rechazado', '#evaluacion', 'Hola Mercurial, quiero ayuda con mi seguro de desgravamen.', True),
     'cotizar-pyme.html': ('/cotizar-pyme', '#pymeForm', 'Hola Mercurial, quiero cotizar un seguro para mi pyme.', True),
@@ -41,14 +40,13 @@ PAGINAS = {
     '404.html': (None, None, 'Hola Mercurial, quiero hablar con un ejecutivo.', True),
 }
 
-# Menú Seguros. Transporte agrupa sus tres páginas (la de certificado es la landing del anuncio, pero es la única
-# donde se cotiza un embarque suelto, también nacional, así que entra como subítem).
+# Menú Seguros. Transporte agrupa sus dos páginas y el cotizador, único formulario de carga desde el 21-12-2026.
 EMPRESAS = [
     ('/seguros/flotas', 'camion', 'Flotas', 'Camiones, camionetas y autos de la empresa', []),
     ('/seguros/transporte', 'caja', 'Transporte', 'Carga por ruta, puerto o importada', [
         ('/seguros/transporte/importaciones-exportaciones', 'Importaciones y exportaciones'),
-        ('/seguros/transporte/certificado', 'Certificado por embarque'),
         ('/seguros/transporte/poliza-anual', 'Póliza anual'),
+        ('/cotizar-transporte', 'Cotizar seguro de transporte'),
     ]),
     ('/seguros/incendio', 'llama', 'Incendio', 'Locales, oficinas, bodegas y plantas', []),
     ('/seguros/colectivos-de-salud', 'salud', 'Colectivos de salud', 'Complemento a la Isapre o Fonasa', []),

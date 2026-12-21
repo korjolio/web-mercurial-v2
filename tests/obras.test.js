@@ -96,8 +96,7 @@ test('las opciones del formulario son las que valida el servidor, y están todas
 
 test('la portada ofrece obras y todas las páginas la enlazan en el menú y en el panel móvil', () => {
   assert.match(leer('index.html'), /<option value="Obras">Obra en construcción<\/option>/);
-  // El certificado queda fuera: el PR 29 lo retira y su ruta pasa al cotizador de transporte.
-  for (const f of fs.readdirSync(RAIZ).filter(f => f.endsWith('.html') && f !== 'seguro-carga-certificado.html')) {
+  for (const f of fs.readdirSync(RAIZ).filter(f => f.endsWith('.html'))) {
     assert.equal((leer(f).match(/<li><a href="\/seguros\/construccion"( aria-current="page")?><svg/g) || []).length, 2, f);
   }
 });
