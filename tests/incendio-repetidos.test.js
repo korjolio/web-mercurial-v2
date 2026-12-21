@@ -13,14 +13,26 @@ const NOMBRES = Object.values(CAMPOS);
 const FIELDS = NOMBRES.map((c, i) => ({ id: 100 + i, name: c.nombre, type: c.tipo, ...(c.opciones ? { enums: c.opciones.map((value, j) => ({ id: 1000 + j, value })) } : {}) }));
 const idDe = clave => 100 + Object.keys(CAMPOS).indexOf(clave);
 
-let leads, contactos, notas, sig = 500, caido = false;
-const vaciar = () => { leads = []; contactos = []; notas = []; caido = false; };
+let leads, contactos, empresas, notas, sig = 500, caido = false;
+const vaciar = () => { leads = []; contactos = []; empresas = []; notas = []; caido = false; };
 function kommoFalso(metodo, url, cuerpo) {
   if (caido) return [500, {}];
   if (url.startsWith('/leads/custom_fields')) return [200, { _embedded: { custom_fields: FIELDS } }];
-  if (url.startsWith('/contacts?')) return contactos.length ? [200, { _embedded: { contacts: contactos.map(c => ({ ...c, _embedded: { leads: leads.filter(l => l.contacto === c.id).map(l => ({ id: l.id })) } })) } }] : [204, {}];
+  if (url.startsWith('/contacts?')) return contactos.length ? [200, { _embedded: { contacts: contactos.map(({ companies, ...c }) => ({ ...c, _embedded: { companies, leads: leads.filter(l => l.contacto === c.id).map(l => ({ id: l.id })) } })) } }] : [204, {}];
   if (metodo === 'GET' && url.startsWith('/leads?')) return [200, { _embedded: { leads: structuredClone(leads) } }];
   if (url === '/leads/notes') { notas.push({ lead: cuerpo[0].entity_id, texto: cuerpo[0].params.text }); return [200, {}]; }
+  if (url === '/companies') { empresas.push({ id: ++sig, name: cuerpo[0].name }); return [200, { _embedded: { companies: [{ id: sig }] } }]; }
+  if (url.endsWith('/link')) {
+    const c = contactos.find(x => url === `/contacts/${x.id}/link`);
+    if (c) c.companies.push({ id: cuerpo[0].to_entity_id });
+    return [200, {}];
+  }
+  if (metodo === 'PATCH' && url.startsWith('/contacts/')) {
+    const c = contactos.find(x => url === `/contacts/${x.id}`);
+    if (cuerpo.name) c.name = cuerpo.name;
+    c.custom_fields_values.push(...(cuerpo.custom_fields_values || []));
+    return [200, {}];
+  }
   if (metodo === 'PATCH') {
     const l = leads.find(x => url === `/leads/${x.id}`);
     for (const f of cuerpo.custom_fields_values || []) l.custom_fields_values = l.custom_fields_values.filter(x => x.field_id !== f.field_id).concat(f);
@@ -29,7 +41,7 @@ function kommoFalso(metodo, url, cuerpo) {
   }
   const [l] = cuerpo, c = l._embedded.contacts[0];
   let contacto = c.id;
-  if (!contacto) { contacto = ++sig; contactos.push({ id: contacto, custom_fields_values: c.custom_fields_values }); }
+  if (!contacto) { contacto = ++sig; contactos.push({ id: contacto, name: c.name, custom_fields_values: c.custom_fields_values, companies: (l._embedded.companies || []).map(() => ({ id: ++sig })) }); }
   leads.push({ id: ++sig, name: l.name, status_id: 1, created_at: Date.now() / 1000, contacto, custom_fields_values: l.custom_fields_values || [], tags: l._embedded.tags.map(t => t.name) });
   return [200, [{ id: sig }]];
 }
@@ -152,4 +164,26 @@ test('si el paso 2 no llega a Kommo, el último decide: segunda propiedad con le
   caido = false;
   await v.final(local('Avenida Dos 200'), 2000);
   assert.deepEqual(leads.map(l => valor(l, 'direccion')), ['Calle Uno 100', 'Avenida Dos 200']);
+});
+
+test('cliente que ya escribió por WhatsApp sin nombre: el paso 1 completa su contacto, una sola vez, y los 4 pasos siguen en un lead', async () => {
+  contactos.push({ id: 50, name: '', custom_fields_values: [{ field_code: 'PHONE', values: [{ value: '+56912345678' }] }], companies: [] });
+  const v = visita();
+  await v.paso(1);
+  const [c] = contactos;
+  assert.equal(c.name, 'Cliente Prueba');
+  assert.equal(c.custom_fields_values.find(f => f.field_code === 'EMAIL').values[0].value, 'prueba@example.com');
+  assert.deepEqual(empresas.map(e => e.name), ['Prueba SpA']);
+  assert.deepEqual(c.companies, [{ id: empresas[0].id }]);
+  const antes = structuredClone(c);
+  await v.paso(2, local('Calle Uno 100'));
+  await v.paso(3, montos(1000));
+  await v.final(local('Calle Uno 100'), 1000);
+  // Otra propiedad, con otro nombre y correo: lead nuevo y el contacto queda como estaba.
+  P1.contact.name = 'Otro Nombre';
+  try { await visita().completo(local('Avenida Dos 200'), 2000); } finally { P1.contact.name = 'Cliente Prueba'; }
+  assert.equal(leads.length, 2);
+  assert.equal(contactos.length, 1);
+  assert.equal(empresas.length, 1);
+  assert.deepEqual(contactos[0], antes);
 });
