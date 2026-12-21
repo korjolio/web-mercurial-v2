@@ -1,0 +1,34 @@
+/* Formulario de incendio por pasos (/seguros/incendio, 21-12-2026). Usa los pasos y las listas de cotizar-transporte.css
+   y los campos de sitio.css; aquí va solo lo propio. */
+.inc { position: relative; z-index: 2; margin-top: -48px; scroll-margin-top: 88px; }
+.inc .wrap { max-width: 884px; }
+.inc .tarjeta-form { background: #fff; }
+.inc-tit { margin-bottom: 18px; font-size: clamp(20px, 2.4vw, 26px); font-weight: 600; letter-spacing: -.01em; color: var(--navy); }
+.inc-recibido { display: flex; gap: 10px; margin: 0 0 16px; padding: 12px 14px; border-radius: 12px; background: var(--celeste); border: 1px solid var(--azul-claro); font-size: 15px; color: var(--tx2); }
+.inc-recibido[hidden] { display: none; }
+.inc-recibido b { color: var(--navy); font-weight: 600; }
+.inc-recibido .ico { flex: none; width: 22px; height: 22px; color: #1f7a4d; }
+.inc .dos { align-items: start; }
+.inc-tres { align-items: start; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+/* Comuna y actividad: una sola elección, así que la lista del buscador va sin casillas */
+.inc-combo { position: relative; }
+.inc-combo .bs-lista [role="option"]::before { content: none; }
+.inc-combo .bs-lista [role="option"] { display: block; }
+.inc-combo .bs-lista small { display: block; font-size: 13px; color: var(--tx2); }
+.inc-combo .inc-otra { color: var(--azul-h); font-weight: 600; border-top: 1px solid var(--borde); border-radius: 0 0 8px 8px; }
+.inc-combo .inc-vacio { padding: 10px; font-size: 15px; color: var(--tx2); }
+
+/* Casillas con textos largos: una por fila en el celular, dos columnas en pantallas anchas */
+.inc-lista { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.campo label.inc-chk { display: flex; align-items: flex-start; gap: 10px; min-height: 44px; margin: 0; padding: 11px 12px; border: 1.5px solid var(--borde-campo); border-radius: 10px; background: #fff; font-weight: 400; font-size: 15px; line-height: 1.35; cursor: pointer; }
+.inc-chk input { flex: none; width: 18px; height: 18px; margin: 1px 0 0; accent-color: var(--azul-b); }
+.campo label.inc-chk:hover { border-color: var(--tx2); }
+.campo label.inc-chk:has(input:checked) { border-color: var(--azul-b); background: var(--celeste); }
+.campo label.inc-chk:has(input:focus-visible) { outline: 3px solid var(--azul-h); outline-offset: 2px; }
+.t-input-wrap.is-error label.inc-chk { border-color: var(--error); }
+
+@media (max-width: 700px) {
+  .inc { margin-top: -28px; }
+  .inc-lista, .inc-tres { grid-template-columns: minmax(0, 1fr); }
+}

@@ -142,14 +142,17 @@ function camposContacto(b, { ramo, ter, rut, comuna, vehiculo, fueraDeAlcance } 
     return c;
 }
 
-/** Campos de /cotizar-incendio (cuerpo ya validado). El monto es la suma de lo asegurado en incendio, en UF. */
+/**
+ * Campos del formulario de incendio (incendio.js), completos o de un solo paso: lo que no viene no se manda y no borra lo
+ * que ya está en el lead. El monto es la suma de lo asegurado en incendio, en UF.
+ */
 function camposPyme({ holder = {}, location = {}, building = {}, amounts = {} }) {
     const total = ['building', 'contents', 'goods', 'electronics', 'machinery'].reduce((s, k) => s + (Number(amounts[k]) || 0), 0);
     return {
         ramo: RAMOS.incendio, rut: holder.rut, comuna: location.comuna, direccion: unir([location.address, location.unit]),
         actividad: building.activityOther || building.activity,
-        construccion: unir([`Muros ${building.wallMaterial}`, `techo ${building.roofMaterial}`, building.buildingAge, `${building.floors} piso(s)`]),
-        monto: total ? `UF ${numCl(total)}` : '', monto_rc: Number(amounts.liability) ? `UF ${numCl(amounts.liability)}` : '',
+        construccion: building.wallMaterial && unir([`Muros ${building.wallMaterial}`, `techo ${building.roofMaterial}`, building.buildingAge === 'No sé' ? 'antigüedad No sé' : building.buildingAge, `${building.floors} piso(s)`]),
+        monto: total ? `UF ${numCl(total)}` : amounts.unknown ? 'No sé' : '', monto_rc: Number(amounts.liability) ? `UF ${numCl(amounts.liability)}` : '',
         trabajadores: amounts.workers
     };
 }
@@ -249,12 +252,12 @@ function crearKommo(env = process.env, { log = console.log, logError = console.e
     const configurado = Boolean(subOk && token);
     const base = baseFalsa || baseKommo(env);
 
-    async function llamar(ruta, cuerpo, plazo = plazoMs) {
+    async function llamar(ruta, cuerpo, plazo = plazoMs, metodo = cuerpo ? 'POST' : 'GET') {
         const control = new AbortController();
         const reloj = setTimeout(() => control.abort(), plazo);
         try {
             const r = await fetch(base + ruta, {
-                method: cuerpo ? 'POST' : 'GET',
+                method: metodo,
                 headers: { Authorization: `Bearer ${token}`, ...(cuerpo ? { 'Content-Type': 'application/json' } : {}) },
                 body: cuerpo ? JSON.stringify(cuerpo) : undefined,
                 signal: control.signal
@@ -326,7 +329,40 @@ function crearKommo(env = process.env, { log = console.log, logError = console.e
         }
     }
 
-    return { configurado, dryRun, enviar };
+    // Completa un lead que ya existe (formularios que guardan el contacto en el primer paso): campos propios y etiquetas
+    // (PATCH /api/v4/leads/{id}, https://developers.kommo.com/reference/updating-single-lead) más una nota con el resumen.
+    // cambios: { campos: {clave: valor}, etiquetas: [..], nota }. No toca el nombre, la etapa ni el contacto. Nunca lanza.
+    // `enviado` es verdadero si la nota quedó, porque lleva todo; `perdido`, si Kommo rechazó las dos llamadas (no lo encuentra).
+    async function actualizar(leadId, { campos, etiquetas = [], nota } = {}) {
+        if (dryRun) {
+            log(`[Kommo] DRY RUN, no se llama a Kommo. Se completaría el lead ${leadId}:\n` + JSON.stringify({ campos, etiquetas, nota }, null, 2));
+            return { enviado: true, dryRun: true };
+        }
+        if (!configurado || !Number.isInteger(leadId)) return { enviado: false, status: 'sin-configurar' };
+        const rechazo = r => r.status === 400 || r.status === 404 || r.status === 422;
+        try {
+            const pedidos = Object.entries(campos || {}).some(([k, v]) => CAMPOS[k] && !vacio(v));
+            const { valores } = armarCampos(campos, pedidos ? await camposExistentes() : []);
+            const tags = [...new Set(etiquetas.map(etiqueta).filter(Boolean))].map(name => ({ name }));
+            const conTags = tags.length ? { tags_to_add: tags } : {};
+            let p = { ok: true };
+            if (valores.length || tags.length) {
+                p = await llamar(`/leads/${leadId}`, { ...(valores.length ? { custom_fields_values: valores } : {}), ...conTags }, plazoMs, 'PATCH');
+                if (valores.length && tags.length && rechazo(p)) p = await llamar(`/leads/${leadId}`, conTags, plazoMs, 'PATCH');
+                if (!p.ok) logError(`[Kommo] Lead ${leadId}: no se pudieron completar los campos: ${p.status}`);
+            }
+            const n = await llamar('/leads/notes', [{ entity_id: leadId, note_type: 'common', params: { text: texto(nota, 8000) } }]);
+            if (!n.ok) logError(`[Kommo] Lead ${leadId}: la nota falló: ${n.status}`);
+            else log(`[Kommo] Lead ${leadId} completado`);
+            return { enviado: n.ok, status: n.status, perdido: rechazo(n) && (!p.status || rechazo(p)) };
+        } catch (e) {
+            const status = e.name === 'AbortError' ? 'timeout' : (e.cause && e.cause.code) || 'error-red';
+            logError(`[Kommo] No se pudo completar el lead ${leadId}: ${status}`);
+            return { enviado: false, status };
+        }
+    }
+
+    return { configurado, dryRun, enviar, actualizar };
 }
 
 module.exports = { crearKommo, armar, armarCampos, camposContacto, camposPyme, CAMPOS, RAMOS, CLAVES_FORMULARIO, baseKommo, telefonoE164, etiqueta, idLead, PLAZO_MS };

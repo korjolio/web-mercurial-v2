@@ -73,7 +73,7 @@ test('Kommo caído (500): correo de respaldo a contacto@ y 200 para el visitante
   const r = await enviar(lead());
   assert.equal(r.status, 200);
   assert.equal(r.body.success, true);
-  assert.ok(await esperarLog('[RESPALDO: no llegó a Kommo] [Web] Cotización Seguro Pyme · Prueba SpA'), log);
+  assert.ok(await esperarLog('[RESPALDO: no llegó a Kommo] [Web] Cotización Incendio · Prueba SpA'), log);
   assert.ok(log.includes('→ contacto@mercurial.cl'));
 });
 

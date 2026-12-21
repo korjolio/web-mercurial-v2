@@ -25,7 +25,7 @@ app.use((err, req, res, next) => {
 // Bloquear acceso público a archivos internos del servidor antes de servir estáticos.
 // express.static(__dirname) sirve TODO el directorio por defecto (incluído él mismo), así
 // que cualquier archivo que no sea un asset público debe listarse acá explícitamente.
-const BLOCKED_STATIC_FILES = new Set(['server.js', 'package.json', 'package-lock.json', 'claude.md', 'product.md', 'skills-lock.json', 'atribucion.js', 'transporte-terrestre.js', 'transporte-cotizar.js', 'kommo.js']);
+const BLOCKED_STATIC_FILES = new Set(['server.js', 'package.json', 'package-lock.json', 'claude.md', 'product.md', 'skills-lock.json', 'atribucion.js', 'transporte-terrestre.js', 'transporte-cotizar.js', 'kommo.js', 'incendio.js']);
 app.use((req, res, next) => {
     let requestedPath;
     try {
@@ -95,10 +95,7 @@ const RUTA_LIMPIA = {
     'terminos.html': '/terminos',
     'seguro-auto.html': '/seguro-auto',
     'seguro-responsabilidad-civil.html': '/seguros/responsabilidad-civil',
-    'cotizar-incendio.html': '/cotizar-incendio',
     'cotizar-transporte.html': '/cotizar-transporte',
-    // Formulario pyme renombrado a incendio el 15-12-2026: el .html viejo va directo a la ruta nueva.
-    'cotizar-pyme.html': '/cotizar-incendio',
 };
 app.use((req, res, next) => {
     if (req.method !== 'GET' && req.method !== 'HEAD') return next();
@@ -184,11 +181,9 @@ app.get('/seguro-auto', (req, res) => res.sendFile('seguro-auto.html', { root: _
 // Los links viejos (anuncios, WhatsApp) van a la página de producto conservando la query string.
 app.get(['/seguro-auto/promocion', '/seguro-auto-promo.html'], (req, res) => res.redirect(301, conQuery(req, '/seguro-auto')));
 
-// --- Formulario de seguro de incendio para pymes (antecedentes para cotizar; el lead va a Kommo) ---
-// Hasta el 15-12-2026 estaba en /cotizar-pyme: los links viejos (anuncios con UTM) redirigen conservando la query.
-// El endpoint (/api/cotizaciones/pyme) no cambia.
-app.get('/cotizar-incendio', (req, res) => res.sendFile('cotizar-incendio.html', { root: __dirname }));
-app.get('/cotizar-pyme', (req, res) => res.redirect(301, conQuery(req, '/cotizar-incendio')));
+// --- Formulario de incendio: desde el 21-12-2026 vive en /seguros/incendio#cotizar ---
+// /cotizar-incendio y /cotizar-pyme (anuncios, Instagram, pie del sitio) redirigen ahí conservando la query (UTM, gclid).
+app.get(['/cotizar-incendio', '/cotizar-incendio.html', '/cotizar-pyme', '/cotizar-pyme.html'], (req, res) => res.redirect(301, conQuery(req, '/seguros/incendio') + '#cotizar'));
 
 // --- Cotizador de transporte (16-12-2026): un formulario con stepper para póliza anual terrestre, viaje específico,
 // importación y exportación (?tipo=anual|viaje|importacion|exportacion). Indexable, en sitemap.xml. Envía a /api/contacto.
@@ -399,7 +394,7 @@ const VENTANA_CONTACTO = 10 * 60 * 1000;
 // IP para el límite: la última entrada de X-Forwarded-For es la que agrega el proxy de Railway;
 // las anteriores las puede escribir el propio cliente.
 const ipCliente = req => (req.ips && req.ips.length ? req.ips[req.ips.length - 1] : req.ip) || 'desconocida';
-// Límites separados para el formulario pyme (reenvía al CRM) y los eventos de Meta.
+// Límites separados para el formulario de incendio (incendio.js) y los eventos de Meta.
 function crearLimite(maximo, ventana) {
     const porIp = new Map();
     return ip => {
@@ -412,7 +407,6 @@ function crearLimite(maximo, ventana) {
         return true;
     };
 }
-const pymePermitido = crearLimite(5, VENTANA_CONTACTO);
 const metaPermitido = crearLimite(60, VENTANA_CONTACTO);
 
 // Listas cerradas del formulario de certificado por embarque (/seguros/transporte/certificado).
@@ -752,181 +746,11 @@ async function procesarContacto(req, b, at) {
     }
 }
 
-// --- Endpoint: Formulario Seguro Pyme (/cotizar-incendio) -> Kommo ---
-// Desde el 21-12-2026 va solo a Kommo, con correo y Telegram de respaldo (Pepa: «deja solo el correo de aviso y
-// Telegram»). Se quitaron el CRM propio (app.mercurial.cl) y la copia a Deskcomm. Los catálogos son los mismos que usa
-// el formulario (src/data/pyme-catalogos.js): las listas exactas del cotizador de ANS.
-const PYME_CATALOGOS = require('./src/data/pyme-catalogos.js');
-const PYME_COMUNAS = new Set(require('./src/data/comunas.json').map(c => c.comuna));
-const PYME_ACTIVIDADES = new Set(require('./src/data/ans-pyme-actividades.json'));
-
-// Regla de correo heredada del CRM propio (zod 3 .email()): sin tildes, ñ ni «..». Se mantiene para no cambiar la
-// validación del formulario (cotizar-pyme.js usa la misma).
-const correoCrmOk = v => /^(?!\.)(?!.*\.\.)([A-Z0-9_'+\-\.]*)[A-Z0-9_+-]@([A-Z0-9][A-Z0-9\-]*\.)+[A-Z]{2,}$/i.test(v);
-
-// Resumen del lead pyme para el correo de respaldo (cuando el CRM no lo recibió).
-function lineasPyme(b, tracking) {
-    const { contact = {}, holder = {}, location = {}, building = {}, amounts = {}, extras = {}, security = {} } = b;
-    const uf = v => (Number.isInteger(v) ? `UF ${numCl(v)}` : '');
-    return [
-        'Tipo: Cotización Seguro Pyme (multiriesgo)',
-        `Contacto: ${contact.firstName} ${contact.lastName}`,
-        `Correo: ${contact.email}`,
-        `Teléfono: ${contact.phone}`,
-        `Contratante: ${holder.personType === 'juridica' ? `${holder.businessName} (empresa)` : [holder.firstName, holder.lastName, holder.secondLastName].filter(Boolean).join(' ')} · RUT ${holder.rut}`,
-        `Ubicación: ${location.address}${location.unit ? ', ' + location.unit : ''}, ${location.comuna} (${location.locationType})`,
-        `Construcción: muros ${building.wallMaterial}, techo ${building.roofMaterial}, ${building.buildingAge}, ${building.floors} piso(s)`,
-        `Actividad: ${building.activity}${building.activityOther ? ': ' + building.activityOther : ''}`,
-        `Cerca del mar: ${building.nearSea ? 'Sí' : 'No'} · Cerca de un río: ${building.nearRiver ? 'Sí' : 'No'}`,
-        ...[['Edificio', 'building'], ['Instalaciones y contenido', 'contents'], ['Mercaderías', 'goods'], ['Equipos electrónicos', 'electronics'], ['Maquinaria', 'machinery']]
-            .filter(([, k]) => uf(amounts[k])).map(([t, k]) => `${t}: ${uf(amounts[k])}`),
-        `Responsabilidad civil: UF ${amounts.liability} · Cristales: UF ${amounts.glass} · Muerte e invalidez: UF ${amounts.accidentalDeath}`,
-        Number.isInteger(amounts.workers) && `Trabajadores: ${amounts.workers}`,
-        `Adicionales: ${Object.entries(extras).filter(([, v]) => v !== undefined && v !== '').map(([k, v]) => `${k}=${v}`).join(', ')}`,
-        security.fire && security.fire.length && `Seguridad incendio: ${security.fire.join('; ')}`,
-        security.theft && security.theft.length && `Seguridad robo: ${security.theft.join('; ')}`,
-        b.comments && `\nComentarios:\n${String(b.comments).trim()}`,
-        `\nEnviado desde: ${tracking.pageUrl || 'mercurial.cl/cotizar-incendio'}`,
-        ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'gclid'].filter(k => tracking[k]).map(k => `${k}: ${tracking[k]}`).join(' · '),
-        `Fecha: ${new Date().toLocaleString('es-CL', { timeZone: 'America/Santiago' })}`
-    ].filter(Boolean);
-}
-
-function validarCotizacionPyme(body) {
-    const errors = [];
-    const str = (v, max) => typeof v === 'string' && v.trim().length > 0 && v.trim().length <= max;
-    const optStr = (v, max) => v === undefined || v === null || v === '' || (typeof v === 'string' && v.length <= max);
-    const uint = (v, max = 100000000) => Number.isInteger(v) && v >= 0 && v <= max;
-    const optUint = (v, max) => v === undefined || v === null || uint(v, max);
-    const inList = (v, list) => list.map(String).includes(String(v));
-
-    if (!body || typeof body !== 'object') return ['Cuerpo inválido'];
-    const { contact = {}, holder = {}, location = {}, building = {}, amounts = {}, extras = {}, security = {} } = body;
-
-    if (body.product !== 'pyme') errors.push('product');
-    if (!str(contact.firstName, 80)) errors.push('contact.firstName');
-    if (!str(contact.lastName, 80)) errors.push('contact.lastName');
-    if (!str(contact.email, 120) || !correoCrmOk(contact.email.trim())) errors.push('contact.email');
-    if (!str(contact.phone, 20) || !celOk(contact.phone)) errors.push('contact.phone');
-
-    if (!inList(holder.personType, PYME_CATALOGOS.tipoPersona)) errors.push('holder.personType');
-    if (!str(holder.rut, 12) || !/^[0-9.]{7,11}-[0-9kK]$/.test(holder.rut.trim())) errors.push('holder.rut');
-    if (holder.personType === 'juridica' && !str(holder.businessName, 160)) errors.push('holder.businessName');
-    if (holder.personType === 'natural' && (!str(holder.firstName, 80) || !str(holder.lastName, 80))) errors.push('holder.name');
-    if (!optStr(holder.secondLastName, 80)) errors.push('holder.secondLastName');
-
-    if (!inList(location.locationType, PYME_CATALOGOS.tipoUbicacion)) errors.push('location.locationType');
-    if (!str(location.address, 200)) errors.push('location.address');
-    if (!optStr(location.unit, 80)) errors.push('location.unit');
-    if (!str(location.comuna, 80) || !PYME_COMUNAS.has(location.comuna)) errors.push('location.comuna');
-    if (!optStr(location.region, 80)) errors.push('location.region');
-
-    if (!inList(building.wallMaterial, PYME_CATALOGOS.muro)) errors.push('building.wallMaterial');
-    if (!inList(building.roofMaterial, PYME_CATALOGOS.techo)) errors.push('building.roofMaterial');
-    if (!inList(building.buildingAge, PYME_CATALOGOS.antiguedad)) errors.push('building.buildingAge');
-    if (!uint(building.floors, 99) || building.floors < 1) errors.push('building.floors');
-    const esOtra = building.activity === PYME_CATALOGOS.actividadOtra;
-    if (!str(building.activity, 160) || (!esOtra && !PYME_ACTIVIDADES.has(building.activity))) errors.push('building.activity');
-    if (esOtra && !str(building.activityOther, 160)) errors.push('building.activityOther');
-    if (typeof building.nearSea !== 'boolean') errors.push('building.nearSea');
-    if (typeof building.nearRiver !== 'boolean') errors.push('building.nearRiver');
-
-    ['building', 'contents', 'goods', 'electronics', 'machinery'].forEach(k => { if (!optUint(amounts[k])) errors.push(`amounts.${k}`); });
-    if (!['building', 'contents', 'goods', 'electronics', 'machinery'].some(k => Number.isInteger(amounts[k]) && amounts[k] > 0)) errors.push('amounts.alguno');
-    if (!inList(amounts.liability, PYME_CATALOGOS.rcUF)) errors.push('amounts.liability');
-    if (!inList(amounts.glass, PYME_CATALOGOS.cristalesUF)) errors.push('amounts.glass');
-    if (!optUint(amounts.workers, 9999)) errors.push('amounts.workers');
-    if (!inList(amounts.accidentalDeath, PYME_CATALOGOS.muerteInvalidezUF)) errors.push('amounts.accidentalDeath');
-
-    if (extras.cashInSafe !== undefined && !inList(extras.cashInSafe, PYME_CATALOGOS.dineroEnCajaUF)) errors.push('extras.cashInSafe');
-    if (extras.valuesTransit !== undefined && !inList(extras.valuesTransit, PYME_CATALOGOS.remesaValoresUF)) errors.push('extras.valuesTransit');
-    if (extras.indemnityPeriod !== undefined && !inList(extras.indemnityPeriod, PYME_CATALOGOS.periodoIndemnizable)) errors.push('extras.indemnityPeriod');
-    ['politicalRisks', 'foodLiability', 'machineryBreakdown', 'terrorism'].forEach(k => { if (extras[k] !== undefined && !inList(extras[k], PYME_CATALOGOS.siNo)) errors.push(`extras.${k}`); });
-    if (!optUint(extras.businessInterruptionAnnual)) errors.push('extras.businessInterruptionAnnual');
-    if (!optUint(extras.tenantImprovements)) errors.push('extras.tenantImprovements');
-
-    const listOk = (arr, cat) => arr === undefined || (Array.isArray(arr) && arr.every(v => cat.includes(v)));
-    if (!listOk(security.fire, PYME_CATALOGOS.seguridadIncendio)) errors.push('security.fire');
-    if (!listOk(security.theft, PYME_CATALOGOS.seguridadRobo)) errors.push('security.theft');
-    if (!optStr(body.comments, 1500)) errors.push('comments');
-    return errors;
-}
-
-app.post('/api/cotizaciones/pyme', async (req, res) => {
-    // Sin ningún destino (Kommo, CRM propio ni correo) no hay dónde dejar el lead.
-    if (!kommo.configurado && !kommo.dryRun && !mailer) {
-        return res.status(503).json({ success: false, message: 'El formulario no está disponible en este momento.' });
-    }
-    const idempotencyKey = (req.get('Idempotency-Key') || '').trim();
-    if (!/^[A-Za-z0-9-]{8,80}$/.test(idempotencyKey)) {
-        return res.status(400).json({ success: false, message: 'Solicitud inválida (falta identificador de envío).' });
-    }
-    const errors = validarCotizacionPyme(req.body);
-    if (errors.length) {
-        return res.status(400).json({ success: false, message: 'Hay datos incompletos o inválidos. Revisa el formulario.', fields: errors });
-    }
-    if (!pymePermitido(ipCliente(req))) {
-        return res.status(429).json({ success: false, message: 'Recibimos varios envíos seguidos. Espera unos minutos.' });
-    }
-
-    // `tracking` (UTM, gclid, página y hora) para el resumen del lead; se arma igual que cuando iba al CRM propio.
-    const at = atribucion.leerAtribucion(req.body);
-    const tracking = atribucion.trackingCrm(at, paginaLimpia(req.body.tracking?.pageUrl) || undefined, new Date().toISOString());
-
-    // El Idempotency-Key es también el event_id: un reintento del mismo envío no cuenta doble en Meta.
-    // Solo con consentimiento de cookies (tracking.metaConsent lo marca cotizar-pyme.js).
-    const leadMeta = () => {
-        const { contact, location, tracking } = req.body;
-        if (tracking?.metaConsent === true) enviarEventoMeta(req, {
-            eventName: 'Lead',
-            eventId: idempotencyKey,
-            eventSourceUrl: typeof tracking?.pageUrl === 'string' ? tracking.pageUrl.slice(0, 500) : undefined,
-            userData: {
-                email: contact.email, phone: contact.phone, firstName: contact.firstName, lastName: contact.lastName, city: location.comuna,
-                fbc: metaFbcDesdeClic(atribucion.clicMeta(at).fbclid, atribucion.clicMeta(at).t)
-            },
-            customData: { content_name: 'Seguro Pyme' }
-        });
-    };
-
-    // Destino: Kommo (Pepa, 21-12-2026). Se espera la respuesta (plazo 8 s; kommo.js nunca lanza). Si no lo recibió,
-    // el lead sale por correo a MAIL_TO como respaldo y se avisa por Telegram.
-    const { contact = {}, holder = {} } = req.body;
-    const nombre = `${contact.firstName || ''} ${contact.lastName || ''}`.trim();
-    const asunto = `[Web] Cotización Seguro Pyme · ${String(holder.businessName || nombre).replace(/[\u0000-\u001f\u007f]+/g, ' ').slice(0, 120)}`;
-    const lineas = lineasPyme(req.body, tracking);
-    const conKommo = kommo.configurado || kommo.dryRun;
-    const enKommo = conKommo ? (await kommo.enviar({
-        titulo: asunto.replace(/^\[Web\]\s*/, '').replace('Seguro Pyme', 'Seguro Pyme (incendio)'),
-        nombre,
-        telefono: contact.phone,
-        correo: contact.email,
-        empresa: holder.businessName,
-        etiquetas: ['web', 'incendio', 'pyme', at && at.ultimo && at.ultimo.fuente],
-        campos: camposPyme(req.body),
-        nota: lineas.join('\n')
-    })).enviado : false;
-    if (enKommo) {
-        leadMeta();
-        return res.status(200).json({ success: true, message: 'Antecedentes recibidos' });
-    }
-
-    // Respaldo: el correo va a MAIL_TO y se avisa por Telegram; si el correo sale, el visitante ve el envío como recibido.
-    if (conKommo) avisarTelegramRespaldo(asunto, lineas, 'Lead pyme que NO llegó a Kommo');
-    if (mailer) {
-        try {
-            await mailer.sendMail({
-                from: `"Sitio Mercurial" <${MAIL_FROM}>`, to: MAIL_TO, replyTo: contact.email,
-                subject: conKommo ? `[RESPALDO: no llegó a Kommo] ${asunto}` : asunto,
-                text: lineas.concat(`\nIdempotency-Key: ${idempotencyKey}`).join('\n')
-            });
-            leadMeta();
-            return res.status(200).json({ success: true, message: 'Antecedentes recibidos' });
-        } catch (e) {
-            console.error('[Pyme] Tampoco salió el correo de respaldo:', e.code || e.responseCode || 'ERROR_SMTP');
-        }
-    }
-    return res.status(502).json({ success: false, message: 'No pudimos registrar tus antecedentes en este momento.' });
+// --- Formulario de incendio por pasos (/seguros/incendio) → Kommo, con correo y Telegram de respaldo ---
+// Guarda el contacto al terminar el paso 1 y los pasos siguientes completan el mismo lead: todo en incendio.js.
+require('./incendio.js').montar(app, {
+    kommo, camposPyme, atribucion, paginaLimpia, mailer, correoDesde: `"Sitio Mercurial" <${MAIL_FROM}>`, correoPara: MAIL_TO,
+    crearLimite, ipCliente, avisarTelegramRespaldo, enviarEventoMeta, metaFbcDesdeClic
 });
 
 // Página 404 del sitio; las rutas de la API conservan una respuesta sin HTML

@@ -99,47 +99,35 @@ test('el .html de responsabilidad civil redirige 301 a la ruta limpia, conservan
   assert.equal(r.headers.get('location'), '/seguros/responsabilidad-civil?utm_source=qa&gclid=Cj0prueba123');
 });
 
-test('/cotizar-incendio responde 200 con textos de incendio y sin la fuente Inter', async () => {
-  const r = await fetch(sim.base + '/cotizar-incendio');
+test('/seguros/incendio tiene el formulario por pasos, y solo ese', async () => {
+  const r = await fetch(sim.base + '/seguros/incendio');
   assert.equal(r.status, 200);
   const html = await r.text();
-  assert.match(html, /<title>Cotiza tu seguro de incendio \| Mercurial Corredores de Seguros<\/title>/);
-  assert.match(html, /<meta name="robots" content="noindex, follow">/);
-  assert.match(html, /<link rel="canonical" href="https:\/\/mercurial\.cl\/cotizar-incendio">/);
-  assert.match(html, /<span class="cp-eyebrow">Seguro de incendio/);
-  assert.match(html, /<h1 class="cp-title">[^<]*seguro de incendio/);
-  // Nada visible dice «pyme» (solo quedan nombres internos: ids, archivos y catálogos).
-  const visible = html.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<[^>]+>/g, ' ');
-  assert.doesNotMatch(visible, /pyme/i);
-  assert.doesNotMatch(html, /family=Inter/, 'B7: una sola familia (Albert Sans)');
-  assert.match(fs.readFileSync(path.join(RAIZ, 'styles.css'), 'utf8'), /--font-sans: 'Albert Sans'/);
-  assert.match(html, /cotizar-pyme\.js\?v=14/);
-  assert.match(html, /styles\.css\?v=3/);
+  assert.match(html, /<section class="inc" id="cotizar"/);
+  assert.match(html, /<form class="form pt-form" id="form-incendio" novalidate>/);
+  assert.doesNotMatch(html, /data-envio=/, 'un solo formulario');
+  // El script va antes de sitio.js, que les pone el desplegable del sitio a las listas.
+  assert.ok(html.indexOf('/src/js/cotizar-incendio.js') < html.indexOf('/src/js/sitio.js'));
 });
 
-test('/cotizar-pyme y /cotizar-pyme.html redirigen 301 a /cotizar-incendio, conservando UTM y gclid', async () => {
+test('/cotizar-incendio y /cotizar-pyme redirigen 301 a /seguros/incendio#cotizar, conservando UTM y gclid', async () => {
   const q = '?utm_source=meta&utm_medium=cpc&utm_campaign=pyme_dic&utm_content=v1&gclid=Cj0KCQiAprueba123&fbclid=IwAR0prueba';
-  const casos = {
-    ['/cotizar-pyme' + q]: '/cotizar-incendio' + q,
-    ['/cotizar-pyme.html' + q]: '/cotizar-incendio' + q,
-    '/cotizar-pyme': '/cotizar-incendio',
-    '/cotizar-incendio.html?x=1': '/cotizar-incendio?x=1',
-    '/Cotizar-Pyme?utm_source=qa': '/cotizar-pyme?utm_source=qa',
-  };
-  for (const [desde, hacia] of Object.entries(casos)) {
-    const r = await fetch(sim.base + desde, { redirect: 'manual' });
-    assert.equal(r.status, 301, desde);
-    assert.equal(r.headers.get('location'), hacia, desde);
+  for (const desde of ['/cotizar-incendio', '/cotizar-incendio.html', '/cotizar-pyme', '/cotizar-pyme.html']) {
+    for (const query of ['', q]) {
+      const r = await fetch(sim.base + desde + query, { redirect: 'manual' });
+      assert.equal(r.status, 301, desde);
+      assert.equal(r.headers.get('location'), `/seguros/incendio${query}#cotizar`, desde);
+    }
   }
   // Siguiendo las redirecciones, /Cotizar-Pyme termina en el formulario con la query intacta.
   const r = await fetch(sim.base + '/Cotizar-Pyme?utm_source=qa');
   assert.equal(r.status, 200);
-  assert.equal(new URL(r.url).pathname + new URL(r.url).search, '/cotizar-incendio?utm_source=qa');
+  assert.equal(new URL(r.url).pathname + new URL(r.url).search, '/seguros/incendio?utm_source=qa');
 });
 
 test('el endpoint del formulario de incendio sigue siendo /api/cotizaciones/pyme con product «pyme»', () => {
-  const js = fs.readFileSync(path.join(RAIZ, 'src/js/cotizar-pyme.js'), 'utf8');
-  assert.match(js, /fetch\('\/api\/cotizaciones\/pyme'/);
+  const js = fs.readFileSync(path.join(RAIZ, 'src/js/cotizar-incendio.js'), 'utf8');
+  assert.match(js, /mandar\('\/api\/cotizaciones\/pyme'/);
   assert.match(js, /product: 'pyme'/);
   // El evento de GTM no cambia de nombre (activador de la conversión)
   assert.match(js, /event: 'cotizacion_pyme_submit'/);
