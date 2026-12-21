@@ -93,9 +93,9 @@ test('botón «Cotizar», sin «llamada», mismos textos de éxito pedidos y med
   const js = JS;
   assert.match(js, /pasos\.length - 1 \? 'Cotizar' : 'Continuar'/);
   assert.doesNotMatch(HTML + js, /llamada|te llamamos/i);
-  // Sin «hoy» ni «el mismo día»: el plazo es el horario hábil (revisión UX A3, 16-12-2026).
-  assert.match(HTML, /data-online="Tu carga se puede cotizar en línea: te escribimos por WhatsApp con la cotización en horario hábil \(lun–vie 9:00–18:30\)\."/);
-  assert.match(HTML, /data-suscripcion="Tu carga requiere evaluación de la compañía; te escribimos por WhatsApp con los próximos pasos en horario hábil \(lun–vie 9:00–18:30\)\."/);
+  // Sin «hoy» ni «el mismo día»: el plazo es el mismo de todo el sitio, 3 a 5 horas hábiles (21-12-2026).
+  assert.match(HTML, /data-online="Tu carga se puede cotizar en línea\. Te escribimos por WhatsApp desde el \+56 9 3436 4934 en 3 a 5 horas hábiles, de lunes a viernes de 9:00 a 18:30, con la cotización o los próximos pasos\."/);
+  assert.match(HTML, /data-suscripcion="Tu carga requiere evaluación de la compañía\. Te escribimos por WhatsApp desde el \+56 9 3436 4934 en 3 a 5 horas hábiles, de lunes a viernes de 9:00 a 18:30, con los próximos pasos\."/);
   assert.doesNotMatch(HTML, /por WhatsApp hoy|el mismo día/);
   assert.match(js, /event: 'formulario_enviado'/);
   assert.match(js, /form_tipo: 'carga'/);

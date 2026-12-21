@@ -165,7 +165,7 @@ const hoyMas = d => { const t = new Date(); t.setDate(t.getDate() + d); return `
         if (rama === 'exportacion' && (c.incoterm !== 'CIF' || c.valor_anual_usd !== 700000 || c.embarques !== '6 a 12' || 'fecha_embarque' in c)) falla(`${tag}: payload exportación ${JSON.stringify(c)}`);
       }
       const txt = await p.locator('.pt-exito-txt').textContent();
-      if (rama === 'anual' ? !/horario hábil/.test(txt) : !/Recibimos tus datos/.test(txt)) falla(`${tag} ${rama}: texto de éxito ${txt}`);
+      if (rama === 'anual' ? !/3 a 5 horas hábiles/.test(txt) : !/Recibimos tus datos/.test(txt)) falla(`${tag} ${rama}: texto de éxito ${txt}`);
       // Paso del tiempo: el éxito sigue igual a los 10 s.
       if (rama === 'anual') { await p.waitForTimeout(10000); if (!await p.locator('.exito:not([hidden])').count()) falla(`${tag}: el éxito desapareció a los 10 s`); }
       if (p.errores.length) falla(`${tag} ${rama}: errores de consola ${p.errores.slice(0, 3)}`);
