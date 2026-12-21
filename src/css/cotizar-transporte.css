@@ -65,11 +65,6 @@
 .ct-corto .ct-corto-btn { min-height: 32px; }
 .pt-form .ct-corto[hidden] { display: none; }
 
-/* Un solo embarque: «Ver precio al instante» (certificado con precio automático) */
-.ct-instante { display: grid; gap: 10px; padding: 14px 16px; border-radius: 12px; background: var(--celeste); border: 1px solid var(--azul-claro); font-size: 15px; color: var(--tx2); }
-.ct-instante b { color: var(--navy); font-weight: 600; }
-.ct-instante-btn { justify-self: start; min-height: 46px; background: #fff; }
-.ct-instante-btn .ico { width: 18px; height: 18px; }
 .pt-intro { margin-top: -8px; }
 .pt-exito-num { margin-top: 4px; color: var(--tx2); font-size: 15px; }
 
@@ -183,8 +178,6 @@
   .pt-form .dos.pt-dos.pt-una-movil { grid-template-columns: minmax(0, 1fr); gap: 14px; }
   /* Total en el año + inicio de vigencia: lado a lado, cada uno con su ayuda debajo (el paso de camiones no pasa de 900 px) */
   .pt-form .dos.pt-dos.pt-anual { align-items: start; }
-  .ct-instante { padding: 12px 14px; }
-  .ct-instante-btn { justify-self: stretch; justify-content: center; }
   .pt-tres { gap: 8px; }
   .pt-form .campo label, .pt-form legend { font-size: 14px; }
   .pt-form .t-input { min-height: 46px; padding: 10px 12px; }

@@ -112,7 +112,7 @@ const hoyMas = d => { const t = new Date(); t.setDate(t.getDate() + d); return `
       await p.context().close();
     }
 
-    // 2. ?tipo=comex: solo Importación / Exportación (+ No estoy seguro); Exportación con un embarque ofrece el certificado.
+    // 2. ?tipo=comex: solo Importación / Exportación (+ No estoy seguro); con un embarque se pregunta el transbordo y RUT y correo son opcionales.
     {
       const p = await nuevo();
       await p.goto(`${BASE}/cotizar-transporte?tipo=comex&utm_source=meta&utm_campaign=comex_dic&fbclid=abc123`, { waitUntil: 'networkidle' });
@@ -130,17 +130,14 @@ const hoyMas = d => { const t = new Date(); t.setDate(t.getDate() + d); return `
       await p.check('input[name=medio][value="Aéreo"]', { force: true });
       await p.fill('#c-pais', 'Perú');
       await elegir(p, '#c-incoterm', 'FOB');
-      if (await p.locator('#ct-instante:visible').count()) falla(`${tag}: el precio al instante aparece antes de elegir «Un embarque»`);
+      if (await p.locator('#g-transbordo:visible').count()) falla(`${tag}: el transbordo aparece antes de elegir «Un embarque»`);
       await p.check('input[name=frecuencia][value="uno"]', { force: true });
-      if (!await p.locator('#ct-instante:visible').count()) falla(`${tag}: «Un embarque» no muestra «Ver precio al instante»`);
-      const href = await p.getAttribute('#ct-instante-btn', 'href');
-      const u = new URL(href, BASE);
-      if (u.pathname !== '/seguros/transporte/certificado' || u.searchParams.get('operacion') !== 'exportacion' || u.searchParams.get('utm_campaign') !== 'comex_dic' || u.searchParams.get('fbclid') !== 'abc123') falla(`${tag}: href del precio al instante ${href}`);
+      if (!await p.locator('#g-transbordo:visible').count()) falla(`${tag}: «Un embarque» no pregunta el transbordo`);
       await p.fill('#c-valor', '25000'); await p.fill('#c-fecha-emb', hoyMas(20));
       await medir(p, 'exportacion-3-embarque-uno');
       await foto(p, 'exportacion-3-embarque-uno');
       await p.check('input[name=frecuencia][value="varios"]', { force: true });
-      if (await p.locator('#ct-instante:visible').count()) falla(`${tag}: «Varios al año» sigue mostrando el precio al instante`);
+      if (await p.locator('#g-transbordo:visible').count()) falla(`${tag}: «Varios al año» sigue preguntando el transbordo`);
       await p.check('input[name=frecuencia][value="uno"]', { force: true });
       // «Cambiar» vuelve al paso 1 y conserva lo escrito.
       await p.click('#ct-cambiar');
@@ -148,20 +145,25 @@ const hoyMas = d => { const t = new Date(); t.setDate(t.getDate() + d); return `
       await p.check('input[name=rama][value="importacion"]', { force: true });
       await continuar(p); await continuar(p);
       if ((await paso(p)).id !== 'embarque' || await p.inputValue('#c-valor') !== '25.000') falla(`${tag}: cambiar de rama perdió los datos`);
-      // Clic en «Ver precio al instante»: va al certificado con «Importo» marcado y deja el evento en dataLayer.
-      await Promise.all([p.waitForURL(/\/seguros\/transporte\/certificado/), p.click('#ct-instante-btn')]);
-      if (!/operacion=importacion/.test(p.url())) falla(`${tag}: el certificado no recibió la operación`);
+      // Un embarque: RUT y correo dicen «(opcional)». Varios al año: obligatorios.
+      await p.fill('#c-fecha-emb', hoyMas(20));
+      await continuar(p);
+      if (await p.locator('[data-opcional]:visible').count() !== 2 || await p.locator('#c-rut[required], #c-correo[required]').count()) falla(`${tag}: con un embarque, RUT y correo no son opcionales`);
+      await medir(p, 'importacion-4-datos-un-embarque');
+      await foto(p, 'importacion-4-datos-un-embarque');
+      await p.click('.pt-volver');
+      await p.check('input[name=frecuencia][value="varios"]', { force: true });
+      if (await p.locator('#c-rut[required], #c-correo[required]').count() !== 2) falla(`${tag}: con varios al año, RUT y correo no quedaron obligatorios`);
       consola(p, 'comex');
       await p.context().close();
     }
-    // 2b. Certificado con ?operacion=exportacion deja elegida «Exportación».
+    // 2b. El certificado retirado redirige al cotizador con la campaña.
     {
       const p = await nuevo();
-      await p.goto(`${BASE}/seguros/transporte/certificado?operacion=exportacion`, { waitUntil: 'networkidle' });
-      if (await p.inputValue('#c-op') !== 'Exportación') falla(`${tag}: el certificado no eligió «Exportación»`);
-      const btn = p.locator('#c-op + .sel-btn');
-      if (await btn.count() && !/Exportación/.test(await btn.textContent())) falla(`${tag}: el desplegable del certificado no muestra «Exportación»`);
-      await foto(p, 'certificado-exportacion', '#c-op >> xpath=ancestor::form');
+      await p.goto(`${BASE}/seguros/transporte/certificado?operacion=exportacion&utm_campaign=carga_dic&fbclid=abc123`, { waitUntil: 'networkidle' });
+      const u = new URL(p.url());
+      if (u.pathname !== '/cotizar-transporte' || u.searchParams.get('tipo') !== 'exportacion' || u.searchParams.get('utm_campaign') !== 'carga_dic' || u.searchParams.get('fbclid') !== 'abc123') falla(`${tag}: redirección del certificado ${p.url()}`);
+      if ((await paso(p)).id !== 'carga') falla(`${tag}: el certificado con operación no abre el paso 2`);
       consola(p, 'certificado');
       await p.context().close();
     }
@@ -177,8 +179,8 @@ const hoyMas = d => { const t = new Date(); t.setDate(t.getDate() + d); return `
       await continuar(p);
       await p.check('input[name=medio][value="Marítimo"]', { force: true });
       await p.fill('#c-pais', 'China');
-      await p.check('input[name=frecuencia][value="uno"]', { force: true });
-      await p.fill('#c-valor', '40000'); await p.fill('#c-fecha-emb', hoyMas(15));
+      await p.check('input[name=frecuencia][value="varios"]', { force: true });
+      await p.fill('#c-valor', '40000'); await elegir(p, '#c-embarques', '6 a 12'); await p.fill('#c-valor-anual', '300000');
       await continuar(p);
       if ((await paso(p)).id !== 'contratante') falla(`${tag}: no llegó a «Tus datos»`);
       if (!/Tus datos/.test(await p.locator('.pt-paso[data-paso="contratante"] .pt-tit').textContent())) falla(`${tag}: el paso no se llama «Tus datos»`);
@@ -216,11 +218,11 @@ const hoyMas = d => { const t = new Date(); t.setDate(t.getDate() + d); return `
       await p.context().close();
     }
 
-    // 4. Otras páginas: comex (Cotizar → ?tipo=comex y certificado secundario), portada, transporte y póliza anual.
+    // 4. Otras páginas: comex (Cotizar → ?tipo=comex), portada, transporte y póliza anual.
     {
       const p = await nuevo();
       await p.goto(`${BASE}/seguros/transporte/importaciones-exportaciones`, { waitUntil: 'networkidle' });
-      if (!await p.locator('#comparar a[href="/seguros/transporte/certificado"]').count()) falla(`${tag}: comex sin «¿Un solo embarque? Precio al instante» arriba`);
+      if (await p.locator('a[href*="/seguros/transporte/certificado"]').count()) falla(`${tag}: comex sigue enlazando el certificado`);
       await foto(p, 'comex-barra', '#comparar');
       await foto(p, 'comex-cierre', '#contacto');
       await p.goto(`${BASE}/`, { waitUntil: 'networkidle' });
