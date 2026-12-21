@@ -168,9 +168,9 @@ app.get('/seguro-auto', (req, res) => res.sendFile('seguro-auto.html', { root: _
 // Los links viejos (anuncios, WhatsApp) van a la página de producto conservando la query string.
 app.get(['/seguro-auto/promocion', '/seguro-auto-promo.html'], (req, res) => res.redirect(301, conQuery(req, '/seguro-auto')));
 
-// --- Formulario de seguro de incendio para pymes (antecedentes para cotizar; el lead va al CRM propio app.mercurial.cl) ---
+// --- Formulario de seguro de incendio para pymes (antecedentes para cotizar; el lead va a Kommo) ---
 // Hasta el 15-12-2026 estaba en /cotizar-pyme: los links viejos (anuncios con UTM) redirigen conservando la query.
-// El endpoint (/api/cotizaciones/pyme) y el payload al CRM no cambian.
+// El endpoint (/api/cotizaciones/pyme) no cambia.
 app.get('/cotizar-incendio', (req, res) => res.sendFile('cotizar-incendio.html', { root: __dirname }));
 app.get('/cotizar-pyme', (req, res) => res.redirect(301, conQuery(req, '/cotizar-incendio')));
 
@@ -726,23 +726,16 @@ async function procesarContacto(req, b, at) {
     }
 }
 
-// --- Endpoint: Formulario Seguro Pyme -> CRM propio (app.mercurial.cl, repo korjolio/studio) ---
-// La web valida y reenvía al endpoint público del CRM con una clave compartida que nunca llega al
-// navegador. Los catálogos son los mismos que usa el formulario (src/data/pyme-catalogos.js), así
-// cliente, proxy y CRM validan contra las mismas listas del cotizador de ANS.
-const CRM_URL = (process.env.CRM_URL || '').replace(/\/+$/, '');
-const CRM_API_KEY = process.env.CRM_API_KEY;
+// --- Endpoint: Formulario Seguro Pyme (/cotizar-incendio) -> Kommo ---
+// Desde el 21-12-2026 va solo a Kommo, con correo y Telegram de respaldo (Pepa: «deja solo el correo de aviso y
+// Telegram»). Se quitaron el CRM propio (app.mercurial.cl) y la copia a Deskcomm. Los catálogos son los mismos que usa
+// el formulario (src/data/pyme-catalogos.js): las listas exactas del cotizador de ANS.
 const PYME_CATALOGOS = require('./src/data/pyme-catalogos.js');
 const PYME_COMUNAS = new Set(require('./src/data/comunas.json').map(c => c.comuna));
 const PYME_ACTIVIDADES = new Set(require('./src/data/ans-pyme-actividades.json'));
-// La copia al CRM piloto DeskcommCRM (deskcomm-pyme.js) se quitó el 21-12-2026: Deskcomm ya no existe (Pepa).
 
-if (!CRM_URL || !CRM_API_KEY) {
-    console.warn('[AVISO] CRM_URL/CRM_API_KEY no definidas: los leads de /cotizar-incendio van solo a Kommo (y al correo si Kommo falla).');
-}
-
-// Misma regla de correo que el esquema del CRM (zod 3 .email()): sin tildes, ñ ni «..». Si la web acepta un correo que
-// el CRM rechaza, el CRM responde 400 y el lead queda solo en el respaldo.
+// Regla de correo heredada del CRM propio (zod 3 .email()): sin tildes, ñ ni «..». Se mantiene para no cambiar la
+// validación del formulario (cotizar-pyme.js usa la misma).
 const correoCrmOk = v => /^(?!\.)(?!.*\.\.)([A-Z0-9_'+\-\.]*)[A-Z0-9_+-]@([A-Z0-9][A-Z0-9\-]*\.)+[A-Z]{2,}$/i.test(v);
 
 // Resumen del lead pyme para el correo de respaldo (cuando el CRM no lo recibió).
@@ -835,7 +828,7 @@ function validarCotizacionPyme(body) {
 
 app.post('/api/cotizaciones/pyme', async (req, res) => {
     // Sin ningún destino (Kommo, CRM propio ni correo) no hay dónde dejar el lead.
-    if (!kommo.configurado && !kommo.dryRun && !(CRM_URL && CRM_API_KEY) && !mailer) {
+    if (!kommo.configurado && !kommo.dryRun && !mailer) {
         return res.status(503).json({ success: false, message: 'El formulario no está disponible en este momento.' });
     }
     const idempotencyKey = (req.get('Idempotency-Key') || '').trim();
@@ -850,15 +843,9 @@ app.post('/api/cotizaciones/pyme', async (req, res) => {
         return res.status(429).json({ success: false, message: 'Recibimos varios envíos seguidos. Espera unos minutos.' });
     }
 
-    // El esquema del CRM es estricto (rechaza claves que no conoce): `atribucion` y `tracking.metaConsent` no viajan,
-    // y `tracking` se arma con las claves que acepta (atribucion.trackingCrm).
-    const { atribucion: _a, tracking: trackingNavegador, ...resto } = req.body;
+    // `tracking` (UTM, gclid, página y hora) para el resumen del lead; se arma igual que cuando iba al CRM propio.
     const at = atribucion.leerAtribucion(req.body);
-    const payload = {
-        ...resto,
-        source: 'web-mercurial',
-        tracking: atribucion.trackingCrm(at, paginaLimpia(trackingNavegador?.pageUrl) || undefined, new Date().toISOString())
-    };
+    const tracking = atribucion.trackingCrm(at, paginaLimpia(req.body.tracking?.pageUrl) || undefined, new Date().toISOString());
 
     // El Idempotency-Key es también el event_id: un reintento del mismo envío no cuenta doble en Meta.
     // Solo con consentimiento de cookies (tracking.metaConsent lo marca cotizar-pyme.js).
@@ -876,61 +863,42 @@ app.post('/api/cotizaciones/pyme', async (req, res) => {
         });
     };
 
-    // Destinos (Pepa, 21-12-2026: «manda todo a Kommo»): Kommo es el principal; el CRM propio (app.mercurial.cl) sigue
-    // si está configurado. Los dos van en paralelo y se esperan (Kommo 8 s, CRM 10 s; ninguno lanza aquí).
-    // Si ninguno lo recibió, el lead sale por correo a MAIL_TO como respaldo y se avisa por Telegram.
+    // Destino: Kommo (Pepa, 21-12-2026). Se espera la respuesta (plazo 8 s; kommo.js nunca lanza). Si no lo recibió,
+    // el lead sale por correo a MAIL_TO como respaldo y se avisa por Telegram.
     const { contact = {}, holder = {} } = req.body;
     const nombre = `${contact.firstName || ''} ${contact.lastName || ''}`.trim();
     const asunto = `[Web] Cotización Seguro Pyme · ${String(holder.businessName || nombre).replace(/[\u0000-\u001f\u007f]+/g, ' ').slice(0, 120)}`;
-    const lineas = lineasPyme(req.body, payload.tracking);
+    const lineas = lineasPyme(req.body, tracking);
     const conKommo = kommo.configurado || kommo.dryRun;
-    const conCrm = Boolean(CRM_URL && CRM_API_KEY);
-    const [rKommo, rCrm] = await Promise.all([
-        conKommo ? kommo.enviar({
-            titulo: asunto.replace(/^\[Web\]\s*/, '').replace('Seguro Pyme', 'Seguro Pyme (incendio)'),
-            nombre,
-            telefono: contact.phone,
-            correo: contact.email,
-            empresa: holder.businessName,
-            etiquetas: ['web', 'incendio', 'pyme', at && at.ultimo && at.ultimo.fuente],
-            nota: lineas.join('\n')
-        }) : { enviado: false },
-        conCrm ? axios.post(`${CRM_URL}/api/public/prospects`, payload, {
-            headers: { 'Content-Type': 'application/json', 'x-api-key': CRM_API_KEY, 'Idempotency-Key': idempotencyKey },
-            timeout: 10000
-        }).then(r => ({ ok: true, prospectId: r.data?.prospectId || null }), error => {
-            const status = error.response?.status;
-            console.error('[Pyme] El CRM rechazó o no respondió:', status, JSON.stringify(error.response?.data || error.message).slice(0, 500));
-            return { ok: false, status };
-        }) : { ok: false }
-    ]);
-    const enKommo = rKommo.enviado;
-    if (enKommo || rCrm.ok) {
+    const enKommo = conKommo ? (await kommo.enviar({
+        titulo: asunto.replace(/^\[Web\]\s*/, '').replace('Seguro Pyme', 'Seguro Pyme (incendio)'),
+        nombre,
+        telefono: contact.phone,
+        correo: contact.email,
+        empresa: holder.businessName,
+        etiquetas: ['web', 'incendio', 'pyme', at && at.ultimo && at.ultimo.fuente],
+        nota: lineas.join('\n')
+    })).enviado : false;
+    if (enKommo) {
         leadMeta();
-        return res.status(200).json({ success: true, message: 'Antecedentes recibidos', prospectId: rCrm.prospectId || null });
+        return res.status(200).json({ success: true, message: 'Antecedentes recibidos' });
     }
 
-    // Respaldo: no llegó a ningún destino. El correo va a MAIL_TO y se avisa por Telegram; si el correo sale, el
-    // visitante ve el envío como recibido.
-    const destino = conKommo ? 'Kommo' : 'CRM';
-    avisarTelegramRespaldo(asunto, lineas, `Lead pyme que NO llegó a ${destino}`);
+    // Respaldo: el correo va a MAIL_TO y se avisa por Telegram; si el correo sale, el visitante ve el envío como recibido.
+    if (conKommo) avisarTelegramRespaldo(asunto, lineas, 'Lead pyme que NO llegó a Kommo');
     if (mailer) {
         try {
             await mailer.sendMail({
                 from: `"Sitio Mercurial" <${MAIL_FROM}>`, to: MAIL_TO, replyTo: contact.email,
-                subject: `[RESPALDO: no llegó ${conKommo ? 'a Kommo' : 'al CRM'}] ${asunto}`,
-                text: lineas.concat(`\nCRM: ${conCrm ? rCrm.status || 'sin respuesta' : 'no configurado'} · Idempotency-Key: ${idempotencyKey}`).join('\n')
+                subject: conKommo ? `[RESPALDO: no llegó a Kommo] ${asunto}` : asunto,
+                text: lineas.concat(`\nIdempotency-Key: ${idempotencyKey}`).join('\n')
             });
             leadMeta();
-            return res.status(200).json({ success: true, message: 'Antecedentes recibidos', prospectId: null });
+            return res.status(200).json({ success: true, message: 'Antecedentes recibidos' });
         } catch (e) {
             console.error('[Pyme] Tampoco salió el correo de respaldo:', e.code || e.responseCode || 'ERROR_SMTP');
         }
     }
-    if (rCrm.status === 400) {
-        return res.status(400).json({ success: false, message: 'Hay datos que el sistema no pudo validar. Revisa el formulario.' });
-    }
-    // Errores de Kommo, 401/403/404/5xx del CRM o timeout: es un problema nuestro, no del cliente.
     return res.status(502).json({ success: false, message: 'No pudimos registrar tus antecedentes en este momento.' });
 });
 
