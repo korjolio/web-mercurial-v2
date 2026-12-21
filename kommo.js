@@ -99,7 +99,7 @@ const CLAVES_FORMULARIO = {
     'Responsabilidad civil': [],
     'Colectivo de salud': [],
     Obras: [],
-    desgravamen: []
+    desgravamen: ['edad', 'plazo_credito']
 };
 
 const numCl = n => Number(n).toLocaleString('es-CL');
