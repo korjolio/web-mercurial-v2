@@ -228,6 +228,9 @@ function esRepetido(lead, valores, existentes, abierto, ahoraS = Date.now() / 10
     const nuevo = clave => primero(valores.find(v => v.field_id === idCampo(clave)));
     const previo = clave => primero((abierto.custom_fields_values || []).find(v => v.field_id === idCampo(clave)));
     if (nuevo('ramo') === undefined || nuevo('ramo') !== previo('ramo')) return false;
+    // Desgravamen: si antes no calificaba y ahora sí (o al revés) es un lead nuevo. Como nota, quien ahora califica quedaría
+    // escondido en un lead «fuera de alcance».
+    if ((nuevo('fuera_de_alcance') === true) !== (previo('fuera_de_alcance') === true)) return false;
     if (ramo === RAMOS.transporte && !(ahoraS - abierto.created_at < DIA_S)) return false;
     // El título del lead lleva la empresa: otra empresa con el mismo celular (un contador, por ejemplo) es otra cotización.
     if (lead.empresa && !plano(abierto.name).includes(plano(lead.empresa))) return false;

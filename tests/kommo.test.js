@@ -327,6 +327,10 @@ test('esRepetido: otra patente, ruta o RUT es otra cotización; transporte solo 
   assert.equal(rep({ ramo: 'Incendio', direccion: 'Uno 1' }, { ramo: 'Incendio', direccion: 'Dos 2' }), false);
   // Corregir una respuesta que no identifica lo asegurado sigue siendo el mismo envío.
   assert.equal(rep({ ramo: 'Desgravamen', banco: 'Itaú' }, { ramo: 'Desgravamen', banco: 'Santander' }), true);
+  // Si cambia si califica, es otro lead: quien ahora califica no puede quedar dentro de uno «fuera de alcance».
+  assert.equal(rep({ ramo: 'Desgravamen', fuera_de_alcance: false }, { ramo: 'Desgravamen', fuera_de_alcance: true }), false);
+  assert.equal(rep({ ramo: 'Desgravamen', fuera_de_alcance: true }, { ramo: 'Desgravamen' }), false);
+  assert.equal(rep({ ramo: 'Desgravamen', fuera_de_alcance: true }, { ramo: 'Desgravamen', fuera_de_alcance: true }), true);
   const hoy = { created_at: AHORA_S - 3600 };
   assert.equal(rep({ ramo: 'Transporte', origen: 'Chile' }, { ramo: 'Transporte', origen: 'Chile' }), false);
   assert.equal(rep({ ramo: 'Transporte', origen: 'Chile' }, { ramo: 'Transporte', origen: 'Chile' }, hoy), true);
