@@ -56,13 +56,13 @@ test('ref y enlaces: WhatsApp con y sin texto, ya marcado, mailto simple', () =>
   const at = visita(almacen(), '?utm_source=meta&utm_campaign=Auto Nov', '', '/seguro-auto', T0);
   assert.equal(at.ref('/seguro-auto'), 'ref: meta/Auto-Nov · /seguro-auto');
   const a = href => ({ h: href, getAttribute() { return this.h; }, setAttribute(_, v) { this.h = v; } });
-  const wa = a('https://wa.me/56939319546?text=Hola%20Mercurial%2C%20tengo%20una%20consulta.');
+  const wa = a('https://wa.me/56934364934?text=Hola%20Mercurial%2C%20tengo%20una%20consulta.');
   nav.marcarEnlace(wa, 'ref: meta/x · /'); nav.marcarEnlace(wa, 'ref: otra · /');
   assert.equal(new URL(wa.h).searchParams.get('text'), 'Hola Mercurial, tengo una consulta. (ref: meta/x · /)');
-  const vacio = a('https://wa.me/56939319546');
+  const vacio = a('https://wa.me/56934364934');
   nav.marcarEnlace(vacio, 'ref: directo · /');
   assert.equal(new URL(vacio.h).searchParams.get('text'), 'Hola Mercurial (ref: directo · /)');
-  const dh = a('https://wa.me/56939319546?text=' + encodeURIComponent('Hola (ref: DH-META)'));
+  const dh = a('https://wa.me/56934364934?text=' + encodeURIComponent('Hola (ref: DH-META)'));
   nav.marcarEnlace(dh, 'ref: meta · /'); assert.ok(dh.h.endsWith(encodeURIComponent('Hola (ref: DH-META)')));
   const m = a('mailto:contacto@mercurial.cl');
   nav.marcarEnlace(m, 'ref: google/x · /');

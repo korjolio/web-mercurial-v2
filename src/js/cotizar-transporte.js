@@ -501,7 +501,7 @@
       }
       if (aviso) {
         $('.aviso-txt', aviso).textContent = mensaje || 'No pudimos enviar tus datos.';
-        $('.aviso-wa', aviso).href = `https://wa.me/56939319546?text=${encodeURIComponent(textoWhatsApp(datos))}`;
+        $('.aviso-wa', aviso).href = `https://wa.me/56934364934?text=${encodeURIComponent(textoWhatsApp(datos))}`;
         aviso.hidden = false;
       }
       if (primero) enfocar(focoDe(primero));
