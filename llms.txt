@@ -28,6 +28,7 @@ Mercurial es corredora, no compañía de seguros. Compara propuestas, explica la
 - [Incendio](https://mercurial.cl/seguros/incendio): edificio, contenidos, mercaderías, equipos y maquinaria de locales, oficinas, bodegas y plantas.
 - [Responsabilidad civil](https://mercurial.cl/seguros/responsabilidad-civil): daños a terceros y defensa judicial, incluidas las pólizas que exige un contrato o una licitación.
 - [Colectivos de salud](https://mercurial.cl/seguros/colectivos-de-salud): seguro complementario para trabajadores, con cargas familiares y opción de vida y dental.
+- [Accidentes personales](https://mercurial.cl/seguros/accidentes-personales): para el equipo de una empresa, desde 5 trabajadores. Le paga al trabajador o a sus herederos legales, no a la empresa, y no reemplaza el seguro obligatorio de la Ley 16.744.
 
 ## Seguros para personas
 
