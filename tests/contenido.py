@@ -54,6 +54,7 @@ PAGINAS = [
     ('/seguros/incendio', 'incendio', 1, 'barra', False),
     ('/seguros/responsabilidad-civil', 'responsabilidad-civil', 1, 'pasos', False),
     ('/seguros/colectivos-de-salud', 'colectivos-salud', 1, 'pasos', False),
+    ('/seguros/accidentes-personales', 'accidentes-personales', 1, 'pasos', False),
     ('/seguro-auto', 'seguro-auto', 1, 'auto', False),
     ('/desgravamen-rechazado', 'desgravamen', 1, 'desgravamen', False),
     ('/cotizar-incendio', 'cotizar-incendio', 1, 'pyme', True),
