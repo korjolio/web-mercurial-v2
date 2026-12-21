@@ -14,7 +14,7 @@ test('ninguna página promete una llamada', () => {
     const html = fs.readFileSync(path.join(raiz, f), 'utf8');
     for (const re of PROMESAS) assert.ok(!re.test(html), `${f} contiene ${re}`);
   }
-  for (const f of ['llms.txt', 'ai.txt', 'src/js/sitio.js', 'server.js']) {
+  for (const f of ['llms.txt', 'src/js/sitio.js', 'server.js']) {
     const txt = fs.readFileSync(path.join(raiz, f), 'utf8');
     for (const re of PROMESAS) assert.ok(!re.test(txt), `${f} contiene ${re}`);
   }

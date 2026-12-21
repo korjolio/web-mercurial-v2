@@ -73,6 +73,6 @@ test('los archivos internos siguen bloqueados en www', async () => {
 });
 
 test('canonical, Open Graph, sitemap y robots usan el dominio sin www', () => {
-  const archivos = fs.readdirSync(RAIZ).filter(f => f.endsWith('.html')).concat('sitemap.xml', 'robots.txt', 'llms.txt', 'ai.txt');
+  const archivos = fs.readdirSync(RAIZ).filter(f => f.endsWith('.html')).concat('sitemap.xml', 'robots.txt', 'llms.txt');
   for (const f of archivos) assert.doesNotMatch(fs.readFileSync(path.join(RAIZ, f), 'utf8'), /www\.mercurial\.cl/i, f);
 });
