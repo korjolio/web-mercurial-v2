@@ -37,7 +37,7 @@ test('los datos visibles y los del JSON-LD coinciden', () => {
   const emp = nodo('InsuranceAgency');
   assert.equal(emp['@id'], 'https://mercurial.cl/#organization');
   assert.equal(emp.telephone, '+56934364934');
-  for (const dato of [emp.legalName, emp.taxID, emp.identifier.value, emp.address.addressLocality, '+56 9 3436 4934', 'Lunes a viernes, de 9:00 a 18:30 h']) assert.ok(MAIN.includes(dato), dato);
+  for (const dato of [emp.legalName, emp.taxID, emp.identifier.value, emp.address.addressLocality, emp.employee.name, emp.employee.jobTitle, '+56 9 3436 4934', 'Lunes a viernes, de 9:00 a 18:30 h']) assert.ok(MAIN.includes(dato), dato);
   assert.equal(nodo('AboutPage').about['@id'], emp['@id']);
 });
 
