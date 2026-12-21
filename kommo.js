@@ -62,6 +62,7 @@ const CAMPOS = {
     rut: { nombre: 'RUT', tipo: 'text' },
     comuna: { nombre: 'Comuna', tipo: 'text' },
     fecha_inicio: { nombre: 'Fecha de inicio', tipo: 'date' },
+    fecha_termino: { nombre: 'Fecha de término', tipo: 'date' },
     // Flota (y camiones de la póliza anual de transporte)
     cantidad_vehiculos: { nombre: 'Cantidad de vehículos', tipo: 'text' },
     tipo_vehiculos: { nombre: 'Tipo de vehículos', tipo: 'text' },
@@ -97,11 +98,11 @@ const CAMPOS = {
 // línea de su formulario (el `seguro` de las cotizaciones; en el resto, el `tipo`). Solo claves YA validadas en
 // server.js: lo que no está en la lista no se manda como campo.
 const CLAVES_FORMULARIO = {
-    // Los tres primeros salen de las preguntas de sus formularios por pasos (cotizar-preguntas.js).
+    // Los cuatro primeros salen de las preguntas de sus formularios por pasos (cotizar-preguntas.js).
     Flotas: CLAVES.Flotas,
     'Responsabilidad civil': CLAVES['Responsabilidad civil'],
     'Colectivo de salud': CLAVES['Colectivo de salud'],
-    Obras: [],
+    Obras: CLAVES.Obras,
     desgravamen: []
 };
 

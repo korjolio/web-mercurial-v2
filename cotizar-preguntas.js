@@ -1,4 +1,4 @@
-// Preguntas de los formularios por pasos de flotas, responsabilidad civil y seguros para el equipo (21-12-2026).
+// Preguntas de los formularios por pasos de flotas, responsabilidad civil, obras y seguros para el equipo (21-12-2026).
 // Listas cerradas, validación y resumen. Archivo de servidor, no público (BLOCKED_STATIC_FILES en server.js). En las
 // páginas lo maneja src/js/cotizar-pasos.js; tests/cotizar-pasos.test.js vigila que los valores de los HTML sean estos.
 //
@@ -26,6 +26,15 @@ const fechaFutura = v => {
     return !isNaN(t) && new Date(t).toISOString().slice(0, 10) === v && t > Date.now() - 2 * DIA && t < Date.now() + 730 * DIA;
 };
 
+// Fecha real de una obra: puede haber empezado (hasta 5 años atrás) o partir más adelante (hasta 10).
+const fechaObra = v => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && !isNaN(Date.parse(v + 'T12:00:00Z'))
+    && new Date(v + 'T12:00:00Z').toISOString().slice(0, 10) === v
+    && Math.abs(Date.parse(v + 'T12:00:00Z') - (Date.now() + 2.5 * 365 * DIA)) < 7.5 * 365 * DIA;
+// Comuna de la lista oficial, sin distinguir mayúsculas ni tildes.
+const sinTildes = v => v.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim().replace(/\s+/g, ' ');
+const COMUNAS = new Map(require('./src/data/comunas.json').map(c => [sinTildes(c.comuna), c.comuna]));
+const comunaOficial = v => (typeof v === 'string' && v.length <= 80 ? COMUNAS.get(sinTildes(v)) : undefined);
+
 const VEHICULOS = ['1 a 4', '5 a 9', '10 a 29', '30 o más'];
 const TIPOS_VEHICULOS = ['Autos y camionetas', 'Camiones y pesados', 'Ambos'];
 // Estos usos no los toma la Mini Flota de Zurich (folleto MINIFLOTAS): se reciben igual y se avisa en el resumen.
@@ -33,6 +42,10 @@ const USOS_ESPECIALES = ['Arriendo', 'Pasajeros', 'Combustibles o residuos'];
 const USOS = ['Uso propio de la empresa', 'Carga de terceros', ...USOS_ESPECIALES, 'Otro uso'];
 const MOTIVOS_RC = ['Contrato o licitación', 'Proteger la operación', 'Obra', 'Evento', 'Comunidad o edificio', 'No lo sé'];
 const SEGUROS_EQUIPO = ['Salud', 'Vida', 'Dental', 'Accidentes personales', 'Protección financiera'];
+// Obras (todo riesgo construcción). Una obra sobre UF 40.000 (tope del folleto TRC de Zurich) se recibe igual y se avisa.
+const TIPOS_OBRA = ['Edificio', 'Casa o condominio', 'Galpón o bodega', 'Oficina o local', 'Camino u obra vial', 'Ampliación o remodelación', 'Otra'];
+const EXIGE_RC = ['Mandante', 'No la exigen', 'No lo sé'];
+const TOPE_OBRA_UF = 40000, TOPE_RC_OBRA_UF = 10000;
 const TRABAJADORES = ['Menos de 5', '5 a 9', '10 a 49', '50 o más'];
 
 const ACTUAL = [
@@ -55,6 +68,15 @@ const PREGUNTAS = {
         { clave: 'monto_rc', rotulo: 'Monto que necesita', ok: montoUf },
         { clave: 'fecha_limite', rotulo: 'Para cuándo lo necesita', ok: fechaFutura, opcional: true }
     ],
+    Obras: [
+        { clave: 'actividad', rotulo: 'Tipo de obra', ok: uno(TIPOS_OBRA) },
+        { clave: 'monto', rotulo: 'Valor del contrato', ok: montoUf },
+        { clave: 'comuna', rotulo: 'Comuna de la obra', ok: v => Boolean(comunaOficial(v)) },
+        { clave: 'fecha_inicio', rotulo: 'Inicio de la obra', ok: fechaObra, opcional: true },
+        { clave: 'fecha_termino', rotulo: 'Término de la obra', ok: (v, b) => fechaObra(v) && !(fechaObra(b.fecha_inicio) && v <= b.fecha_inicio), opcional: true },
+        { clave: 'quien_exige', rotulo: 'Quién exige responsabilidad civil', ok: uno(EXIGE_RC) },
+        { clave: 'monto_rc', rotulo: 'Monto de responsabilidad civil exigido', ok: montoUf, si: b => b.quien_exige === 'Mandante' }
+    ],
     'Colectivo de salud': [
         { clave: 'seguros_busca', rotulo: 'Qué seguros busca', ok: varios(SEGUROS_EQUIPO) },
         { clave: 'trabajadores', rotulo: 'Número de trabajadores', ok: uno(TRABAJADORES) },
@@ -75,7 +97,7 @@ function validar(b) {
     const errores = preguntasDe(b).filter(p => {
         const v = b[p.clave];
         if (p.si && !p.si(b)) return !falta(v);
-        return falta(v) ? !p.opcional : !p.ok(v);
+        return falta(v) ? !p.opcional : !p.ok(v, b);
     }).map(p => p.clave);
     if (falta(b.nombre) || !String(b.nombre).trim()) errores.push('nombre');
     return errores;
@@ -87,7 +109,8 @@ function normalizar(b) {
     if (!conRespuestas(b)) return r;
     for (const { clave } of preguntasDe(b)) {
         if (falta(b[clave])) continue;
-        r[clave] = clave === 'monto_rc' && b[clave] !== 'No lo sé' ? `UF ${ufNumero(b[clave]).toLocaleString('es-CL')}`
+        r[clave] = ['monto', 'monto_rc'].includes(clave) && b[clave] !== 'No lo sé' ? `UF ${ufNumero(b[clave]).toLocaleString('es-CL')}`
+            : clave === 'comuna' ? comunaOficial(b[clave])
             : typeof b[clave] === 'string' ? b[clave].replace(/[\u0000-\u001f\u007f]+/g, ' ').trim() : b[clave];
     }
     return r;
@@ -100,6 +123,12 @@ function avisos(b) {
         const especiales = (b.uso_vehiculos || []).filter(u => USOS_ESPECIALES.includes(u));
         if (especiales.length) a.push(`uso que no toman todas las compañías (${especiales.join(', ').toLowerCase()})`);
         if (b.cantidad_vehiculos === '1 a 4') a.push('menos de 5 vehículos: póliza individual para cada uno');
+    }
+    if (b.seguro === 'Obras') {
+        const enUf = v => ufNumero(String(v || '').replace(/^UF /, '')) || 0;
+        if (enUf(b.monto) > TOPE_OBRA_UF) a.push('obra sobre UF 40.000, tope de una de las compañías');
+        if (enUf(b.monto_rc) > TOPE_RC_OBRA_UF) a.push('responsabilidad civil sobre UF 10.000, tope de una de las compañías dentro del TRC');
+        if (b.fecha_inicio && Date.parse(b.fecha_inicio + 'T12:00:00Z') < Date.now() - DIA) a.push('la obra ya empezó: preguntar el avance');
     }
     if (b.seguro === 'Colectivo de salud') {
         const busca = b.seguros_busca || [];
@@ -126,5 +155,5 @@ function nombreSeguro(b) {
     return busca.length && !busca.includes('Salud') ? `Seguros para el equipo (${busca.join(', ')})` : b.seguro;
 }
 
-module.exports = { PREGUNTAS, CLAVES, MESES, SEGURO_ACTUAL, VEHICULOS, TIPOS_VEHICULOS, USOS, USOS_ESPECIALES, MOTIVOS_RC, SEGUROS_EQUIPO, TRABAJADORES,
+module.exports = { PREGUNTAS, CLAVES, MESES, SEGURO_ACTUAL, VEHICULOS, TIPOS_VEHICULOS, USOS, USOS_ESPECIALES, MOTIVOS_RC, TIPOS_OBRA, EXIGE_RC, SEGUROS_EQUIPO, TRABAJADORES,
     conRespuestas, validar, normalizar, lineas, nombreSeguro };

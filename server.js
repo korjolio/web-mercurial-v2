@@ -95,6 +95,7 @@ const RUTA_LIMPIA = {
     'terminos.html': '/terminos',
     'seguro-auto.html': '/seguro-auto',
     'seguro-responsabilidad-civil.html': '/seguros/responsabilidad-civil',
+    'seguro-obras.html': '/seguros/construccion',
     'cotizar-incendio.html': '/cotizar-incendio',
     'cotizar-transporte.html': '/cotizar-transporte',
     // Formulario pyme renombrado a incendio el 15-12-2026: el .html viejo va directo a la ruta nueva.
@@ -151,6 +152,8 @@ app.get('/seguros/incendio', (req, res) => res.sendFile('seguro-incendio.html', 
 app.get('/seguros/colectivos-de-salud', (req, res) => res.sendFile('seguro-colectivos-salud.html', { root: __dirname }));
 // Responsabilidad civil (15-12-2026): general, profesional, de productos y patronal. Formulario genérico de cotización.
 app.get('/seguros/responsabilidad-civil', (req, res) => res.sendFile('seguro-responsabilidad-civil.html', { root: __dirname }));
+// Obras (21-12-2026): todo riesgo construcción (TRC), con el formulario por pasos.
+app.get('/seguros/construccion', (req, res) => res.sendFile('seguro-obras.html', { root: __dirname }));
 // Seguro de carga para importaciones y exportaciones (certificado por embarque; indexable, en sitemap.xml).
 app.get('/seguros/transporte/importaciones-exportaciones', (req, res) => res.sendFile('seguro-carga-comex.html', { root: __dirname }));
 // Landing corta del anuncio de Meta (certificados por embarque) y página de póliza anual (límite máximo / STP).
@@ -349,9 +352,9 @@ function etiquetasKommo(b, otroRamo, fuente) {
     return ['web', ramo, sub, campana, fuente].filter(Boolean);
 }
 
-const SEGUROS_CONTACTO = ['Flotas', 'Transporte', 'Incendio', 'Responsabilidad civil', 'Colectivo de salud', 'Condominio', 'Otro'];
+const SEGUROS_CONTACTO = ['Flotas', 'Transporte', 'Incendio', 'Responsabilidad civil', 'Obras', 'Colectivo de salud', 'Condominio', 'Otro'];
 // Ramo de cada seguro del formulario genérico: etiqueta del lead en Kommo (etiquetasKommo).
-const PRODUCTO_RAMO = { Flotas: 'flotas', Transporte: 'transporte', Incendio: 'incendio', 'Responsabilidad civil': 'responsabilidad_civil', 'Colectivo de salud': 'colectivos', Condominio: 'condominio', Otro: 'otro' };
+const PRODUCTO_RAMO = { Flotas: 'flotas', Transporte: 'transporte', Incendio: 'incendio', 'Responsabilidad civil': 'responsabilidad_civil', Obras: 'obras', 'Colectivo de salud': 'colectivos', Condominio: 'condominio', Otro: 'otro' };
 const TIPOS_CONTACTO = { cotizacion: 'Cotización', consulta: 'Consulta', reclamo: 'Reclamo', desgravamen: 'Desgravamen hipotecario', carga: 'Seguro de carga internacional', certificado: 'Certificado de carga (anuncio)', auto: 'Seguro de auto' };
 // Patente chilena sin puntos ni guiones: 6 caracteres en autos (ABCD12 o AB1234), 5 en motos.
 const patenteLimpia = v => (typeof v === 'string' ? v.toUpperCase().replace(/[^A-Z0-9]/g, '') : '');
@@ -446,7 +449,7 @@ const atribucion = require('./atribucion');
 const terrestre = require('./transporte-terrestre');
 // Cotizador de transporte (/cotizar-transporte): ramas viaje específico, importación y exportación.
 const cotTransporte = require('./transporte-cotizar');
-// Formularios por pasos de flotas, responsabilidad civil y seguros para el equipo.
+// Formularios por pasos de flotas, responsabilidad civil, obras y seguros para el equipo.
 const preguntas = require('./cotizar-preguntas');
 const { paginaLimpia } = atribucion;
 

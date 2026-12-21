@@ -206,6 +206,7 @@
               </li>
               <li><a href="/seguros/incendio"><svg class="ico" aria-hidden="true"><use href="#llama"/></svg><div><b>Incendio</b><span>Locales, oficinas, bodegas y plantas</span></div></a></li>
               <li><a href="/seguros/responsabilidad-civil" aria-current="page"><svg class="ico" aria-hidden="true"><use href="#balanza"/></svg><div><b>Responsabilidad civil</b><span>Daños a terceros y defensa judicial</span></div></a></li>
+              <li><a href="/seguros/construccion"><svg class="ico" aria-hidden="true"><use href="#edificio"/></svg><div><b>Obras en construcción</b><span>Todo riesgo construcción (TRC)</span></div></a></li>
               <li><a href="/seguros/colectivos-de-salud"><svg class="ico" aria-hidden="true"><use href="#salud"/></svg><div><b>Colectivos de salud</b><span>Complemento a la Isapre o Fonasa</span></div></a></li>
             </ul></div>
             <div class="grupo-menu"><p class="tit-menu" id="dm-per">Personas</p><ul aria-labelledby="dm-per">
@@ -229,6 +230,7 @@
         <li><a href="/seguros/transporte"><svg class="ico" aria-hidden="true"><use href="#caja"/></svg>Transporte</a><ul class="sub-menu"><li><a href="/seguros/transporte/importaciones-exportaciones">Importaciones y exportaciones</a></li><li><a href="/seguros/transporte/certificado">Certificado por embarque</a></li><li><a href="/seguros/transporte/poliza-anual">Póliza anual</a></li></ul></li>
         <li><a href="/seguros/incendio"><svg class="ico" aria-hidden="true"><use href="#llama"/></svg>Incendio</a></li>
         <li><a href="/seguros/responsabilidad-civil" aria-current="page"><svg class="ico" aria-hidden="true"><use href="#balanza"/></svg>Responsabilidad civil</a></li>
+        <li><a href="/seguros/construccion"><svg class="ico" aria-hidden="true"><use href="#edificio"/></svg>Obras en construcción</a></li>
         <li><a href="/seguros/colectivos-de-salud"><svg class="ico" aria-hidden="true"><use href="#salud"/></svg>Colectivos de salud</a></li>
       </ul>
       <p class="sub" id="pm-per">Seguros para personas</p>
@@ -276,6 +278,7 @@
               <div class="opciones op-dos"><label class="op"><input type="radio" name="motivo" value="Contrato o licitación"><span>Me lo pide un contrato o licitación</span></label><label class="op"><input type="radio" name="motivo" value="Proteger la operación"><span>Quiero proteger mi operación</span></label><label class="op"><input type="radio" name="motivo" value="Obra"><span>Por una obra</span></label><label class="op"><input type="radio" name="motivo" value="Evento"><span>Por un evento</span></label><label class="op"><input type="radio" name="motivo" value="Comunidad o edificio"><span>Para una comunidad o edificio</span></label><label class="op"><input type="radio" name="motivo" value="No lo sé"><span>No estoy seguro</span></label></div>
               <span class="t-error-msg" role="alert"></span>
             </fieldset>
+            <p class="cz-pista" data-si="motivo=Obra" hidden>¿También quieres asegurar la obra? Eso lo cubre el <a href="/seguros/construccion" style="text-decoration:underline">seguro todo riesgo construcción</a>.</p>
             <p class="cz-pista" data-si="motivo=Evento" hidden>Los eventos deportivos se evalúan aparte. Déjanos tus datos igual y lo revisamos.</p>
             <div class="campo t-input-wrap"><label for="b-actividad">¿A qué se dedican?</label><input class="t-input" id="b-actividad" name="actividad" maxlength="160" placeholder="Ej.: mantención eléctrica en edificios" autocomplete="off" required aria-describedby="be-actividad" data-msg="Cuéntanos en una línea a qué se dedican."><span class="t-error-msg" id="be-actividad" role="alert"></span></div>
             <fieldset class="campo t-input-wrap" data-pregunta="monto_rc" data-msg="Escribe el monto en UF o marca «No lo sé».">
@@ -346,7 +349,7 @@
 
     <section class="sec"><div class="wrap">
       <div class="cabeza"><h2 class="grande">Otros seguros <b>para tu empresa</b></h2></div>
-      <div class="otras"><a href="/seguros/flotas"><svg class="ico" aria-hidden="true"><use href="#camion"/></svg>Flotas</a><a href="/seguros/transporte"><svg class="ico" aria-hidden="true"><use href="#caja"/></svg>Transporte</a><a href="/seguros/incendio"><svg class="ico" aria-hidden="true"><use href="#llama"/></svg>Incendio</a><a href="/seguros/colectivos-de-salud"><svg class="ico" aria-hidden="true"><use href="#salud"/></svg>Colectivos de salud</a></div>
+      <div class="otras"><a href="/seguros/flotas"><svg class="ico" aria-hidden="true"><use href="#camion"/></svg>Flotas</a><a href="/seguros/transporte"><svg class="ico" aria-hidden="true"><use href="#caja"/></svg>Transporte</a><a href="/seguros/incendio"><svg class="ico" aria-hidden="true"><use href="#llama"/></svg>Incendio</a><a href="/seguros/construccion"><svg class="ico" aria-hidden="true"><use href="#edificio"/></svg>Obras en construcción</a><a href="/seguros/colectivos-de-salud"><svg class="ico" aria-hidden="true"><use href="#salud"/></svg>Colectivos de salud</a></div>
     </div></section>
   </main>
 
@@ -365,7 +368,7 @@
 
   <script src="/src/vendor/gsap.min.js"></script>
   <script src="/src/vendor/ScrollTrigger.min.js"></script>
-  <script src="/src/js/cotizar-pasos.js?v=1"></script>
+  <script src="/src/js/cotizar-pasos.js?v=2"></script>
   <script src="/src/js/sitio.js?v=20261221c"></script>
 </body>
 
