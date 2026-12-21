@@ -335,6 +335,30 @@ test('esRepetido: otra patente, ruta o RUT es otra cotización; transporte solo 
   assert.equal(rep({ motivo: 'Consulta' }, { ramo: 'Auto' }), false);
 });
 
+test('siniestro: nunca se junta con una venta ni con otro siniestro, y va colgado del mismo contacto', async () => {
+  const tags = (...n) => ({ _embedded: { tags: n.map(name => ({ name })) } });
+  const aviso = leadFalso({ titulo: 'SINIESTRO · Vehículo o flota · Cliente Prueba', empresa: '', etiquetas: ['web', 'siniestro', 'siniestro-vehiculo'], campos: { ramo: undefined } });
+  const venta = leadFalso({ empresa: '', campos: { ramo: RAMOS.flotas } });
+  const siniestroAbierto = leadKommo({ name: 'SINIESTRO · Vehículo o flota · Cliente Prueba', ...tags('web', 'siniestro') });
+  const casos = [
+    [aviso, leadKommo(tags('web', 'flotas'))], // el cliente tiene una venta abierta
+    [{ ...aviso, campos: { ramo: RAMOS.flotas } }, leadKommo(tags('web', 'flotas'))], // aunque un día el aviso lleve Ramo
+    [aviso, siniestroAbierto], // segundo siniestro del mismo cliente
+    [venta, leadKommo({ name: siniestroAbierto.name })], // sin etiquetas en la respuesta: se reconoce por el título
+    [venta, siniestroAbierto] // cotiza con un siniestro abierto al que le pusieron el Ramo a mano
+  ];
+  for (const [envio, abierto] of casos) {
+    const { r, rutas, cuerpos } = await probar({ leads: [abierto] }, envio);
+    assert.deepEqual(r, { enviado: true, leadId: 778, status: 200 });
+    assert.deepEqual(rutas, ['POST /leads', 'POST /leads/notes']);
+    assert.deepEqual(cuerpos[0][0]._embedded.contacts, [{ id: 50, is_main: true }]);
+    assert.deepEqual(cuerpos[0][0]._embedded.tags.map(t => t.name), envio.etiquetas.map(etiqueta));
+    assert.equal(cuerpos[1][0].entity_id, 778);
+  }
+  // Sin la etiqueta, la misma venta sí se junta: la prueba de arriba mide la regla y no otra diferencia.
+  assert.equal((await probar({ leads: [leadKommo(tags('web', 'flotas'))] }, venta)).r.repetido, true);
+});
+
 test('cotizador de transporte: el mismo embarque enviado dos veces el mismo día se junta; otro embarque es otro lead', () => {
   // Un solo embarque, sin RUT ni correo (opcionales desde el 21-12-2026).
   const impo = extra => ({ tipo: 'carga', ref: 'IMPORTACION', materias: ['Textiles'], materia_otra: '', embalaje: '', medio: 'Marítimo', pais: 'China',
