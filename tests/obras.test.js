@@ -73,11 +73,12 @@ test('datos estructurados: Service, migas y FAQ, con las mismas preguntas que se
   assert.deepEqual(ld[3].mainEntity.map(q => [q.name, q.acceptedAnswer.text]), visibles);
 });
 
-test('la página trae topes, exclusiones y códigos del folleto, y no publica deducibles', () => {
-  for (const t of ['UF 40.000', 'entre UF 500 y UF 10.000', 'Malas prácticas', 'Trabajos mal realizados', 'POL 1 2013 0463', 'POL 1 2020 0209', 'href="/seguros/responsabilidad-civil">Ver seguro']) {
+test('la página trae exclusiones y códigos del folleto, y no publica deducibles ni los topes de una sola compañía', () => {
+  for (const t of ['Cada compañía de seguros fija sus propios topes', 'Malas prácticas', 'Trabajos mal realizados', 'POL 1 2013 0463', 'POL 1 2020 0209', 'href="/seguros/responsabilidad-civil">Ver seguro']) {
     assert.ok(html.includes(t), `falta «${t}»`);
   }
   assert.doesNotMatch(html.replace(/<[^>]+>/g, ' '), /deducible[^.?]*\d/i);
+  assert.doesNotMatch(html, /UF (40\.000|500\b|10\.000)|Zurich/);
   assert.match(html, /Rjcastillo<\/a> \(CC BY-SA 4\.0\)/, 'crédito de la foto');
 });
 
@@ -126,10 +127,10 @@ test('«No lo sé» y fechas en blanco se aceptan', async () => {
   assert.doesNotMatch(nota, /Inicio de la obra|Término de la obra|Revisar:/);
 });
 
-test('una obra sobre los topes, o que ya empezó, se recibe igual y queda avisado en la nota', async () => {
+test('una obra sobre los topes de Zurich, o que ya empezó, se recibe igual y queda avisado en la nota', async () => {
   assert.equal((await enviar(obra({ empresa: 'Obra Grande SpA', monto: '250.000', monto_rc: '20.000', fecha_inicio: enDias(-90) }))).status, 200);
   const { nota } = await kommoDe('Obra Grande SpA');
-  assert.match(nota, /Revisar: obra sobre UF 40\.000[^\n]*responsabilidad civil sobre UF 10\.000[^\n]*la obra ya empezó/);
+  assert.match(nota, /Revisar: obra sobre UF 40\.000, el tope de Zurich[^\n]*responsabilidad civil sobre UF 10\.000, el tope de Zurich[^\n]*la obra ya empezó/);
   assert.deepEqual(P.lineas({ ...obra(), ...P.normalizar(obra({ monto: '40.000', monto_rc: '10.000' })) }).filter(l => /Revisar/.test(l)), [], 'justo en el tope no avisa');
 });
 

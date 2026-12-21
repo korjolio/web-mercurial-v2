@@ -42,10 +42,11 @@ const USOS_ESPECIALES = ['Arriendo', 'Pasajeros', 'Combustibles o residuos'];
 const USOS = ['Uso propio de la empresa', 'Carga de terceros', ...USOS_ESPECIALES, 'Otro uso'];
 const MOTIVOS_RC = ['Contrato o licitación', 'Proteger la operación', 'Obra', 'Evento', 'Comunidad o edificio', 'No lo sé'];
 const SEGUROS_COLECTIVOS = ['Salud', 'Vida', 'Dental', 'Accidentes personales', 'Protección financiera'];
-// Obras (todo riesgo construcción). Una obra sobre UF 40.000 (tope del folleto TRC de Zurich) se recibe igual y se avisa.
+// Obras (todo riesgo construcción). Los topes son solo de Zurich (folleto TRC; otras compañías tienen otros): no van en la
+// página. Una obra que los supera se recibe igual y la nota avisa que no calza con Zurich.
 const TIPOS_OBRA = ['Edificio', 'Casa o condominio', 'Galpón o bodega', 'Oficina o local', 'Camino u obra vial', 'Ampliación o remodelación', 'Otra'];
 const EXIGE_RC = ['Mandante', 'No la exigen', 'No lo sé'];
-const TOPE_OBRA_UF = 40000, TOPE_RC_OBRA_UF = 10000;
+const ZURICH_OBRA_UF = 40000, ZURICH_RC_OBRA_UF = 10000;
 const TRABAJADORES = ['Menos de 5', '5 a 9', '10 a 49', '50 o más'];
 
 const ACTUAL = [
@@ -126,8 +127,8 @@ function avisos(b) {
     }
     if (b.seguro === 'Obras') {
         const enUf = v => ufNumero(String(v || '').replace(/^UF /, '')) || 0;
-        if (enUf(b.monto) > TOPE_OBRA_UF) a.push('obra sobre UF 40.000, tope de una de las compañías');
-        if (enUf(b.monto_rc) > TOPE_RC_OBRA_UF) a.push('responsabilidad civil sobre UF 10.000, tope de una de las compañías dentro del TRC');
+        if (enUf(b.monto) > ZURICH_OBRA_UF) a.push('obra sobre UF 40.000, el tope de Zurich: ver otra compañía');
+        if (enUf(b.monto_rc) > ZURICH_RC_OBRA_UF) a.push('responsabilidad civil sobre UF 10.000, el tope de Zurich dentro del TRC: ver otra compañía');
         if (b.fecha_inicio && Date.parse(b.fecha_inicio + 'T12:00:00Z') < Date.now() - DIA) a.push('la obra ya empezó: preguntar el avance');
     }
     if (b.seguro === 'Colectivo de salud') {
