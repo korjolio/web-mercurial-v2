@@ -152,7 +152,7 @@ app.get('/seguros/flotas', (req, res) => res.sendFile('seguro-flotas.html', { ro
 app.get('/seguros/transporte', (req, res) => res.sendFile('seguro-transporte.html', { root: __dirname }));
 app.get('/seguros/incendio', (req, res) => res.sendFile('seguro-incendio.html', { root: __dirname }));
 app.get('/seguros/colectivos-de-salud', (req, res) => res.sendFile('seguro-colectivos-salud.html', { root: __dirname }));
-// Accidentes personales para el equipo de una empresa (21-12-2026).
+// Accidentes personales para los trabajadores de una empresa (21-12-2026).
 app.get('/seguros/accidentes-personales', (req, res) => res.sendFile('seguro-accidentes-personales.html', { root: __dirname }));
 // Responsabilidad civil (15-12-2026): general, profesional, de productos y patronal. Formulario genérico de cotización.
 app.get('/seguros/responsabilidad-civil', (req, res) => res.sendFile('seguro-responsabilidad-civil.html', { root: __dirname }));

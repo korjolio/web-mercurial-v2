@@ -37,7 +37,7 @@ test('accidentes personales: dice a quién paga, que no reemplaza la Ley 16.744 
   assert.doesNotMatch(t, /\$\s?\d|precio|desde UF|aprobación inmediata/i);
 });
 
-test('accidentes personales: es el mismo formulario del equipo, con «Accidentes personales» ya marcado', () => {
+test('accidentes personales: es el mismo formulario de colectivos de salud, con «Accidentes personales» ya marcado', () => {
   const form = f => leer(f).match(/<form [^>]*data-pasos[\s\S]*?<\/form>/)[0].replace(/wa\.me\/\d+\?text=[^"]+/g, 'wa');
   const aqui = form('seguro-accidentes-personales.html');
   assert.equal((aqui.match(/ checked>/g) || []).length, 1);
