@@ -1,8 +1,8 @@
 /* Formulario de incendio por pasos (/seguros/incendio, 21-12-2026). Usa los pasos y las listas de cotizar-transporte.css
    y los campos de sitio.css; aquí va solo lo propio. */
-.inc { position: relative; z-index: 2; margin-top: -48px; scroll-margin-top: 88px; }
-.inc .wrap { max-width: 884px; }
-.inc .tarjeta-form { background: #fff; }
+.inc { position: relative; z-index: 2; margin-top: -72px; scroll-margin-top: 88px; }
+.inc .wrap { max-width: 820px; }
+.inc .tarjeta-form { background: #fff; box-shadow: 0 24px 50px -24px rgba(13,35,64,.5); }
 .inc-tit { margin-bottom: 18px; font-size: clamp(20px, 2.4vw, 26px); font-weight: 600; letter-spacing: -.01em; color: var(--navy); }
 .inc-recibido { display: flex; gap: 10px; margin: 0 0 16px; padding: 12px 14px; border-radius: 12px; background: var(--celeste); border: 1px solid var(--azul-claro); font-size: 15px; color: var(--tx2); }
 .inc-recibido[hidden] { display: none; }
@@ -29,6 +29,9 @@
 .t-input-wrap.is-error label.inc-chk { border-color: var(--error); }
 
 @media (max-width: 700px) {
-  .inc { margin-top: -28px; }
   .inc-lista, .inc-tres { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 560px) {
+  .inc { margin-top: -64px; }
+  .inc .wrap { width: calc(100% - 32px); }
 }

@@ -9,7 +9,7 @@ Revisa las 16 páginas a 1440 y 390 px:
   - un solo <main>, un solo <h1>, encabezados sin saltos dentro de <main>, todas las <img> con alt;
   - a lo más un formulario por página (y el número esperado);
   - a lo más un botón relleno en la primera pantalla y al menos una acción visible;
-  - noindex donde corresponde (certificado, promoción, cotizar-incendio).
+  - noindex donde corresponde (certificado, promoción).
 Con --enviar, además envía cada formulario con datos ficticios y exige respuesta 200 y mensaje de éxito.
 
 Uso (desde la raíz del repo):
@@ -19,7 +19,7 @@ Uso (desde la raíz del repo):
   ... tests/contenido.py --base http://localhost:3983 --sin-arrancar   # usa un servidor ya levantado
 
 Al arrancar el servidor usa MAIL_DRY_RUN=1, MOTOR_LEADS_DRY_RUN=1, CHATWOOT_DRY_RUN=1 y un CRM falso local para
-/cotizar-incendio. Las solicitudes a terceros (Google, Meta, BCI…) se responden vacías: la prueba no manda nada afuera.
+/seguros/incendio. Las solicitudes a terceros (Google, Meta, BCI…) se responden vacías: la prueba no manda nada afuera.
 """
 import argparse
 import http.server
@@ -51,12 +51,11 @@ PAGINAS = [
     ('/seguros/transporte/certificado', 'certificado', 1, 'certificado', True),
     ('/seguros/transporte/poliza-anual', 'poliza-anual', 0, None, False),  # ídem, ?tipo=anual
     ('/cotizar-transporte', 'cotizar-transporte', 1, 'poliza', False),
-    ('/seguros/incendio', 'incendio', 1, 'barra', False),
+    ('/seguros/incendio', 'incendio', 1, 'incendio', False),
     ('/seguros/responsabilidad-civil', 'responsabilidad-civil', 1, 'barra', False),
     ('/seguros/colectivos-de-salud', 'colectivos-salud', 1, 'barra', False),
     ('/seguro-auto', 'seguro-auto', 1, 'auto', False),
     ('/desgravamen-rechazado', 'desgravamen', 1, 'desgravamen', False),
-    ('/cotizar-incendio', 'cotizar-incendio', 1, 'pyme', True),
     ('/consultas-y-reclamos', 'consultas', 1, 'consulta', False),
     ('/politica-privacidad', 'privacidad', 0, None, False),
 ]
@@ -169,29 +168,33 @@ def llenar(page, tipo):
         page.fill(f'{f} [name=nombre]', NOMBRE)
         page.fill(f'{f} [name=correo]', CORREO)
         page.fill(f'{f} [name=mensaje]', 'Mensaje de prueba (local).')
-    elif tipo == 'pyme':
-        page.fill('#c_nombre', 'Cliente')
-        page.fill('#c_apellido', 'Prueba')
-        page.fill('#c_email', CORREO)
-        page.fill('#c_telefono', TEL)
-        page.fill('#rut', RUT)
-        page.fill('#razon_social', EMPRESA)
-        page.wait_for_function("document.querySelector('#tipo_ubicacion').options.length > 1")
-        for s in ('#tipo_ubicacion', '#muro', '#techo', '#antiguedad'):
-            elegir(page, s)
-        page.fill('#direccion', 'Calle Prueba 123')
-        page.fill('#pisos', '1')
-        for campo, texto in (('#comuna', 'Providencia'), ('#actividad', 'oficina')):
+    elif tipo == 'incendio':
+        # Por pasos: llena y avanza hasta el último; enviar() aprieta el botón final.
+        seguir = lambda n: (page.click('#form-incendio .enviar'), page.wait_for_selector(f'#form-incendio [data-paso="{n}"]:not([hidden])'))
+        page.fill('#i-nombre', NOMBRE)
+        page.fill('#i-tel', TEL)
+        page.fill('#i-correo', CORREO)
+        page.fill('#i-empresa', EMPRESA)
+        seguir(2)
+        page.fill('#i-dir', 'Calle Prueba 123')
+        for campo, texto in (('#i-comuna', 'Providencia'), ('#i-act', 'oficina')):
             page.click(campo)
             page.keyboard.type(texto, delay=20)
-            lista = page.locator(f'#{page.get_attribute(campo, "aria-controls")} [role=option]').first
-            lista.wait_for(state='visible', timeout=5000)
-            lista.click()
-        page.fill('#m_contenido', '1000')
+            page.locator(f'{campo}-lista [role=option]').first.click()
+        for s in ('#i-ubic', '#i-muro', '#i-techo', '#i-anti'):
+            elegir(page, s)
+        page.fill('#i-pisos', '1')
+        page.check('[name=cerca_mar][value=No]', force=True)
+        page.check('[name=cerca_rio][value="No sé"]', force=True)
+        seguir(3)
+        page.fill('#m_contenido', '1.000')
+        seguir(4)
+        page.check('[name=siniestros][value=No]', force=True)
+        page.fill('#i-rut', RUT)
 
 
 def enviar(page, tipo):
-    api = '/api/cotizaciones/pyme' if tipo == 'pyme' else '/api/contacto'
+    api = '/api/cotizaciones/pyme' if tipo == 'incendio' else '/api/contacto'
     llenar(page, tipo)
     boton = page.locator('main form button[type=submit]').first
     with page.expect_response(lambda r: api in r.url and r.request.method == 'POST', timeout=30000) as info:
@@ -201,7 +204,7 @@ def enviar(page, tipo):
     if r.status != 200:
         return f'{api} respondió {r.status}: {cuerpo[:200]}'
     try:
-        page.wait_for_selector('main .exito:not([hidden]), main .ok:not([hidden]), #responseModal.active .modal-icon.success', timeout=8000)
+        page.wait_for_selector('main .exito:not([hidden]), main .ok:not([hidden])', timeout=8000)
     except Exception:
         return f'{api} respondió 200 pero no apareció el mensaje de éxito'
     return None

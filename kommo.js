@@ -1,5 +1,5 @@
 // Leads de la web → Kommo (CRM en prueba, dic. 2026). Desde el 21-12-2026 es el destino de todos los leads de
-// /api/contacto (server.js espera la respuesta para marcar el correo) y recibe una copia de /cotizar-incendio.
+// /api/contacto (server.js espera la respuesta para marcar el correo) y recibe también los pasos del formulario de incendio (incendio.js).
 // Si Kommo falla, el correo sale marcado como respaldo.
 //
 // Crea en una sola llamada el lead, su contacto (nombre, celular, correo) y la empresa, con etiquetas por ramo

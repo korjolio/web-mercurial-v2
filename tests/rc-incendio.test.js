@@ -142,7 +142,7 @@ test('sitemap y llms.txt listan responsabilidad civil; nadie enlaza a /cotizar-p
   for (const f of ['llms.txt']) {
     const t = fs.readFileSync(path.join(RAIZ, f), 'utf8');
     assert.match(t, /https:\/\/mercurial\.cl\/seguros\/responsabilidad-civil/, f);
-    assert.match(t, /https:\/\/mercurial\.cl\/cotizar-incendio/, f);
+    assert.match(t, /https:\/\/mercurial\.cl\/seguros\/incendio/, f);
     assert.doesNotMatch(t, /cotizar-pyme/, f);
   }
   const paginas = fs.readdirSync(RAIZ).filter(f => f.endsWith('.html'));
