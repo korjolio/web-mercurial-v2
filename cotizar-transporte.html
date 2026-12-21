@@ -51,7 +51,7 @@
 
   <link rel="stylesheet" href="/src/css/marco.css?v=20261120c">
   <link rel="stylesheet" href="/src/css/sitio.css?v=20261215">
-  <link rel="stylesheet" href="/src/css/cotizar-transporte.css?v=3">
+  <link rel="stylesheet" href="/src/css/cotizar-transporte.css?v=4">
 <style>
     .firma { margin-top: 20px; color: var(--tx2); font-size: 14px; }
   </style>
@@ -110,11 +110,12 @@
             <div class="grupo-menu"><p class="tit-menu" id="dm-emp">Empresas</p><ul aria-labelledby="dm-emp">
               <li><a href="/seguros/flotas"><svg class="ico" aria-hidden="true"><use href="#camion"/></svg><div><b>Flotas</b><span>Camiones, camionetas y autos de la empresa</span></div></a></li>
               <li><a href="/seguros/transporte"><svg class="ico" aria-hidden="true"><use href="#caja"/></svg><div><b>Transporte</b><span>Carga por ruta, puerto o importada</span></div></a>
-                <ul class="sub-menu" aria-label="Transporte: más opciones"><li><a href="/seguros/transporte/importaciones-exportaciones">Importaciones y exportaciones</a></li><li><a href="/seguros/transporte/certificado">Certificado por embarque</a></li><li><a href="/seguros/transporte/poliza-anual">Póliza anual</a></li></ul>
+                <ul class="sub-menu" aria-label="Transporte: más opciones"><li><a href="/seguros/transporte/importaciones-exportaciones">Importaciones y exportaciones</a></li><li><a href="/seguros/transporte/poliza-anual">Póliza anual</a></li><li><a href="/cotizar-transporte" aria-current="page">Cotizar seguro de transporte</a></li></ul>
               </li>
               <li><a href="/seguros/incendio"><svg class="ico" aria-hidden="true"><use href="#llama"/></svg><div><b>Incendio</b><span>Locales, oficinas, bodegas y plantas</span></div></a></li>
               <li><a href="/seguros/responsabilidad-civil"><svg class="ico" aria-hidden="true"><use href="#balanza"/></svg><div><b>Responsabilidad civil</b><span>Daños a terceros y defensa judicial</span></div></a></li>
               <li><a href="/seguros/colectivos-de-salud"><svg class="ico" aria-hidden="true"><use href="#salud"/></svg><div><b>Colectivos de salud</b><span>Complemento a la Isapre o Fonasa</span></div></a></li>
+              <li><a href="/seguros/accidentes-personales"><svg class="ico" aria-hidden="true"><use href="#personas"/></svg><div><b>Accidentes personales</b><span>Muerte, invalidez y gastos médicos</span></div></a></li>
             </ul></div>
             <div class="grupo-menu"><p class="tit-menu" id="dm-per">Personas</p><ul aria-labelledby="dm-per">
               <li><a href="/seguro-auto"><svg class="ico" aria-hidden="true"><use href="#auto"/></svg><div><b>Seguro de auto</b><span>Cobertura completa, pérdida total o RC</span></div></a></li>
@@ -134,10 +135,11 @@
       <p class="sub" id="pm-emp">Seguros para empresas</p>
       <ul aria-labelledby="pm-emp">
         <li><a href="/seguros/flotas"><svg class="ico" aria-hidden="true"><use href="#camion"/></svg>Flotas</a></li>
-        <li><a href="/seguros/transporte"><svg class="ico" aria-hidden="true"><use href="#caja"/></svg>Transporte</a><ul class="sub-menu"><li><a href="/seguros/transporte/importaciones-exportaciones">Importaciones y exportaciones</a></li><li><a href="/seguros/transporte/certificado">Certificado por embarque</a></li><li><a href="/seguros/transporte/poliza-anual">Póliza anual</a></li></ul></li>
+        <li><a href="/seguros/transporte"><svg class="ico" aria-hidden="true"><use href="#caja"/></svg>Transporte</a><ul class="sub-menu"><li><a href="/seguros/transporte/importaciones-exportaciones">Importaciones y exportaciones</a></li><li><a href="/seguros/transporte/poliza-anual">Póliza anual</a></li><li><a href="/cotizar-transporte" aria-current="page">Cotizar seguro de transporte</a></li></ul></li>
         <li><a href="/seguros/incendio"><svg class="ico" aria-hidden="true"><use href="#llama"/></svg>Incendio</a></li>
         <li><a href="/seguros/responsabilidad-civil"><svg class="ico" aria-hidden="true"><use href="#balanza"/></svg>Responsabilidad civil</a></li>
         <li><a href="/seguros/colectivos-de-salud"><svg class="ico" aria-hidden="true"><use href="#salud"/></svg>Colectivos de salud</a></li>
+        <li><a href="/seguros/accidentes-personales"><svg class="ico" aria-hidden="true"><use href="#personas"/></svg>Accidentes personales</a></li>
       </ul>
       <p class="sub" id="pm-per">Seguros para personas</p>
       <ul aria-labelledby="pm-per">
@@ -338,15 +340,16 @@
               <div class="opciones op-cortas"><label class="op"><input type="radio" name="frecuencia" value="uno"><span>Un embarque</span></label><label class="op"><input type="radio" name="frecuencia" value="varios"><span>Varios al año</span></label></div>
               <span class="t-error-msg"></span>
             </fieldset>
-            <div class="ct-instante" id="ct-instante" data-frecuencia="uno" hidden>
-              <p><b>¿Es un solo embarque?</b> Hay un formulario más corto, con 6 datos. O sigue aquí: en los dos casos te escribimos con la cotización.</p>
-              <a class="btn btn-borde ct-instante-btn" id="ct-instante-btn" href="/seguros/transporte/certificado">Ir al formulario corto <svg class="ico" aria-hidden="true"><use href="#der"/></svg></a>
-            </div>
             <div class="dos pt-dos pt-una-movil">
               <div class="campo t-input-wrap"><label for="c-valor"><span data-uno="Valor de la mercadería" data-varios="Valor por embarque">Valor de la mercadería</span> <small>(US$, el de tu factura)</small></label><input class="t-input" id="c-valor" name="valor_usd" type="text" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="Ej.: 25.000" required data-tipo="usd" data-msg="Escribe el valor aproximado en US$ (solo números)."><span class="t-error-msg"></span></div>
               <div class="campo t-input-wrap" data-frecuencia="uno"><label for="c-fecha-emb">Fecha estimada</label><input class="t-input" id="c-fecha-emb" name="fecha_embarque" type="date" required data-dias="365" data-msg="Elige una fecha desde hoy y dentro de los próximos 12 meses."><span class="t-error-msg"></span></div>
               <div class="campo t-input-wrap" data-frecuencia="varios"><label for="c-embarques">Embarques al año</label><select class="t-input" id="c-embarques" name="embarques" required data-msg="Elige cuántos embarques al año."><option value="">Elegir</option><option>1 a 5</option><option>6 a 12</option><option>13 a 30</option><option>Más de 30</option></select><span class="t-error-msg"></span></div>
             </div>
+            <fieldset class="campo t-input-wrap" id="g-transbordo" data-frecuencia="uno" hidden>
+              <legend>¿Hace transbordo? <small>(opcional)</small></legend>
+              <div class="opciones op-cortas"><label class="op"><input type="radio" name="transbordo" value="Sí"><span>Sí</span></label><label class="op"><input type="radio" name="transbordo" value="No"><span>No</span></label></div>
+              <span class="t-error-msg"></span>
+            </fieldset>
             <div class="campo t-input-wrap" data-frecuencia="varios"><label for="c-valor-anual">Valor anual estimado <small>(US$)</small></label><input class="t-input" id="c-valor-anual" name="valor_anual_usd" type="text" inputmode="numeric" autocomplete="off" maxlength="13" placeholder="Ej.: 300.000" required data-tipo="usd-anual" data-msg="Escribe el valor anual en US$ (solo números)."><span class="pt-ayuda">Para una sola póliza que cubre todos tus embarques del año.</span><span class="t-error-msg"></span></div>
           </div>
 
@@ -359,14 +362,14 @@
               <span class="t-error-msg"></span>
             </fieldset>
             <div class="dos pt-dos pt-una-movil">
-              <div class="campo t-input-wrap"><label for="c-rut" data-juridica="RUT de la empresa" data-natural="RUT">RUT de la empresa</label><input class="t-input" id="c-rut" name="rut" inputmode="text" autocomplete="off" maxlength="12" placeholder="76.123.456-7" required data-tipo="rut" data-vacio="Escribe el RUT." data-msg="Revisa el RUT: el dígito verificador no calza."><span class="pt-ayuda" data-juridica="Para cotizar a nombre de tu empresa." data-natural="Para cotizar a tu nombre.">Para cotizar a nombre de tu empresa.</span><span class="t-error-msg"></span></div>
+              <div class="campo t-input-wrap"><label for="c-rut"><span data-juridica="RUT de la empresa" data-natural="RUT">RUT de la empresa</span> <small data-opcional hidden>(opcional)</small></label><input class="t-input" id="c-rut" name="rut" inputmode="text" autocomplete="off" maxlength="12" placeholder="76.123.456-7" required data-tipo="rut" data-vacio="Escribe el RUT." data-msg="Revisa el RUT: el dígito verificador no calza."><span class="pt-ayuda" data-juridica="Para cotizar a nombre de tu empresa." data-natural="Para cotizar a tu nombre.">Para cotizar a nombre de tu empresa.</span><span class="t-error-msg"></span></div>
               <div class="campo t-input-wrap"><label for="c-empresa" data-juridica="Razón social" data-natural="Nombre completo">Razón social</label><input class="t-input" id="c-empresa" name="empresa" autocomplete="organization" maxlength="160" required data-msg="Escribe la razón social o tu nombre completo."><span class="t-error-msg"></span></div>
             </div>
             <div class="dos pt-dos pt-una-movil">
               <div class="campo t-input-wrap" id="w-nombre"><label for="c-nombre">Nombre de contacto</label><input class="t-input" id="c-nombre" name="nombre" autocomplete="name" maxlength="120" required data-msg="Escribe tu nombre."><span class="t-error-msg"></span></div>
               <div class="campo t-input-wrap"><label for="c-tel">Celular</label><input class="t-input" id="c-tel" name="telefono" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="+56 9 1234 5678" required data-tipo="tel" data-vacio="Escribe tu celular." data-msg="Revisa el celular: 9 dígitos que empiezan con 9, por ejemplo +56 9 1234 5678."><span class="t-error-msg"></span></div>
             </div>
-            <div class="campo t-input-wrap"><label for="c-correo">Correo</label><input class="t-input" id="c-correo" name="correo" type="email" autocomplete="email" maxlength="120" required data-vacio="Escribe tu correo." data-msg="Revisa el correo: no es válido."><span class="t-error-msg"></span></div>
+            <div class="campo t-input-wrap"><label for="c-correo">Correo <small data-opcional hidden>(opcional)</small></label><input class="t-input" id="c-correo" name="correo" type="email" autocomplete="email" maxlength="120" required data-vacio="Escribe tu correo." data-msg="Revisa el correo: no es válido."><span class="t-error-msg"></span></div>
             <div class="campo t-input-wrap"><label for="c-aseg">¿Cómo aseguras hoy? <small>(opcional)</small></label><select class="t-input" id="c-aseg" name="asegura_hoy"><option value="">Elegir</option><option value="Tengo póliza propia">Tengo mi propia póliza</option><option value="Agente de aduana">Lo ve mi agente de aduana</option><option value="Forwarder">Lo ve mi forwarder</option><option value="Lo incluye mi proveedor">Lo incluye mi proveedor</option><option value="No aseguro">No tengo seguro</option></select><span class="t-error-msg"></span></div>
             <div class="trampa" aria-hidden="true"><label for="c-sitio">No llenar</label><input id="c-sitio" name="sitio_web" tabindex="-1" autocomplete="off"></div>
           </div>
@@ -423,7 +426,7 @@
   <footer class="oscuro mc-marco"><div class="wrap">
     <div class="pie">
       <div><img class="logo-pie" src="/src/img/logo/mercurial-horizontal-blanco.svg" alt="Mercurial Corredores de Seguros" width="655" height="190" loading="lazy"><p class="pie-txt">Corredores de seguros para empresas y personas. Santiago, Chile. Lunes a viernes, de 9:00 a 18:30 h.</p></div>
-      <div><h2 class="pie-tit">Empresas</h2><ul><li><a href="/seguros/flotas">Flotas</a></li><li><a href="/seguros/transporte">Transporte</a></li><li><a href="/seguros/transporte/importaciones-exportaciones">Importaciones y exportaciones</a></li><li><a href="/seguros/transporte/certificado">Certificado por embarque</a></li><li><a href="/seguros/transporte/poliza-anual">Póliza anual de transporte</a></li><li><a href="/seguros/incendio">Incendio</a></li><li><a href="/seguros/responsabilidad-civil">Responsabilidad civil</a></li><li><a href="/seguros/colectivos-de-salud">Colectivos de salud</a></li><li><a href="/cotizar-incendio">Cotizar seguro de incendio</a></li></ul><h2 class="pie-tit">Personas</h2><ul><li><a href="/seguro-auto">Seguro de auto</a></li><li><a href="/desgravamen-rechazado">Seguro de desgravamen</a></li></ul></div>
+      <div><h2 class="pie-tit">Empresas</h2><ul><li><a href="/seguros/flotas">Flotas</a></li><li><a href="/seguros/transporte">Transporte</a></li><li><a href="/seguros/transporte/importaciones-exportaciones">Importaciones y exportaciones</a></li><li><a href="/seguros/transporte/poliza-anual">Póliza anual de transporte</a></li><li><a href="/seguros/incendio">Incendio</a></li><li><a href="/seguros/responsabilidad-civil">Responsabilidad civil</a></li><li><a href="/seguros/colectivos-de-salud">Colectivos de salud</a></li><li><a href="/seguros/accidentes-personales">Accidentes personales</a></li><li><a href="/cotizar-transporte" aria-current="page">Cotizar seguro de transporte</a></li><li><a href="/cotizar-incendio">Cotizar seguro de incendio</a></li></ul><h2 class="pie-tit">Personas</h2><ul><li><a href="/seguro-auto">Seguro de auto</a></li><li><a href="/desgravamen-rechazado">Seguro de desgravamen</a></li></ul></div>
       <div><h2 class="pie-tit">Contacto</h2><ul><li><a href="https://wa.me/56934364934?text=Hola%20Mercurial%2C%20quiero%20cotizar%20un%20seguro%20de%20transporte%20de%20carga." target="_blank" rel="noopener">WhatsApp +56 9 3436 4934</a></li><li><a href="/consultas-y-reclamos">Consultas y reclamos</a></li><li><a href="/seguros/transporte/preguntas-frecuentes">Preguntas frecuentes: transporte</a></li><li><a href="/seguro-auto/preguntas-frecuentes">Preguntas frecuentes: auto</a></li></ul></div>
       <div><h2 class="pie-tit">Información regulatoria</h2><ul><li>Registro CMF N° 8929</li><li>RUT 76.826.322-1</li><li>Reclamos según la Circular CMF N° 2131</li><li><a href="https://www.cmfchile.cl" target="_blank" rel="noopener">Portal CMF</a></li></ul></div>
     </div>
@@ -437,7 +440,7 @@
   <!-- Antes de sitio.js: arma las filas de camiones para que sitio.js les ponga el desplegable del sitio.
        buscador.js (componente de los campos «¿Qué transportas?» y «Embalaje») va antes de cotizar-transporte.js. -->
   <script src="/src/js/buscador.js?v=1"></script>
-  <script src="/src/js/cotizar-transporte.js?v=5"></script>
+  <script src="/src/js/cotizar-transporte.js?v=6"></script>
   <script src="/src/js/sitio.js?v=20261221"></script>
 </body>
 

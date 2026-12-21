@@ -342,6 +342,21 @@ test('esRepetido: otra patente, ruta o RUT es otra cotización; transporte solo 
   assert.equal(rep({ motivo: 'Consulta' }, { ramo: 'Auto' }), false);
 });
 
+test('cotizador de transporte: el mismo embarque enviado dos veces el mismo día se junta; otro embarque es otro lead', () => {
+  // Un solo embarque, sin RUT ni correo (opcionales desde el 21-12-2026).
+  const impo = extra => ({ tipo: 'carga', ref: 'IMPORTACION', materias: ['Textiles'], materia_otra: '', embalaje: '', medio: 'Marítimo', pais: 'China',
+    valor_usd: 25000, frecuencia: 'uno', fecha_embarque: '2027-01-10', transbordo: 'No', tipo_persona: 'juridica', rut: '', correo: '', ...extra });
+  const campos = b => camposContacto(b, { ramo: 'transporte', ter: cotTransporte.resumen(b), rut: '' });
+  const previo = leadKommo({ created_at: AHORA_S - 3600, custom_fields_values: armarCampos(campos(impo()), KOMMO_COMPLETO).valores });
+  const rep = (extra, abierto = previo) => esRepetido(leadFalso({ campos: campos(impo(extra)), empresa: '' }), armarCampos(campos(impo(extra)), KOMMO_COMPLETO).valores, KOMMO_COMPLETO, abierto, AHORA_S);
+  assert.equal(rep({}), true);
+  assert.equal(rep({ transbordo: 'Sí', valor_usd: 26000 }), true, 'corregir una respuesta no crea otro lead');
+  assert.equal(rep({ pais: 'Perú' }), false, 'otra ruta');
+  assert.equal(rep({ fecha_embarque: '2027-01-20' }), false, 'otra fecha');
+  assert.equal(rep({ materias: ['Herramientas'] }), false, 'otra mercadería');
+  assert.equal(rep({}, { ...previo, created_at: AHORA_S - 2 * 24 * 3600 }), false, 'otro día');
+});
+
 test('el celular se compara exacto: un contacto que Kommo encontró por otro dato no cuenta', async () => {
   const otro = contactoKommo({ custom_fields_values: [{ field_code: 'PHONE', values: [{ value: '+56960000008' }] }] });
   assert.deepEqual((await probar({ contactos: [otro] })).rutas, ['POST /leads/complex', 'POST /leads/notes']);
