@@ -58,6 +58,7 @@ PAGINAS = [
     ('/desgravamen-rechazado', 'desgravamen', 1, 'desgravamen', False),
     ('/cotizar-incendio', 'cotizar-incendio', 1, 'pyme', True),
     ('/consultas-y-reclamos', 'consultas', 1, 'consulta', False),
+    ('/quienes-somos', 'quienes-somos', 0, None, False),
     ('/politica-privacidad', 'privacidad', 0, None, False),
 ]
 # Páginas donde la primera pantalla puede no tener acción (texto legal) o es el formulario mismo.
