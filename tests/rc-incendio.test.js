@@ -112,7 +112,7 @@ test('/cotizar-incendio responde 200 con textos de incendio y sin la fuente Inte
   assert.doesNotMatch(visible, /pyme/i);
   assert.doesNotMatch(html, /family=Inter/, 'B7: una sola familia (Albert Sans)');
   assert.match(fs.readFileSync(path.join(RAIZ, 'styles.css'), 'utf8'), /--font-sans: 'Albert Sans'/);
-  assert.match(html, /cotizar-pyme\.js\?v=13/);
+  assert.match(html, /cotizar-pyme\.js\?v=14/);
   assert.match(html, /styles\.css\?v=3/);
 });
 

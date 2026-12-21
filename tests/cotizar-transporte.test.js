@@ -255,7 +255,7 @@ test('salida corta (TRANSPORTE-CONTACTO): necesidad de la lista y resumen sin RU
   assert.equal(r.etiqueta, 'no estoy seguro');
 });
 
-test('página: rama visible arriba, salida corta, «No estoy seguro», precio al instante y plazos en horario hábil', () => {
+test('página: rama visible arriba, salida corta, «No estoy seguro», precio al instante y horario sin plazo', () => {
   assert.match(HTML, /<p class="ct-elegida" id="ct-elegida" hidden>/);
   assert.match(HTML, /¿Prefieres que te escribamos\? <button type="button" class="ct-corto-btn" id="ct-corto-btn">Deja empresa y celular<\/button>/);
   assert.match(HTML, /name="rama" value="contacto"><span>[\s\S]*?<b>No estoy seguro<\/b>/);
@@ -268,7 +268,7 @@ test('página: rama visible arriba, salida corta, «No estoy seguro», precio al
   assert.match(HTML, /Carga máxima por camión <small>\(UF\)<\/small>/);
   assert.doesNotMatch(HTML, /por WhatsApp hoy|el mismo día/);
   assert.doesNotMatch(leer('seguro-transporte-poliza-anual.html'), /el mismo día/);
-  assert.match(HTML, /horario hábil \(lun–vie 9:00–18:30\)/);
+  assert.match(HTML, /desde el \+56 9 3436 4934, de lunes a viernes de 9:00 a 18:30/);
 });
 
 /* ---------- server.js: /api/contacto → Kommo ---------- */

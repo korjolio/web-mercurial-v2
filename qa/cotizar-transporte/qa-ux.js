@@ -86,7 +86,7 @@ const hoyMas = d => { const t = new Date(); t.setDate(t.getDate() + d); return `
       await p.locator('.exito:not([hidden])').waitFor({ timeout: 5000 });
       await foto(p, 'corto-exito');
       const txt = await p.locator('.exito').textContent();
-      if (!/horario hábil \(lun–vie 9:00–18:30\)/.test(txt) || !/terminado en 0009/.test(txt) || /hoy/.test(txt)) falla(`${tag}: éxito corto ${txt}`);
+      if (!/de lunes a viernes de 9:00 a 18:30/.test(txt) || !/terminado en 0009/.test(txt) || /hoy/.test(txt)) falla(`${tag}: éxito corto ${txt}`);
       const env = R.envios.filter(e => e.tag === tag).pop();
       const c = env && env.cuerpo;
       if (!c || c.ref !== 'TRANSPORTE-CONTACTO' || c.tipo !== 'carga' || c.empresa !== 'Transportes Prueba SpA' || c.telefono !== '+56 9 6000 0009'
@@ -208,7 +208,7 @@ const hoyMas = d => { const t = new Date(); t.setDate(t.getDate() + d); return `
       const c = R.envios.filter(e => e.tag === tag && e.cuerpo.ref === 'IMPORTACION').pop().cuerpo;
       if (c.nombre !== 'Ana Pérez Soto' || c.tipo_persona !== 'natural' || c.rut !== '22.222.222-2') falla(`${tag}: payload persona natural ${JSON.stringify(c)}`);
       const txt = await p.locator('.pt-exito-txt').textContent();
-      if (!/horario hábil/.test(txt)) falla(`${tag}: éxito importación ${txt}`);
+      if (!/de lunes a viernes de 9:00 a 18:30/.test(txt)) falla(`${tag}: éxito importación ${txt}`);
       // Paso del tiempo: el éxito sigue igual a los 10 s.
       if (!mob) { await p.waitForTimeout(10000); if (!await p.locator('.exito:not([hidden])').count()) falla(`${tag}: el éxito desapareció a los 10 s`); }
       await foto(p, 'importacion-5-exito');
