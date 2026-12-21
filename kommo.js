@@ -23,6 +23,8 @@
 // Si falta KOMMO_SUBDOMINIO o KOMMO_TOKEN no hace nada. Nunca lanza: server.js no lo espera y si Kommo falla o tarda
 // más de PLAZO_MS solo queda «[Kommo] …» en el log, sin datos personales.
 
+const { CLAVES } = require('./cotizar-preguntas');
+
 const PLAZO_MS = 8000;
 // Lectura de los campos de Kommo: plazo corto (si falla, el lead sale sin campos) y se recuerda 10 minutos.
 const PLAZO_CAMPOS_MS = 3000;
@@ -95,9 +97,10 @@ const CAMPOS = {
 // línea de su formulario (el `seguro` de las cotizaciones; en el resto, el `tipo`). Solo claves YA validadas en
 // server.js: lo que no está en la lista no se manda como campo.
 const CLAVES_FORMULARIO = {
-    Flotas: [],
-    'Responsabilidad civil': [],
-    'Colectivo de salud': [],
+    // Los tres primeros salen de las preguntas de sus formularios por pasos (cotizar-preguntas.js).
+    Flotas: CLAVES.Flotas,
+    'Responsabilidad civil': CLAVES['Responsabilidad civil'],
+    'Colectivo de salud': CLAVES['Colectivo de salud'],
     Obras: [],
     desgravamen: []
 };
