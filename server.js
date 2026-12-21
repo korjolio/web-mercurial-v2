@@ -84,6 +84,7 @@ const RUTA_LIMPIA = {
     'seguro-transporte.html': '/seguros/transporte',
     'seguro-incendio.html': '/seguros/incendio',
     'seguro-colectivos-salud.html': '/seguros/colectivos-de-salud',
+    'seguro-accidentes-personales.html': '/seguros/accidentes-personales',
     'seguro-carga-comex.html': '/seguros/transporte/importaciones-exportaciones',
     'seguro-transporte-poliza-anual.html': '/seguros/transporte/poliza-anual',
     'preguntas-frecuentes-transporte.html': '/seguros/transporte/preguntas-frecuentes',
@@ -151,6 +152,8 @@ app.get('/seguros/flotas', (req, res) => res.sendFile('seguro-flotas.html', { ro
 app.get('/seguros/transporte', (req, res) => res.sendFile('seguro-transporte.html', { root: __dirname }));
 app.get('/seguros/incendio', (req, res) => res.sendFile('seguro-incendio.html', { root: __dirname }));
 app.get('/seguros/colectivos-de-salud', (req, res) => res.sendFile('seguro-colectivos-salud.html', { root: __dirname }));
+// Accidentes personales para los trabajadores de una empresa (21-12-2026).
+app.get('/seguros/accidentes-personales', (req, res) => res.sendFile('seguro-accidentes-personales.html', { root: __dirname }));
 // Responsabilidad civil (15-12-2026): general, profesional, de productos y patronal. Formulario genérico de cotización.
 app.get('/seguros/responsabilidad-civil', (req, res) => res.sendFile('seguro-responsabilidad-civil.html', { root: __dirname }));
 // Seguro de carga para importaciones y exportaciones (certificado por embarque; indexable, en sitemap.xml).
