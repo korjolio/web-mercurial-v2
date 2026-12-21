@@ -241,7 +241,10 @@
         return;
       }
 
-      const datos = Object.fromEntries(new FormData(form).entries());
+      const fd = new FormData(form);
+      const datos = Object.fromEntries(fd.entries());
+      // Casillas de selección múltiple (cotizar-pasos.js): viajan en un arreglo.
+      $$('input[data-varios]:checked', form).forEach(i => { datos[i.name] = fd.getAll(i.name); });
       datos.tipo = datos.tipo || form.dataset.envio;
       datos.pagina = location.origin + location.pathname;
       if (atrib) datos.atribucion = atrib.paraEnvio();
@@ -276,6 +279,8 @@
       const conError = camposServidor.map(c => form.elements[c]).filter(el => el instanceof HTMLElement && el.type !== 'hidden' && el.type !== 'radio');
       conError.forEach(el => marcar(el));
       if (conError.length) conError[0].focus();
+      // Formularios por pasos: el error puede estar en un paso que ya no se ve (cotizar-pasos.js vuelve a él).
+      if (camposServidor.length) form.dispatchEvent(new CustomEvent('campos-invalidos', { detail: camposServidor }));
 
       enviar.disabled = false;
       if (!ok) {
