@@ -2,7 +2,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const http = require('node:http');
-const { crearKommo, armar, armarCampos, camposContacto, camposPyme, CAMPOS, RAMOS, CLAVES_FORMULARIO, baseKommo, telefonoE164, etiqueta, idLead } = require('../kommo.js');
+const { crearKommo, armar, armarCampos, esRepetido, camposContacto, camposPyme, CAMPOS, RAMOS, CLAVES_FORMULARIO, baseKommo, telefonoE164, etiqueta, idLead } = require('../kommo.js');
 const cotTransporte = require('../transporte-cotizar.js');
 const terrestre = require('../transporte-terrestre.js');
 
@@ -27,6 +27,9 @@ function servidorFalso(responder) {
   });
   return new Promise(ok => srv.listen(0, '127.0.0.1', () => ok({ srv, llamadas, base: `http://127.0.0.1:${srv.address().port}/api/v4` })));
 }
+
+// Las lecturas (campos, y búsqueda del celular) van aparte de lo que se escribe en Kommo.
+const escritas = f => f.llamadas.filter(l => l.metodo !== 'GET');
 
 test('teléfono en E.164 y etiquetas limpias', () => {
   assert.equal(telefonoE164('9 6000 0009'), '+56960000009');
@@ -82,11 +85,12 @@ test('crea el lead y después la nota, con el token como Bearer', async () => {
   try {
     const r = await crearKommo(ENV, { ...silencio, base: f.base }).enviar(leadFalso());
     assert.deepEqual(r, { enviado: true, leadId: 777, status: 200 });
-    assert.equal(f.llamadas.length, 2);
-    assert.equal(f.llamadas[0].url, '/api/v4/leads/complex');
-    assert.equal(f.llamadas[0].auth, 'Bearer token-falso');
-    assert.equal(f.llamadas[1].url, '/api/v4/leads/notes');
-    assert.deepEqual(f.llamadas[1].cuerpo, [{ entity_id: 777, note_type: 'common', params: { text: 'Tipo: Cotización\nSeguro: Flotas' } }]);
+    const [lead, nota] = escritas(f);
+    assert.equal(escritas(f).length, 2);
+    assert.equal(lead.url, '/api/v4/leads/complex');
+    assert.ok(f.llamadas.every(l => l.auth === 'Bearer token-falso'));
+    assert.equal(nota.url, '/api/v4/leads/notes');
+    assert.deepEqual(nota.cuerpo, [{ entity_id: 777, note_type: 'common', params: { text: 'Tipo: Cotización\nSeguro: Flotas' } }]);
   } finally { f.srv.close(); }
 });
 
@@ -97,7 +101,7 @@ test('si Kommo rechaza, no lanza, no manda nota y el log no lleva datos personal
     const r = await crearKommo(ENV, { log: () => {}, logError: m => errores.push(m), base: f.base }).enviar(leadFalso());
     assert.equal(r.enviado, false);
     assert.equal(r.status, 400);
-    assert.equal(f.llamadas.length, 1);
+    assert.equal(escritas(f).length, 1);
     assert.ok(errores.every(m => !m.includes('Cliente') && !m.includes('6000')));
   } finally { f.srv.close(); }
 });
@@ -117,7 +121,7 @@ test('KOMMO_URL_PRUEBA solo vale para un Kommo falso en esta máquina', async ()
     const url = f.base.replace('/api/v4', '');
     const r = await crearKommo({ ...ENV, KOMMO_URL_PRUEBA: url }, silencio).enviar(leadFalso({ nota: '' }));
     assert.deepEqual(r, { enviado: true, leadId: 9, status: 200 });
-    assert.equal(f.llamadas.length, 1);
+    assert.equal(escritas(f).length, 1);
   } finally { f.srv.close(); }
   // Cualquier otra URL se ignora: el token solo viaja a {subdominio}.kommo.com.
   for (const otra of ['https://otro.example.com', 'http://10.0.0.5:8080', 'http://127.0.0.1.example.com:80', 'http://localhost:3000/x']) {
@@ -217,7 +221,7 @@ test('manda los campos con su id, mantiene la nota y lee la lista de Kommo una s
     const k = crearKommo(ENV, { ...silencio, base: f.base });
     await k.enviar(conCampos);
     assert.equal((await k.enviar(conCampos)).enviado, true);
-    const lecturas = f.llamadas.filter(l => l.metodo === 'GET');
+    const lecturas = f.llamadas.filter(l => l.metodo === 'GET' && l.url.includes('/custom_fields'));
     assert.deepEqual(lecturas.map(l => [l.url, l.auth]), [['/api/v4/leads/custom_fields?limit=250', 'Bearer token-falso']]);
     for (const l of complejos(f)) assert.deepEqual(l.custom_fields_values, [
       { field_id: idDe('ramo'), values: [{ enum_id: 1000 }] }, { field_id: idDe('cantidad_vehiculos'), values: [{ value: '5 a 9' }] }]);
@@ -255,4 +259,124 @@ test('un 500 con campos no se reintenta (podría duplicar el lead): sale el resp
     assert.equal((await crearKommo(ENV, { ...silencio, base: f.base }).enviar(conCampos)).enviado, false);
     assert.equal(complejos(f).length, 1);
   } finally { f.srv.close(); }
+});
+
+// --- Envíos repetidos: se busca el celular antes de crear ---
+const AHORA_S = Math.floor(Date.now() / 1000);
+const campo = (clave, valor) => ({ field_id: idDe(clave), values: [clave === 'ramo' ? { value: valor, enum_id: RAMO(valor) } : { value: valor }] });
+const contactoKommo = (extra = {}) => ({
+  id: 50, name: 'Cliente Prueba', custom_fields_values: [{ field_code: 'PHONE', values: [{ value: '+56960000009' }] }], _embedded: { leads: [{ id: 300 }], companies: [] }, ...extra });
+const leadKommo = (extra = {}) => ({
+  id: 300, name: 'Cotización Flotas · Empresa Prueba SpA', status_id: 1, created_at: AHORA_S - 5 * 86400, is_deleted: false,
+  custom_fields_values: [campo('ramo', 'Flotas')], ...extra });
+// Kommo falso con contactos y leads ya guardados. `falla` cambia la respuesta de una ruta.
+const kommoConDatos = ({ contactos = [contactoKommo()], leads = [leadKommo()], falla = () => null } = {}) => servidorFalso(url => {
+  const f = falla(url);
+  if (f) return f;
+  if (url.includes('/custom_fields')) return [200, { _embedded: { custom_fields: KOMMO_COMPLETO } }];
+  if (url.includes('/contacts?')) return [200, { _embedded: { contacts: contactos } }];
+  if (url.includes('/leads?')) return [200, { _embedded: { leads: leads.filter(l => decodeURIComponent(url).includes(`filter[id][]=${l.id}`)) } }];
+  if (url.endsWith('/leads/complex')) return [200, [{ id: 777, contact_id: 51 }]];
+  if (url.endsWith('/leads')) return [200, { _embedded: { leads: [{ id: 778 }] } }];
+  return [200, {}];
+});
+const probar = async (opciones, lead = conCampos) => {
+  const f = await kommoConDatos(opciones);
+  const logs = [];
+  try {
+    const r = await crearKommo(ENV, { log: m => logs.push(m), logError: m => logs.push(m), base: f.base }).enviar(lead);
+    assert.ok(logs.every(m => !m.includes('6000') && !m.includes('Cliente') && !m.includes('Empresa Prueba') && !m.includes('5 a 9')), logs.join());
+    return { r, f, rutas: escritas(f).map(l => `${l.metodo} ${l.url.replace('/api/v4', '')}`), cuerpos: escritas(f).map(l => l.cuerpo) };
+  } finally { f.srv.close(); }
+};
+
+test('repetido: mismo celular y ramo con el lead abierto → nota y campos vacíos en ese lead, sin crear otro', async () => {
+  const { r, f, rutas, cuerpos } = await probar({ leads: [leadKommo({ custom_fields_values: [campo('ramo', 'Flotas'), campo('motivo', 'Lo que ya estaba')] })] },
+    leadFalso({ campos: { ramo: RAMOS.flotas, motivo: 'Otro motivo', cantidad_vehiculos: '5 a 9' } }));
+  assert.deepEqual(r, { enviado: true, leadId: 300, status: 200, repetido: true, llenas: ['ramo', 'motivo'] });
+  assert.deepEqual(rutas, ['POST /leads/notes', 'PATCH /leads/300']);
+  assert.ok(f.llamadas.some(l => l.url === '/api/v4/contacts?query=56960000009&with=leads&limit=50'));
+  assert.equal(cuerpos[0][0].entity_id, 300);
+  assert.match(cuerpos[0][0].params.text, /^Volvió a enviar un formulario del sitio\.\n\nTipo: Cotización\nSeguro: Flotas$/);
+  assert.deepEqual(cuerpos[1], { custom_fields_values: [campo('cantidad_vehiculos', '5 a 9')] }); // el motivo escrito no se toca
+});
+
+test('otro ramo, lead cerrado u otra empresa → lead nuevo en el mismo contacto', async () => {
+  for (const lead of [
+    leadKommo({ custom_fields_values: [campo('ramo', 'Incendio')] }), leadKommo({ custom_fields_values: null }),
+    leadKommo({ status_id: 142 }), leadKommo({ status_id: 143 }), leadKommo({ name: 'Cotización Flotas · Otra Empresa Ltda.' })
+  ]) {
+    const { r, rutas, cuerpos } = await probar({ leads: [lead], contactos: [contactoKommo({ _embedded: { leads: [{ id: 300 }], companies: [{ id: 60 }] } })] });
+    assert.deepEqual(r, { enviado: true, leadId: 778, status: 200 });
+    assert.deepEqual(rutas, ['POST /leads', 'POST /leads/notes']);
+    assert.deepEqual(cuerpos[0][0]._embedded, { contacts: [{ id: 50, is_main: true }], companies: [{ id: 60 }], tags: [{ name: 'web' }, { name: 'flotas' }, { name: 'google-ads' }] });
+    assert.equal(cuerpos[0][0].custom_fields_values.length, 2);
+    assert.equal(cuerpos[1][0].entity_id, 778);
+  }
+});
+
+test('esRepetido: otra patente, ruta o RUT es otra cotización; transporte solo el mismo día; «Otro» nunca', () => {
+  const rep = (campos, previos, extra = {}) => esRepetido(leadFalso({ campos, empresa: '' }), armarCampos(campos, KOMMO_COMPLETO).valores, KOMMO_COMPLETO,
+    leadKommo({ custom_fields_values: Object.entries(previos).map(([k, v]) => campo(k, v)), ...extra }), AHORA_S);
+  assert.equal(rep({ ramo: 'Auto', vehiculo: 'ABCD12' }, { ramo: 'Auto', vehiculo: 'abcd12' }), true);
+  assert.equal(rep({ ramo: 'Auto', vehiculo: 'ABCD12' }, { ramo: 'Auto', vehiculo: 'WXYZ99' }), false);
+  assert.equal(rep({ ramo: 'Incendio', rut: '1-9' }, { ramo: 'Incendio' }), true); // antes no se sabía el RUT
+  assert.equal(rep({ ramo: 'Incendio', direccion: 'Uno 1' }, { ramo: 'Incendio', direccion: 'Dos 2' }), false);
+  assert.equal(rep({ ramo: 'Incendio', direccion: 'Uno 1', comuna: 'Maipú' }, { ramo: 'Incendio', direccion: 'Uno 1', comuna: 'Ñuñoa' }), false);
+  // Corregir una respuesta que no identifica lo asegurado sigue siendo el mismo envío.
+  assert.equal(rep({ ramo: 'Desgravamen', banco: 'Itaú' }, { ramo: 'Desgravamen', banco: 'Santander' }), true);
+  const hoy = { created_at: AHORA_S - 3600 };
+  assert.equal(rep({ ramo: 'Transporte', origen: 'Chile' }, { ramo: 'Transporte', origen: 'Chile' }), false);
+  assert.equal(rep({ ramo: 'Transporte', origen: 'Chile' }, { ramo: 'Transporte', origen: 'Chile' }, hoy), true);
+  assert.equal(rep({ ramo: 'Transporte', origen: 'Chile' }, { ramo: 'Transporte', origen: 'Perú' }, hoy), false);
+  const dia = h => Date.UTC(2027, 0, 10, h) / 1000;
+  assert.equal(rep({ ramo: 'Transporte', fecha_inicio: '2027-01-10' }, { ramo: 'Transporte', fecha_inicio: dia(3) }, hoy), true);
+  assert.equal(rep({ ramo: 'Transporte', fecha_inicio: '2027-01-12' }, { ramo: 'Transporte', fecha_inicio: dia(3) }, hoy), false);
+  assert.equal(rep({ ramo: 'Otro' }, { ramo: 'Otro' }), false);
+  assert.equal(rep({ motivo: 'Consulta' }, { ramo: 'Auto' }), false);
+});
+
+test('el celular se compara exacto: un contacto que Kommo encontró por otro dato no cuenta', async () => {
+  const otro = contactoKommo({ custom_fields_values: [{ field_code: 'PHONE', values: [{ value: '+56960000008' }] }] });
+  assert.deepEqual((await probar({ contactos: [otro] })).rutas, ['POST /leads/complex', 'POST /leads/notes']);
+  // Celular que no es un celular chileno completo: ni se busca.
+  const { f, rutas } = await probar({}, leadFalso({ telefono: '22 123 4567' }));
+  assert.deepEqual(rutas, ['POST /leads/complex', 'POST /leads/notes']);
+  assert.equal(f.llamadas.some(l => l.url.includes('/contacts')), false);
+});
+
+test('varios contactos con el mismo celular: se revisan los leads de todos', async () => {
+  const { r } = await probar({
+    contactos: [contactoKommo({ id: 90, _embedded: { leads: [] } }), contactoKommo({ id: 40, _embedded: { leads: [{ id: 299 }] } }), contactoKommo()],
+    leads: [leadKommo({ status_id: 143 }), leadKommo({ id: 299 })]
+  });
+  assert.equal(r.leadId, 299);
+  assert.equal(r.repetido, true);
+});
+
+test('si algo del control falla, el lead se crea como siempre', async () => {
+  const siempre = ['POST /leads/complex', 'POST /leads/notes'];
+  for (const status of [204, 401, 403, 500]) assert.deepEqual((await probar({ falla: u => (u.includes('/contacts?') ? [status, {}] : null) })).rutas, siempre, String(status));
+  assert.deepEqual((await probar({ falla: u => (u.includes('/leads?') ? [500, {}] : null) })).rutas, siempre);
+  // La nota en el lead abierto no quedó: se crea otro lead, en el mismo contacto.
+  let notas = 0;
+  assert.deepEqual((await probar({ falla: u => (u.endsWith('/leads/notes') && ++notas === 1 ? [500, {}] : null) })).rutas, ['POST /leads/notes', 'POST /leads', 'POST /leads/notes']);
+  // Kommo rechaza colgarlo del contacto: lead y contacto nuevos.
+  const { r, rutas } = await probar({ leads: [], falla: u => (u.endsWith('/leads') ? [400, {}] : null) });
+  assert.deepEqual(rutas, ['POST /leads', ...siempre]);
+  assert.equal(r.leadId, 777);
+  // Los campos vacíos no se pudieron llenar: la nota ya lleva todo.
+  assert.equal((await probar({ falla: u => (u.endsWith('/leads/300') ? [500, {}] : null) })).r.repetido, true);
+});
+
+test('la búsqueda que no responde no frena el lead', async () => {
+  const srv = http.createServer((req, res) => {
+    if (req.url.includes('/contacts?')) return; // nunca responde
+    req.resume(); req.on('end', () => res.writeHead(200, { 'Content-Type': 'application/json' }).end(req.url.endsWith('/complex') ? '[{"id":5}]' : '{}'));
+  });
+  await new Promise(ok => srv.listen(0, '127.0.0.1', ok));
+  try {
+    const r = await crearKommo(ENV, { ...silencio, plazoMs: 200, base: `http://127.0.0.1:${srv.address().port}/api/v4` }).enviar(conCampos);
+    assert.deepEqual(r, { enviado: true, leadId: 5, status: 200 });
+  } finally { srv.closeAllConnections(); srv.close(); }
 });

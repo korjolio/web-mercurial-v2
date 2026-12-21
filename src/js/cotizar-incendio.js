@@ -4,6 +4,8 @@
  *
  *   Paso 1  contacto            → POST /api/cotizaciones/incendio/paso: crea el lead. Desde aquí nadie se pierde.
  *   Paso 2  local, 3 montos     → el mismo endpoint completa ese lead, sin hacer esperar al visitante.
+ *           Si el cliente ya tenía una cotización de incendio abierta, con la dirección el servidor decide si es la misma
+ *           propiedad o un lead nuevo; por eso cada paso lleva también el contacto.
  *   Paso 4  seguridad, adicionales y contratante → POST /api/cotizaciones/pyme con todo. Si algún paso no llegó, no importa.
  *
  * El servidor (incendio.js) recuerda qué lead completar en una cookie HttpOnly cifrada: esta página nunca ve el id.
@@ -306,7 +308,7 @@
     const parte = PARTES[n](), firma = JSON.stringify(parte);
     if (est.enviado[n] === firma) return Promise.resolve();
     const tarea = fila.then(async () => {
-      const r = await mandar('/api/cotizaciones/incendio/paso', { paso: n, envio_id: est.id, ...parte, ...origen() }, 20000);
+      const r = await mandar('/api/cotizaciones/incendio/paso', { paso: n, envio_id: est.id, ...PARTES[1](), ...parte, ...origen() }, 20000);
       if (!r.guardado) return;
       est.enviado[n] = firma;
       if (n === 1) { recibido.hidden = est.paso === 1; medir(); }

@@ -61,6 +61,8 @@
     .cierre .enlaces { display: flex; flex-wrap: wrap; gap: 4px 28px; }
     /* Quiénes somos: texto propio junto a las compañías */
     .confianza .quienes p { margin-top: 14px; color: #cfdbe8; font-size: 16px; max-width: 38ch; }
+    .confianza .mas-quienes { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 8px; font-weight: 600; color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+    .confianza .mas-quienes .ico { width: 18px; height: 18px; }
     /* Pasos en celular: una grilla compacta de 2×2 en vez de una lista larga */
     @media (max-width: 560px) {
       .pasos-compactos .pasos { grid-template-columns: 1fr 1fr; gap: 24px 16px; }
@@ -166,7 +168,7 @@
             </ul></div>
           </div>
         </li>
-        <li><a href="/#mercurial">Quiénes somos</a></li>
+        <li><a href="/quienes-somos">Quiénes somos</a></li>
       </ul>
     </nav>
     <div class="acc"><a class="btn btn-borde" href="https://wa.me/56934364934?text=Hola%20Mercurial%2C%20quiero%20cotizar%20un%20seguro." target="_blank" rel="noopener">Hablar con un ejecutivo</a><a class="btn btn-azul" href="#cotizar">Cotizar</a></div>
@@ -190,7 +192,7 @@
       </ul>
       <p class="sub" id="pm-mer">Mercurial</p>
       <ul aria-labelledby="pm-mer">
-        <li><a href="/#mercurial"><svg class="ico" aria-hidden="true"><use href="#escudo"/></svg>Quiénes somos</a></li>
+        <li><a href="/quienes-somos"><svg class="ico" aria-hidden="true"><use href="#escudo"/></svg>Quiénes somos</a></li>
         <li><a href="/consultas-y-reclamos"><svg class="ico" aria-hidden="true"><use href="#mensaje"/></svg>Consultas y reclamos</a></li>
       </ul>
       <div class="acc"><a class="btn btn-borde" href="https://wa.me/56934364934?text=Hola%20Mercurial%2C%20quiero%20cotizar%20un%20seguro." target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#wa"/></svg>WhatsApp +56 9 3436 4934</a></div>
@@ -274,7 +276,7 @@
     </div></section>
 
     <section class="confianza oscuro franja-cias" id="mercurial"><div class="wrap">
-      <div class="quienes"><h2>Somos Mercurial, <b>corredores de seguros</b></h2><p>No somos una compañía de seguros: cotizamos con distintas compañías, te explicamos las diferencias entre las propuestas y, si decides contratar, gestionamos tu póliza.</p></div>
+      <div class="quienes"><h2>Somos Mercurial, <b>corredores de seguros</b></h2><p>No somos una compañía de seguros: cotizamos con distintas compañías, te explicamos las diferencias entre las propuestas y, si decides contratar, gestionamos tu póliza.</p><a class="mas-quienes" href="/quienes-somos">Quiénes somos y nuestro registro CMF <svg class="ico" aria-hidden="true"><use href="#der"/></svg></a></div>
       <div class="cias" role="region" aria-label="Compañías de seguros">
         <div class="cias-pista">
           <ul><li><img src="/src/img/companias/bci.svg" alt="BCI Seguros" width="600" height="136" loading="lazy"></li><li><img src="/src/img/companias/chubb.png" alt="Chubb" width="550" height="92" loading="lazy"></li><li><img src="/src/img/companias/consorcio.svg" alt="Consorcio" width="136" height="28" loading="lazy"></li><li><img src="/src/img/companias/contempora.png" alt="Contempora" width="542" height="200" loading="lazy"></li><li><img src="/src/img/companias/continental.png" alt="Continental" width="300" height="83" loading="lazy"></li><li><img src="/src/img/companias/hdi.png" alt="HDI Seguros" width="100" height="64" loading="lazy"></li><li><img src="/src/img/companias/metlife.png" alt="MetLife" width="354" height="80" loading="lazy"></li><li><img src="/src/img/companias/reale.png" alt="Reale Seguros" width="1600" height="562" loading="lazy"></li><li><img src="/src/img/companias/sura.png" alt="SURA" width="582" height="265" loading="lazy"></li><li><img src="/src/img/companias/southbridge.png" alt="Southbridge" width="400" height="82" loading="lazy"></li><li><img src="/src/img/companias/zurich.svg" alt="Zurich" width="129" height="33" loading="lazy"></li></ul>

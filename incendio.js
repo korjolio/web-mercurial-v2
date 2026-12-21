@@ -9,6 +9,12 @@
 // nadie más la recibe y no sirve sin la llave, que sale de KOMMO_TOKEN. Además tiene que calzar con el id de envío de
 // esa pestaña, así dos personas en el mismo computador no mezclan sus leads. La respuesta nunca lleva el id del lead.
 //
+// Cliente que ya tiene un lead de incendio abierto (kommo.js, «Envíos repetidos», lo encuentra por el celular): en el paso 1
+// todavía no se sabe si cotiza la misma propiedad u otra. El contacto queda como nota en ese lead y la cookie va sin
+// lead («por decidir»). Con la dirección, en el paso 2, kommo.js decide: misma dirección y comuna, sigue en ese lead; otra,
+// lead nuevo en el mismo contacto. Si el lead abierto no tenía dirección (alguien que abandonó en el paso 1), se sigue en él.
+// En un lead que ya existía no se pisa lo que traía escrito: la nota lleva las respuestas nuevas.
+//
 // Los catálogos son las listas exactas del cotizador «Seguro de Pymes» de ANS (src/data/pyme-catalogos.js,
 // docs/referencia/ans-pyme-campos.md). «No sé» NO es una opción de ANS: se acepta para no perder al visitante y el
 // resumen lo lista en «Falta confirmar antes de cotizar».
@@ -235,6 +241,8 @@ function montar(app, { kommo, camposPyme, atribucion, paginaLimpia, mailer, corr
         return p;
     }
 
+    // En un lead que ya existía antes de esta visita no se cambia lo que traía escrito (cookie.x).
+    const sinPisar = (campos, previo) => Object.fromEntries(Object.entries(campos).filter(([k]) => !(previo.x || []).includes(k)));
     const enLinea = v => limpio(v).replace(/[\u0000-\u001f\u007f]+/g, ' ').slice(0, 120);
     const quien = b => enLinea(limpio(objeto(b.holder).businessName) || limpio(b.company) || nombreDe(objeto(b.contact)));
     const pie = (b, at) => [
@@ -278,17 +286,19 @@ function montar(app, { kommo, camposPyme, atribucion, paginaLimpia, mailer, corr
         // puede ser uno que ya existía con otras conversaciones.
         if (previo && previo.l) {
             const r = await kommo.actualizar(previo.l, { nota: ['CONTACTO CORREGIDO por el visitante. Usar estos datos:', ...contacto].join('\n') });
-            if (r.enviado) return { status: 200, lead: previo.l };
+            if (r.enviado) return { status: 200, lead: previo.l, llenas: previo.x };
         }
         const lineas = ['Tipo: Cotización Incendio, paso 1 de 4 (contacto)', ...contacto,
-            'Todavía está completando el formulario. Si no lo termina, este es su contacto.', ...pie(b, at)].filter(Boolean);
+            'Todavía está completando el formulario. Si no lo termina, este es su contacto. Si cotiza otra propiedad, queda en un lead aparte.', ...pie(b, at)].filter(Boolean);
         const r = conKommo() ? await kommo.enviar(nuevoLead(b, at, lineas)) : { enviado: false };
+        // Ya tenía un lead de incendio con dirección: puede ser esa propiedad u otra. Se decide en el paso 2.
+        const porDecidir = Boolean(r.repetido && r.llenas.includes('direccion'));
         const asunto = `[Web] Cotización Incendio · ${quien(b)}`;
         const salio = await correo(b, r.enviado ? `${asunto} · ya está en Kommo` : conKommo() ? `[RESPALDO: no llegó a Kommo] ${asunto}` : asunto, lineas);
         if (conKommo() && !r.enviado) avisarTelegramRespaldo(asunto, lineas, 'Lead de incendio que NO llegó a Kommo');
         if (!r.enviado && !salio) return { status: 502 };
         leadMeta(req, b, at, envio);
-        return { status: 200, lead: r.leadId || null };
+        return { status: 200, lead: porDecidir ? null : r.leadId || null, porDecidir, llenas: r.llenas };
     }
 
     app.post('/api/cotizaciones/incendio/paso', async (req, res, next) => {
@@ -309,17 +319,32 @@ function montar(app, { kommo, camposPyme, atribucion, paginaLimpia, mailer, corr
                 if (!contactoPermitido(ipCliente(req))) return res.status(429).json(OCUPADO);
                 const r = await unaVez(envio, [datos, previo && previo.c], () => guardarContacto(req, b, envio, previo));
                 if (r.status !== 200) return res.status(r.status).json({ success: false, message: 'No pudimos guardar tus datos en este momento.' });
-                dejarCookie(req, res, { l: r.lead, e: huella(envio), c });
+                dejarCookie(req, res, { l: r.lead, d: r.porDecidir, x: r.llenas, e: huella(envio), c });
                 return res.json({ success: true, guardado: true });
             }
 
+            // Paso 2 con el lead por decidir: con la dirección, kommo.js encuentra el de esa propiedad o crea uno nuevo.
+            if (paso === 2 && previo && previo.d) {
+                const falta = erroresContacto(b);
+                if (falta.length) return res.status(400).json(INCOMPLETO(falta));
+                if (!avancePermitido(ipCliente(req))) return res.status(429).json(OCUPADO);
+                const r = await unaVez(envio, [paso, b.contact, b.company, b.location, b.building], async () => {
+                    const at = atribucion.leerAtribucion(b);
+                    const lineas = [`Tipo: Cotización Incendio, paso 2 de 4 (${PASOS[2]})`, ...lineasContacto(b), ...lineasLocal(b), lineaPorConfirmar(b), ...pie(b, at)].filter(Boolean);
+                    const k = await kommo.enviar(nuevoLead(b, at, lineas));
+                    return { status: k.enviado ? 200 : 502, lead: k.leadId, llenas: k.llenas };
+                });
+                if (r.status !== 200) return res.json({ success: true, guardado: false });
+                dejarCookie(req, res, { l: r.lead, x: r.llenas, e: previo.e, c: previo.c });
+                return res.json({ success: true, guardado: true });
+            }
             // Pasos 2 y 3: solo completan un lead que ya existe. Sin él, todo llega con el último paso.
             if (!previo || !previo.l) return res.json({ success: true, guardado: false });
             if (!avancePermitido(ipCliente(req))) return res.status(429).json(OCUPADO);
             const parcial = paso === 2 ? { location: b.location, building: b.building } : { amounts: b.amounts };
             const lineas = [`Incendio, paso ${paso} de 4 (${PASOS[paso]})`, ...(paso === 2 ? lineasLocal(b) : lineasMontos(b)), lineaPorConfirmar(parcial)].filter(Boolean);
             const r = await unaVez(envio, [paso, parcial], async () => {
-                const k = await kommo.actualizar(previo.l, { campos: camposPyme(parcial), nota: lineas.join('\n') });
+                const k = await kommo.actualizar(previo.l, { campos: sinPisar(camposPyme(parcial), previo), nota: lineas.join('\n') });
                 return { status: k.enviado ? 200 : 502 };
             });
             return res.json({ success: true, guardado: r.status === 200 });
@@ -332,10 +357,14 @@ function montar(app, { kommo, camposPyme, atribucion, paginaLimpia, mailer, corr
             ...lineasMontos(b), ...lineasCierre(b), ...pie(b, at)].filter(Boolean);
         const asunto = `[Web] Cotización Incendio · ${quien(b)}`;
         let r = { enviado: false };
-        if (previo && previo.l) r = await kommo.actualizar(previo.l, { campos: camposPyme(b), nota: lineas.join('\n'), etiquetas: ['formulario-completo'] });
+        if (previo && previo.l) r = await kommo.actualizar(previo.l, { campos: sinPisar(camposPyme(b), previo), nota: lineas.join('\n'), etiquetas: ['formulario-completo'] });
         // Se crea un lead nuevo si no había, o si Kommo dice que ese ya no existe (lo borraron). Si no respondió, no: podría
         // quedar duplicado, y el correo de respaldo ya lleva todo.
-        if (!r.enviado && conKommo() && (!(previo && previo.l) || r.perdido)) r = await kommo.enviar(nuevoLead(b, at, lineas, ['formulario-completo']));
+        if (!r.enviado && conKommo() && (!(previo && previo.l) || r.perdido)) {
+            r = await kommo.enviar(nuevoLead(b, at, lineas, ['formulario-completo']));
+            // Quedó como nota en un lead que ya existía: falta marcarlo como completo.
+            if (r.repetido) await kommo.actualizar(r.leadId, { etiquetas: ['formulario-completo'] });
+        }
         if (!r.enviado) {
             if (conKommo()) avisarTelegramRespaldo(asunto, lineas, 'Formulario de incendio que NO llegó a Kommo');
             if (!await correo(b, conKommo() ? `[RESPALDO: no llegó a Kommo] ${asunto}` : `${asunto} · formulario completo`, lineas)) return { status: 502 };

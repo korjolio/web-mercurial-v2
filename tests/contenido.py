@@ -45,18 +45,19 @@ RUT, PATENTE = '22.222.222-2', 'ZZZZ99'
 # ruta, nombre corto, formularios esperados en <main>, tipo de envío, ¿noindex?
 PAGINAS = [
     ('/', 'portada', 1, 'barra', False),
-    ('/seguros/flotas', 'flotas', 1, 'barra', False),
+    ('/seguros/flotas', 'flotas', 1, 'pasos', False),
     ('/seguros/transporte', 'transporte', 0, None, False),  # sin formulario: lleva a /cotizar-transporte (16-dic)
     ('/seguros/transporte/importaciones-exportaciones', 'comex', 0, None, False),  # cotizar va a /certificado (Pepa, 20-nov)
     ('/seguros/transporte/certificado', 'certificado', 1, 'certificado', True),
     ('/seguros/transporte/poliza-anual', 'poliza-anual', 0, None, False),  # ídem, ?tipo=anual
     ('/cotizar-transporte', 'cotizar-transporte', 1, 'poliza', False),
     ('/seguros/incendio', 'incendio', 1, 'incendio', False),
-    ('/seguros/responsabilidad-civil', 'responsabilidad-civil', 1, 'barra', False),
-    ('/seguros/colectivos-de-salud', 'colectivos-salud', 1, 'barra', False),
+    ('/seguros/responsabilidad-civil', 'responsabilidad-civil', 1, 'pasos', False),
+    ('/seguros/colectivos-de-salud', 'colectivos-salud', 1, 'pasos', False),
     ('/seguro-auto', 'seguro-auto', 1, 'auto', False),
     ('/desgravamen-rechazado', 'desgravamen', 1, 'desgravamen', False),
     ('/consultas-y-reclamos', 'consultas', 1, 'consulta', False),
+    ('/quienes-somos', 'quienes-somos', 0, None, False),
     ('/politica-privacidad', 'privacidad', 0, None, False),
 ]
 # Páginas donde la primera pantalla puede no tener acción (texto legal) o es el formulario mismo.
@@ -113,6 +114,18 @@ def llenar(page, tipo):
     f = 'main form'
     if tipo == 'barra':
         page.fill(f'{f} [name=empresa]', EMPRESA)
+        page.fill(f'{f} [name=telefono]', TEL)
+    elif tipo == 'pasos':
+        # Flotas, responsabilidad civil y colectivos (src/js/cotizar-pasos.js): la primera opción de cada pregunta.
+        for g in page.locator(f'{f} fieldset[data-pregunta]').all():
+            g.locator('input[type=radio], input[type=checkbox]').first.check(force=True)
+        if page.locator(f'{f} [name=mes_vencimiento]').count():
+            elegir(page, f'{f} [name=mes_vencimiento]', 'Marzo')
+        if page.locator(f'{f} [name=actividad]').count():
+            page.fill(f'{f} [name=actividad]', 'Actividad de prueba')
+        page.click(f'{f} [data-siguiente]')
+        page.fill(f'{f} [name=empresa]', EMPRESA)
+        page.fill(f'{f} [name=nombre]', NOMBRE)
         page.fill(f'{f} [name=telefono]', TEL)
     elif tipo == 'poliza':
         # Cotizador de transporte (src/js/cotizar-transporte.js), rama póliza anual: tipo → carga → camiones → contratante.

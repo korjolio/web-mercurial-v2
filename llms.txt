@@ -44,5 +44,6 @@ Mercurial es corredora, no compañía de seguros. Compara propuestas, explica la
 - [Cotizador de transporte](https://mercurial.cl/cotizar-transporte): póliza anual, un viaje en Chile, importación o exportación.
 - [WhatsApp +56 9 3436 4934](https://wa.me/56934364934): lunes a viernes, de 9:00 a 18:30, hora de Chile.
 - [Consultas y reclamos](https://mercurial.cl/consultas-y-reclamos): para clientes. Los reclamos se responden según la Circular CMF N° 2131 y también se reciben en contacto@mercurial.cl.
+- [Quiénes somos](https://mercurial.cl/quienes-somos): datos de la empresa, registro CMF, qué hace y qué no hace Mercurial.
 - [Términos de uso](https://mercurial.cl/terminos)
 - [Política de privacidad](https://mercurial.cl/politica-privacidad)

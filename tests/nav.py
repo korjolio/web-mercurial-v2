@@ -22,7 +22,7 @@ PAGINAS = ['/', '/seguros/flotas', '/seguros/transporte', '/seguros/transporte/i
            '/seguros/transporte/certificado', '/seguros/transporte/poliza-anual', '/seguros/incendio', '/seguros/responsabilidad-civil',
            '/seguros/colectivos-de-salud', '/seguro-auto',
            '/desgravamen-rechazado', '/consultas-y-reclamos', '/politica-privacidad',
-           '/seguros/transporte/preguntas-frecuentes', '/seguro-auto/preguntas-frecuentes']
+           '/seguros/transporte/preguntas-frecuentes', '/seguro-auto/preguntas-frecuentes', '/quienes-somos']
 # Páginas que deben estar en el menú Seguros (escritorio y celular)
 EN_MENU = ['/seguros/flotas', '/seguros/transporte', '/seguros/transporte/importaciones-exportaciones',
            '/seguros/transporte/certificado', '/seguros/transporte/poliza-anual', '/seguros/incendio', '/seguros/responsabilidad-civil',

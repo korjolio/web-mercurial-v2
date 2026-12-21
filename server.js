@@ -25,7 +25,7 @@ app.use((err, req, res, next) => {
 // Bloquear acceso público a archivos internos del servidor antes de servir estáticos.
 // express.static(__dirname) sirve TODO el directorio por defecto (incluído él mismo), así
 // que cualquier archivo que no sea un asset público debe listarse acá explícitamente.
-const BLOCKED_STATIC_FILES = new Set(['server.js', 'package.json', 'package-lock.json', 'claude.md', 'product.md', 'skills-lock.json', 'atribucion.js', 'transporte-terrestre.js', 'transporte-cotizar.js', 'kommo.js', 'incendio.js']);
+const BLOCKED_STATIC_FILES = new Set(['server.js', 'package.json', 'package-lock.json', 'claude.md', 'product.md', 'skills-lock.json', 'atribucion.js', 'transporte-terrestre.js', 'transporte-cotizar.js', 'cotizar-preguntas.js', 'kommo.js', 'incendio.js']);
 app.use((req, res, next) => {
     let requestedPath;
     try {
@@ -93,6 +93,7 @@ const RUTA_LIMPIA = {
     'consultas.html': '/consultas-y-reclamos',
     'privacidad.html': '/politica-privacidad',
     'terminos.html': '/terminos',
+    'quienes-somos.html': '/quienes-somos',
     'seguro-auto.html': '/seguro-auto',
     'seguro-responsabilidad-civil.html': '/seguros/responsabilidad-civil',
     'cotizar-transporte.html': '/cotizar-transporte',
@@ -176,6 +177,9 @@ app.get('/privacidad', (req, res) => res.redirect(301, conQuery(req, '/politica-
 
 // --- Términos y condiciones ---
 app.get('/terminos', (req, res) => res.sendFile('terminos.html', { root: __dirname }));
+
+// --- Quiénes somos: datos de la empresa y registro CMF (indexable, en sitemap.xml) ---
+app.get('/quienes-somos', (req, res) => res.sendFile('quienes-somos.html', { root: __dirname }));
 
 // --- Seguro de auto para personas: página de producto (indexable) ---
 app.get('/seguro-auto', (req, res) => res.sendFile('seguro-auto.html', { root: __dirname }));
@@ -442,6 +446,8 @@ const atribucion = require('./atribucion');
 const terrestre = require('./transporte-terrestre');
 // Cotizador de transporte (/cotizar-transporte): ramas viaje específico, importación y exportación.
 const cotTransporte = require('./transporte-cotizar');
+// Formularios por pasos de flotas, responsabilidad civil y colectivos.
+const preguntas = require('./cotizar-preguntas');
 const { paginaLimpia } = atribucion;
 
 // Celular chileno: 9 dígitos que parten con 9, con o sin 56. Todos los formularios lo exigen (QA 15-12-2026), porque
@@ -462,6 +468,8 @@ function validarContacto(b) {
         // La barra de la portada pide solo seguro, empresa y teléfono; el formulario completo suma nombre y correo.
         if (!optTxt(b.nombre, 120)) errors.push('nombre');
         if (b.correo && !correoOk(b.correo)) errors.push('correo');
+        // Formularios por pasos (flotas, RC, colectivos). Sin respuestas (barra de la portada) no agrega errores.
+        errors.push(...preguntas.validar(b));
     } else if (b.tipo === 'carga' && b.ref === 'POLIZA-ANUAL') {
         // Póliza anual de transporte terrestre (16-12-2026): carga, camiones y contratante (transporte-terrestre.js).
         if (!txt(b.empresa, 160)) errors.push('empresa');
@@ -611,6 +619,9 @@ async function procesarContacto(req, b, at) {
         return respuesta(429, { success: false, message: 'Recibimos varios envíos seguidos. Espera unos minutos.' });
     }
 
+    // Respuestas de los formularios por pasos, ya validadas: monto con su unidad y textos en una línea.
+    Object.assign(b, preguntas.normalizar(b));
+
     // Cotizador de transporte: ref de la rama (lista blanca). POLIZA-ANUAL viene también de la página vieja en caché.
     const rama = b.tipo === 'carga' && cotTransporte.RAMAS[b.ref] ? cotTransporte.RAMAS[b.ref] : null;
     const tipo = rama ? 'Seguro de transporte' : TIPOS_CONTACTO[b.tipo];
@@ -630,7 +641,7 @@ async function procesarContacto(req, b, at) {
     // El asunto lleva texto del visitante: sin saltos de línea ni caracteres de control.
     const enLinea = v => limpio(v).replace(/[\u0000-\u001f\u007f]+/g, ' ').slice(0, 120);
     const asunto = b.tipo === 'cotizacion'
-        ? `[Web] Cotización ${b.seguro} · ${enLinea(b.empresa)}`
+        ? `[Web] Cotización ${preguntas.nombreSeguro(b)} · ${enLinea(b.empresa)}`
         : ter
             ? `[Web] ${rama.titulo} (${ter.etiqueta}) · ${enLinea(b.empresa)}`
         : b.tipo === 'carga'
@@ -647,6 +658,7 @@ async function procesarContacto(req, b, at) {
         b.tipo === 'auto' && `Comuna: ${comunaOficial(b.comuna)}`,
         b.correo && `Correo: ${limpio(b.correo)}`,
         b.telefono && `Teléfono: ${limpio(b.telefono)}`,
+        ...preguntas.lineas(b),
         b.tipo === 'auto' && (b.auto_nuevo === 'si'
             ? `Auto nuevo 0 km (sin patente): ${autoNuevoTxt(b)}`
             : `Patente: ${patenteLimpia(b.patente)}`),

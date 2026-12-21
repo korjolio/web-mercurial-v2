@@ -35,6 +35,7 @@ PAGINAS = {
     'desgravamen.html': ('/desgravamen-rechazado', '#evaluacion', 'Hola Mercurial, quiero ayuda con mi seguro de desgravamen.', True),
     'cotizar-pyme.html': ('/cotizar-pyme', '#pymeForm', 'Hola Mercurial, quiero cotizar un seguro para mi pyme.', True),
     'consultas.html': ('/consultas-y-reclamos', None, 'Hola Mercurial, tengo una consulta.', True),
+    'quienes-somos.html': ('/quienes-somos', '/#cotizar', 'Hola Mercurial, quiero hablar con un ejecutivo.', True),
     'privacidad.html': ('/politica-privacidad', None, 'Hola Mercurial, quiero hablar con un ejecutivo.', True),
     'terminos.html': ('/terminos.html', None, 'Hola Mercurial, quiero hablar con un ejecutivo.', True),
     '404.html': (None, None, 'Hola Mercurial, quiero hablar con un ejecutivo.', True),
@@ -118,7 +119,7 @@ def cabecera(ruta, cotizar, texto_wa):
         f'            <div class="grupo-menu"><p class="tit-menu" id="dm-per">Personas</p><ul aria-labelledby="dm-per">\n{per}\n            </ul></div>\n'
         '          </div>\n'
         '        </li>\n'
-        '        <li><a href="/#mercurial">Quiénes somos</a></li>\n'
+        f'        <li><a href="/quienes-somos"{cur("/quienes-somos", ruta)}>Quiénes somos</a></li>\n'
         '      </ul>\n'
         '    </nav>\n'
         f'    {acciones_cabecera(cotizar, texto_wa)}\n'
@@ -140,7 +141,7 @@ def panel(ruta, cotizar, texto_wa):
         ('pm-emp', 'Seguros para empresas', [item_panel(i, ruta) for i in EMPRESAS]),
         ('pm-per', 'Seguros para personas', [item_panel(i, ruta) for i in PERSONAS]),
         ('pm-mer', 'Mercurial', [
-            f'        <li><a href="/#mercurial">{ico("escudo")}Quiénes somos</a></li>',
+            f'        <li><a href="/quienes-somos"{cur("/quienes-somos", ruta)}>{ico("escudo")}Quiénes somos</a></li>',
             f'        <li><a href="/consultas-y-reclamos"{cur("/consultas-y-reclamos", ruta)}>{ico("mensaje")}Consultas y reclamos</a></li>',
         ]),
     ]
