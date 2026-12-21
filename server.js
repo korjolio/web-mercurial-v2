@@ -48,6 +48,22 @@ app.use((req, res, next) => {
     next();
 });
 
+// --- www.mercurial.cl → 301 a mercurial.cl, con la misma ruta y query (UTM, gclid, fbclid) ---
+// Los dos dominios llegan a este servicio y www respondía 200: Google veía dos copias del sitio.
+// Solo GET y HEAD fuera de /api/: un formulario abierto en www antes del despliegue sigue enviando ahí mismo.
+// Compara el host exacto, así que localhost, los dominios *.up.railway.app y las pruebas no se redirigen.
+// Railway entrega el host pedido en X-Forwarded-Host (lo lee req.hostname por el trust proxy).
+// Caché de 1 hora: un 301 sin plazo queda guardado en el navegador y no se podría corregir.
+const HOST_WWW = 'www.mercurial.cl';
+const ORIGEN_SITIO = 'https://mercurial.cl';
+app.use((req, res, next) => {
+    if (req.method !== 'GET' && req.method !== 'HEAD') return next();
+    if (String(req.hostname || '').toLowerCase() !== HOST_WWW) return next();
+    if (req.path.toLowerCase().startsWith('/api/') || !req.originalUrl.startsWith('/')) return next();
+    res.setHeader('Cache-Control', 'public, max-age=3600');
+    res.redirect(301, ORIGEN_SITIO + req.originalUrl);
+});
+
 // --- Rutas limpias con mayúsculas o barra final (/Consultas-y-Reclamos, /terminos/) → 301 a minúsculas sin barra
 // final, conservando la query: Google veía URL duplicadas con 200. Solo rutas sin extensión (los archivos se sirven
 // tal cual) y fuera de /api/.

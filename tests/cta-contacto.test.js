@@ -28,6 +28,6 @@ test('las barras de cotización rápida invitan a contacto por WhatsApp', () => 
     const html = fs.readFileSync(path.join(raiz, f), 'utf8');
     assert.match(html, /<span class="letra">Quiero que me contacten<\/span>/, f);
     assert.match(html, /Te escribimos por WhatsApp para comparar alternativas/, f);
-    assert.match(html, /Te escribiremos por WhatsApp al número que nos dejaste\./, f);
+    assert.match(html, /Te escribimos por WhatsApp desde el \+56 9 3436 4934, de lunes a viernes de 9:00 a 18:30\./, f);
   }
 });
