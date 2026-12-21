@@ -24,7 +24,7 @@ const levantar = async env => {
 
 let sim, sinCorreo;
 test.before(async () => {
-  sim = await levantar({ MAIL_DRY_RUN: '1', MOTOR_LEADS_DRY_RUN: '1' });
+  sim = await levantar({ MAIL_DRY_RUN: '1', KOMMO_DRY_RUN: '1' });
   sinCorreo = await levantar({});
 });
 test.after(() => { for (const s of [sim, sinCorreo]) if (s) s.proceso.kill(); });

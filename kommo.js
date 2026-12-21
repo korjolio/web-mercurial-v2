@@ -13,6 +13,7 @@
 //                     → privada → Llaves y alcances → Generar token de larga duración). Va como «Authorization: Bearer».
 //   KOMMO_PIPELINE_ID, KOMMO_STATUS_ID  opcionales: embudo y etapa. Sin ellos Kommo usa la primera etapa del embudo principal.
 //   KOMMO_DRY_RUN=1   imprime lo que mandaría sin llamar a Kommo (solo local: el log lleva datos personales).
+//   KOMMO_URL_PRUEBA  solo pruebas: un Kommo falso en http://127.0.0.1:PUERTO o http://localhost:PUERTO (otra URL se ignora).
 // Si falta KOMMO_SUBDOMINIO o KOMMO_TOKEN no hace nada. Nunca lanza: server.js no lo espera y si Kommo falla o tarda
 // más de PLAZO_MS solo queda «[Kommo] …» en el log, sin datos personales.
 
@@ -64,6 +65,15 @@ const idLead = data => {
     return fila && Number.isInteger(fila.id) ? fila.id : null;
 };
 
+// URL de la API: https://{subdominio}.kommo.com/api/v4. KOMMO_URL_PRUEBA (Kommo falso de las pruebas de server.js) solo
+// vale en esta máquina, así el token nunca sale a otro host.
+function baseKommo(env = process.env) {
+    const sub = String(env.KOMMO_SUBDOMINIO || '').trim().toLowerCase();
+    const urlPrueba = String(env.KOMMO_URL_PRUEBA || '').trim();
+    if (/^http:\/\/(127\.0\.0\.1|localhost):\d{2,5}$/.test(urlPrueba)) return `${urlPrueba}/api/v4`;
+    return `https://${sub}.kommo.com/api/v4`;
+}
+
 // `base` solo para pruebas (servidor falso local); en producción la URL sale siempre del subdominio.
 function crearKommo(env = process.env, { log = console.log, logError = console.error, plazoMs = PLAZO_MS, base: baseFalsa } = {}) {
     const sub = String(env.KOMMO_SUBDOMINIO || '').trim().toLowerCase();
@@ -72,7 +82,7 @@ function crearKommo(env = process.env, { log = console.log, logError = console.e
     // Solo el subdominio (letras, números y guion): la URL la arma el sitio, así el token no viaja a otro host.
     const subOk = /^[a-z0-9][a-z0-9-]{0,62}$/.test(sub);
     const configurado = Boolean(subOk && token);
-    const base = baseFalsa || `https://${sub}.kommo.com/api/v4`;
+    const base = baseFalsa || baseKommo(env);
 
     async function llamar(ruta, cuerpo) {
         const control = new AbortController();
@@ -124,4 +134,4 @@ function crearKommo(env = process.env, { log = console.log, logError = console.e
     return { configurado, dryRun, enviar };
 }
 
-module.exports = { crearKommo, armar, telefonoE164, etiqueta, idLead, PLAZO_MS };
+module.exports = { crearKommo, armar, baseKommo, telefonoE164, etiqueta, idLead, PLAZO_MS };

@@ -1,6 +1,6 @@
 // Cotizador de transporte (/cotizar-transporte, 16-12-2026): ramas viaje específico, importación y exportación
 // (la póliza anual tiene sus pruebas en tests/poliza-terrestre.test.js). Listas módulo = HTML, validación por rama,
-// lo que llega al motor de leads y los enlaces de las páginas de transporte. Todo local: correo simulado y motor falso.
+// lo que llega a Kommo y los enlaces de las páginas de transporte. Todo local: correo simulado y Kommo falso.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { spawn } = require('node:child_process');
@@ -271,27 +271,31 @@ test('página: rama visible arriba, salida corta, «No estoy seguro», precio al
   assert.match(HTML, /horario hábil \(lun–vie 9:00–18:30\)/);
 });
 
-/* ---------- server.js: /api/contacto → motor de leads ---------- */
+/* ---------- server.js: /api/contacto → Kommo ---------- */
 
 const puertoLibre = () => new Promise((ok, mal) => {
   const s = net.createServer();
   s.once('error', mal);
   s.listen(0, '127.0.0.1', () => { const { port } = s.address(); s.close(() => ok(port)); });
 });
-let srv, motorFalso, motorRespuesta = 200;
+let srv, kommoFalso, kommoRespuesta = 200;
 const recibidos = [];
 test.before(async () => {
   const pm = await puertoLibre();
-  motorFalso = http.createServer((req, res) => {
+  // Kommo falso: guarda cada lead (/leads/complex) con su nota (/leads/notes) en `recibidos`.
+  kommoFalso = http.createServer((req, res) => {
     let b = ''; req.on('data', c => { b += c; }); req.on('end', () => {
-      recibidos.push(JSON.parse(b || '{}'));
-      res.writeHead(motorRespuesta, { 'content-type': 'application/json' });
-      res.end(JSON.stringify(motorRespuesta === 200 ? { ok: true, chatwoot: true, codigo: 'L-PRUEBA', conversacion_id: 1 } : { detail: 'caído' }));
+      const cuerpo = JSON.parse(b || '{}');
+      const lead = req.url === '/api/v4/leads/complex';
+      if (lead) recibidos.push({ lead: cuerpo[0], nota: '' });
+      else if (recibidos.length) recibidos.at(-1).nota = cuerpo[0].params.text;
+      res.writeHead(lead ? kommoRespuesta : 200, { 'content-type': 'application/json' });
+      res.end(JSON.stringify(lead && kommoRespuesta === 200 ? [{ id: 7, contact_id: 1, company_id: 2, merged: false }] : lead ? { title: 'caído' } : {}));
     });
   }).listen(pm, '127.0.0.1');
   const puerto = await puertoLibre();
   const proceso = spawn(process.execPath, [path.join(RAIZ, 'server.js')], {
-    env: { PATH: process.env.PATH, PORT: String(puerto), MAIL_DRY_RUN: '1', MOTOR_LEADS_URL: `http://127.0.0.1:${pm}`, MOTOR_LEADS_TOKEN: 'prueba' },
+    env: { PATH: process.env.PATH, PORT: String(puerto), MAIL_DRY_RUN: '1', KOMMO_SUBDOMINIO: 'prueba', KOMMO_TOKEN: 'prueba', KOMMO_URL_PRUEBA: `http://127.0.0.1:${pm}` },
     stdio: ['ignore', 'pipe', 'pipe']
   });
   proceso.log = '';
@@ -303,64 +307,67 @@ test.before(async () => {
   }
   throw new Error('server.js no levantó');
 });
-test.after(() => { if (srv) srv.proceso.kill(); if (motorFalso) motorFalso.close(); });
+test.after(() => { if (srv) srv.proceso.kill(); if (kommoFalso) kommoFalso.close(); });
 let ip = 0;
 const enviar = cuerpo => fetch(srv.base + '/api/contacto', {
   method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Forwarded-For': `10.8.0.${++ip}` }, body: JSON.stringify(cuerpo)
 });
 
-test('/api/contacto: viaje específico llega al motor como «transporte» con ref, RUT y datos del viaje; sin clasificación', async () => {
-  recibidos.length = 0; motorRespuesta = 200;
+const lineasDe = nota => nota.split('\n');
+const etiquetas = lead => lead._embedded.tags.map(t => t.name);
+
+test('/api/contacto: viaje específico llega a Kommo como transporte, con ref, RUT y datos del viaje en la nota; sin clasificación', async () => {
+  recibidos.length = 0; kommoRespuesta = 200;
   const r = await enviar(VIAJE({ asegura_hoy: 'No aseguro', envio_id: 'viaje-prueba-0001' }));
   assert.equal(r.status, 200);
   assert.deepEqual(await r.json(), { success: true });
   assert.equal(recibidos.length, 1);
-  const c = recibidos[0];
-  assert.equal(c.producto, 'transporte');
-  assert.equal(c.rut, '76.826.322-1');
-  assert.equal(c.procedencia, 'Cotizador de transporte (/cotizar-transporte): seguro de transporte por viaje');
-  assert.equal(c.datos.ref, 'VIAJE-ESPECIFICO');
-  assert.equal(c.datos.operacion, 'Nacional terrestre (viaje específico)');
-  assert.equal(c.datos.destino, 'Puerto Montt, Los Lagos');
-  assert.equal(c.datos.asegura_hoy, 'No aseguro');
-  for (const [k, v] of Object.entries(c.datos)) assert.equal(typeof v, 'string', k);
-  assert.match(srv.proceso.log, /\[Correo DRY-RUN\] → contacto@mercurial\.cl · \[Web\] Seguro de transporte por viaje \(viaje específico\) · Comercial Prueba SpA · ya está en Chatwoot/);
+  const { lead, nota } = recibidos[0];
+  assert.equal(lead.name, 'Seguro de transporte por viaje (viaje específico) · Comercial Prueba SpA');
+  assert.deepEqual(etiquetas(lead), ['web', 'transporte', 'viaje-especifico']);
+  assert.deepEqual(lead._embedded.companies, [{ name: 'Comercial Prueba SpA' }]);
+  assert.equal(lead._embedded.contacts[0].name, 'Cliente Prueba');
+  const l = lineasDe(nota);
+  for (const linea of ['RUT: 76.826.322-1', 'Procedencia: Cotizador de transporte (/cotizar-transporte): seguro de transporte por viaje',
+    'Origen: Quilicura, Metropolitana', 'Destino: Puerto Montt, Los Lagos', 'Vehículo: Camión', 'Monto asegurado del envío: UF 1.500',
+    'Cómo asegura hoy: No aseguro']) assert.ok(l.includes(linea), `falta en la nota: ${linea}\n${nota}`);
+  assert.match(srv.proceso.log, /\[Correo DRY-RUN\] → contacto@mercurial\.cl · \[Web\] Seguro de transporte por viaje \(viaje específico\) · Comercial Prueba SpA · ya está en Kommo/);
 });
 
 test('/api/contacto: importación y exportación llegan con su ref y los datos del embarque', async () => {
-  recibidos.length = 0; motorRespuesta = 200;
+  recibidos.length = 0; kommoRespuesta = 200;
   const ri = await enviar(IMPO({ telefono: '+56 9 2222 3333' }));
   assert.deepEqual(await ri.json(), { success: true });
   const re = await enviar(EXPO({ telefono: '+56 9 4444 5555', asegura_hoy: 'Forwarder', embalaje: 'Container refrigerado, Otro: cajas isotérmicas' }));
   assert.deepEqual(await re.json(), { success: true });
   assert.equal(recibidos.length, 2);
   const [i, e] = recibidos;
-  assert.equal(i.datos.ref, 'IMPORTACION');
-  assert.equal(i.datos.operacion, 'Importación');
-  assert.equal(i.datos.pais_origen, 'China');
-  assert.equal(i.datos.fecha_embarque.split('-').reverse().join('-'), enDias(30));
-  assert.equal(e.datos.ref, 'EXPORTACION');
-  assert.equal(e.datos.incoterm, 'CIF');
-  assert.equal(e.datos.embarques, '6 a 12');
-  assert.equal(e.datos.asegura_hoy, 'Forwarder');
-  assert.equal(e.datos.embalaje, 'Container refrigerado, Otro: cajas isotérmicas', 'embalaje múltiple en el mismo campo');
+  assert.deepEqual(etiquetas(i.lead), ['web', 'transporte', 'importacion']);
+  const li = lineasDe(i.nota);
+  assert.ok(li.includes('País de origen: China'), i.nota);
+  assert.ok(li.includes(`Fecha estimada del embarque: ${enDias(30).split('-').reverse().join('-')}`), i.nota);
+  assert.deepEqual(etiquetas(e.lead), ['web', 'transporte', 'exportacion']);
+  const le = lineasDe(e.nota);
+  for (const linea of ['Incoterm: CIF', 'Embarques al año: 6 a 12', 'Cómo asegura hoy: Forwarder', 'Embalaje: Container refrigerado, Otro: cajas isotérmicas'])
+    assert.ok(le.includes(linea), `falta en la nota: ${linea}\n${e.nota}`);
   assert.match(srv.proceso.log, /\[Web\] Seguro de carga de exportación \(exportación, varios embarques\) · Comercial Prueba SpA/);
 });
 
-test('/api/contacto: la salida corta llega al motor con empresa, celular y necesidad, sin RUT ni correo', async () => {
-  recibidos.length = 0; motorRespuesta = 200;
+test('/api/contacto: la salida corta llega a Kommo con empresa, celular y necesidad, sin RUT ni correo', async () => {
+  recibidos.length = 0; kommoRespuesta = 200;
   const r = await enviar({ tipo: 'carga', ref: 'TRANSPORTE-CONTACTO', empresa: 'Distribuidora Corta SpA', telefono: '+56 9 3333 4444',
     necesidad: 'Despacho seguido con transportistas externos', pagina: 'https://mercurial.cl/cotizar-transporte', envio_id: 'corto-prueba-0001' });
   assert.equal(r.status, 200);
   assert.deepEqual(await r.json(), { success: true });
   assert.equal(recibidos.length, 1);
-  const c = recibidos[0];
-  assert.equal(c.producto, 'transporte');
-  assert.equal(c.nombre, 'Distribuidora Corta SpA');
-  assert.equal(c.rut, undefined);
-  assert.equal(c.datos.ref, 'TRANSPORTE-CONTACTO');
-  assert.equal(c.datos.necesidad, 'Despacho seguido con transportistas externos');
-  assert.equal(c.datos.empresa, 'Distribuidora Corta SpA');
+  const { lead, nota } = recibidos[0];
+  assert.deepEqual(etiquetas(lead), ['web', 'transporte', 'transporte-contacto']);
+  assert.deepEqual(lead._embedded.contacts[0], {
+    name: 'Distribuidora Corta SpA',
+    custom_fields_values: [{ field_code: 'PHONE', values: [{ value: '+56933334444', enum_code: 'MOB' }] }]
+  });
+  assert.ok(lineasDe(nota).includes('Qué le gustaría asegurar: Despacho seguido con transportistas externos'), nota);
+  assert.doesNotMatch(nota, /RUT:/);
   assert.match(srv.proceso.log, /\[Web\] Seguro de transporte: pidió que le escribamos \(despacho seguido con transportistas externos\) · Distribuidora Corta SpA/);
   const mal = await enviar({ tipo: 'carga', ref: 'TRANSPORTE-CONTACTO', empresa: '', telefono: '22 123 4567', necesidad: 'Otra cosa' });
   assert.equal(mal.status, 400);
@@ -379,13 +386,13 @@ test('/api/contacto: errores por campo de cada rama, y contacto obligatorio', as
   assert.equal(recibidos.length, 0);
 });
 
-test('/api/contacto: si el motor falla, el lead de importación sale por el correo de respaldo', async () => {
-  recibidos.length = 0; motorRespuesta = 500;
+test('/api/contacto: si Kommo falla, el lead de importación sale por el correo de respaldo', async () => {
+  recibidos.length = 0; kommoRespuesta = 500;
   const r = await enviar(IMPO({ telefono: '+56 9 6666 7777' }));
   assert.equal(r.status, 200);
-  for (let i = 0; i < 40 && !/RESPALDO: no llegó a Chatwoot\] \[Web\] Seguro de carga de importación/.test(srv.proceso.log); i++) await new Promise(ok => setTimeout(ok, 50));
-  assert.match(srv.proceso.log, /\[RESPALDO: no llegó a Chatwoot\] \[Web\] Seguro de carga de importación \(importación, un embarque\)/);
-  motorRespuesta = 200;
+  for (let i = 0; i < 40 && !/RESPALDO: no llegó a Kommo\] \[Web\] Seguro de carga de importación/.test(srv.proceso.log); i++) await new Promise(ok => setTimeout(ok, 50));
+  assert.match(srv.proceso.log, /\[RESPALDO: no llegó a Kommo\] \[Web\] Seguro de carga de importación \(importación, un embarque\)/);
+  kommoRespuesta = 200;
 });
 
 test('rutas: /cotizar-transporte responde, el .html redirige con la query y el módulo no es público', async () => {

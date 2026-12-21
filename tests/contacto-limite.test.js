@@ -16,7 +16,7 @@ let proceso, base;
 test.before(async () => {
   const puerto = await puertoLibre();
   base = `http://127.0.0.1:${puerto}`;
-  const env = { PATH: process.env.PATH, PORT: String(puerto), MAIL_DRY_RUN: '1', MOTOR_LEADS_DRY_RUN: '1' };
+  const env = { PATH: process.env.PATH, PORT: String(puerto), MAIL_DRY_RUN: '1', KOMMO_DRY_RUN: '1' };
   proceso = spawn(process.execPath, [path.join(__dirname, '..', 'server.js')], { env, stdio: 'ignore' });
   for (let i = 0; i < 50; i++) {
     try { await fetch(base + '/robots.txt'); return; } catch (e) { await new Promise(r => setTimeout(r, 100)); }

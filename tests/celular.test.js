@@ -1,6 +1,6 @@
 // Todos los formularios de /api/contacto exigen celular chileno (QA 15-12-2026, A3): 9 dígitos que parten con 9, con o
-// sin +56. El motor de leads rechaza los fijos (422), así que un fijo no llegaba a Chatwoot ni a WhatsApp.
-// También: la marca DH-META de desgravamen llega al motor (M5). server.js corre en simulación (MAIL_DRY_RUN, MOTOR_LEADS_DRY_RUN).
+// sin +56, porque la respuesta va por WhatsApp.
+// También: la marca DH-META de desgravamen llega a Kommo (M5). server.js corre en simulación (MAIL_DRY_RUN, KOMMO_DRY_RUN).
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { spawn } = require('node:child_process');
@@ -17,7 +17,7 @@ let proceso, base, log = '';
 test.before(async () => {
   const puerto = await puertoLibre();
   base = `http://127.0.0.1:${puerto}`;
-  const env = { PATH: process.env.PATH, PORT: String(puerto), MAIL_DRY_RUN: '1', MOTOR_LEADS_DRY_RUN: '1' };
+  const env = { PATH: process.env.PATH, PORT: String(puerto), MAIL_DRY_RUN: '1', KOMMO_DRY_RUN: '1' };
   proceso = spawn(process.execPath, [path.join(__dirname, '..', 'server.js')], { env, stdio: ['ignore', 'pipe', 'pipe'] });
   proceso.stdout.on('data', d => { log += d; });
   for (let i = 0; i < 50; i++) {
@@ -62,17 +62,18 @@ test('certificado: un fijo → 400 en telefono', async () => {
   assert.deepEqual(r.body.fields, ['telefono']);
 });
 
-test('desgravamen con ?ref=DH-META: la marca llega al motor (datos.ref y procedencia)', async () => {
+test('desgravamen con ?ref=DH-META: la marca llega a Kommo (etiqueta y nota)', async () => {
   log = '';
   const r = await enviar({ ...FORMULARIOS.desgravamen, telefono: '+56 9 1234 5678', ref: 'DH-META' });
   assert.equal(r.status, 200);
-  assert.match(log, /"ref": "DH-META"/);
-  assert.match(log, /anuncio de Meta \(ref: DH-META\)/);
+  assert.match(log, /"name": "dh-meta"/);
+  assert.match(log, /anuncio de Meta, formulario V2 \(ref: DH-META\)/);
 });
 
 test('desgravamen con otra ref: no se marca', async () => {
   log = '';
   const r = await enviar({ ...FORMULARIOS.desgravamen, telefono: '+56 9 1234 5678', ref: 'OTRA' });
   assert.equal(r.status, 200);
-  assert.doesNotMatch(log, /DH-META|"ref"/);
+  assert.match(log, /\[Kommo\] DRY RUN/);
+  assert.doesNotMatch(log, /DH-META|dh-meta|"ref"/);
 });

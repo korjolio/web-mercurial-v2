@@ -1,5 +1,5 @@
 // Seguro de responsabilidad civil (página nueva) y formulario pyme → incendio (15-12-2026).
-// Todo contra server.js local en simulación (MAIL_DRY_RUN / MOTOR_LEADS_DRY_RUN) o con un motor falso: no sale nada afuera.
+// Todo contra server.js local en simulación (MAIL_DRY_RUN / KOMMO_DRY_RUN) o con un Kommo falso: no sale nada afuera.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { spawn } = require('node:child_process');
@@ -44,24 +44,24 @@ const leadRc = extra => ({
   ...extra
 });
 
-// Motor falso que responde como el real cuando no conoce el producto (422 «Producto desconocido»).
-let motorFalso, recibidosMotor = [];
-let sim, conMotor422;
+// Kommo falso que rechaza el lead (400), para ver el correo de respaldo.
+let kommoFalso, recibidosKommo = [];
+let sim, conKommo400;
 test.before(async () => {
-  sim = await levantar({ MAIL_DRY_RUN: '1', MOTOR_LEADS_DRY_RUN: '1' });
+  sim = await levantar({ MAIL_DRY_RUN: '1', KOMMO_DRY_RUN: '1' });
   const puerto = await puertoLibre();
-  motorFalso = http.createServer((req, res) => {
+  kommoFalso = http.createServer((req, res) => {
     let b = ''; req.on('data', c => { b += c; }); req.on('end', () => {
-      recibidosMotor.push(JSON.parse(b || '{}'));
-      res.writeHead(422, { 'content-type': 'application/json' });
-      res.end(JSON.stringify({ detail: `Producto desconocido: ${JSON.parse(b || '{}').producto}` }));
+      recibidosKommo.push({ url: req.url, cuerpo: JSON.parse(b || '{}') });
+      res.writeHead(400, { 'content-type': 'application/problem+json' });
+      res.end(JSON.stringify({ title: 'Bad Request', status: 400 }));
     });
   }).listen(puerto, '127.0.0.1');
-  conMotor422 = await levantar({ MAIL_DRY_RUN: '1', MOTOR_LEADS_URL: `http://127.0.0.1:${puerto}`, MOTOR_LEADS_TOKEN: 'prueba' });
+  conKommo400 = await levantar({ MAIL_DRY_RUN: '1', KOMMO_SUBDOMINIO: 'prueba', KOMMO_TOKEN: 'prueba', KOMMO_URL_PRUEBA: `http://127.0.0.1:${puerto}` });
 });
 test.after(() => {
-  for (const s of [sim, conMotor422]) if (s) s.proceso.kill();
-  if (motorFalso) motorFalso.close();
+  for (const s of [sim, conKommo400]) if (s) s.proceso.kill();
+  if (kommoFalso) kommoFalso.close();
 });
 
 test('la página de responsabilidad civil responde 200, es indexable y trae su Service, migas y FAQ', async () => {
@@ -173,24 +173,24 @@ test('sitemap, llms.txt y ai.txt listan responsabilidad civil; nadie enlaza a /c
   assert.equal((portada.match(/<article class="tarjeta">/g) || []).length, 5);
 });
 
-test('el lead de responsabilidad civil se valida y llega al motor marcado (producto, seguro, utm, gclid, fbclid)', async () => {
+test('el lead de responsabilidad civil se valida y llega a Kommo marcado (ramo, utm, gclid, fbclid)', async () => {
   const r = await enviar(sim, leadRc({ envio_id: 'rc-prueba-0001' }));
   assert.equal(r.status, 200);
   const log = await esperarLog(sim, /Cotización Responsabilidad civil/);
-  const json = log.match(/\[Motor\] DRY RUN, no se llama al motor\. Se mandaría:\n(\{[\s\S]*?\n\})/g).map(b => JSON.parse(b.slice(b.indexOf('{'))))
-    .find(c => c.datos && c.datos.seguro === 'Responsabilidad civil');
-  assert.ok(json, 'el motor recibió el lead');
-  assert.equal(json.producto, 'responsabilidad_civil');
-  assert.equal(json.datos.tipo, 'Cotización');
-  assert.equal(json.datos.empresa, 'Constructora Prueba SpA');
-  assert.equal(json.fuente, 'google');
-  assert.equal(json.medio, 'cpc');
-  assert.equal(json.campana, 'rc-dic');
-  assert.equal(json.datos.gclid, 'Cj0KCQiAprueba123');
-  assert.equal(json.datos.fbclid, 'IwAR0prueba12345');
-  assert.equal(json.procedencia, 'Formulario web (Cotización Responsabilidad civil)');
-  assert.equal(json.pagina, 'https://mercurial.cl/seguros/responsabilidad-civil');
-  assert.match(log, /\[Correo DRY-RUN\] → contacto@mercurial\.cl · \[Web\] Cotización Responsabilidad civil · Constructora Prueba SpA · ya está en Chatwoot/);
+  const json = log.match(/\[Kommo\] DRY RUN, no se llama a Kommo\. Se mandaría:\n(\{[\s\S]*?\n\})/g).map(b => JSON.parse(b.slice(b.indexOf('{'))))
+    .find(c => c.cuerpo[0].name.startsWith('Cotización Responsabilidad civil'));
+  assert.ok(json, 'Kommo recibió el lead');
+  const lead = json.cuerpo[0];
+  assert.equal(lead.name, 'Cotización Responsabilidad civil · Constructora Prueba SpA');
+  assert.deepEqual(lead._embedded.tags, [{ name: 'web' }, { name: 'responsabilidad-civil' }, { name: 'google' }]);
+  assert.deepEqual(lead._embedded.companies, [{ name: 'Constructora Prueba SpA' }]);
+  assert.equal(lead._embedded.contacts[0].name, 'Constructora Prueba SpA');
+  assert.deepEqual(lead._embedded.contacts[0].custom_fields_values, [{ field_code: 'PHONE', values: [{ value: '+56912345678', enum_code: 'MOB' }] }]);
+  assert.match(json.nota, /Seguro: Responsabilidad civil/);
+  assert.match(json.nota, /gclid: Cj0KCQiAprueba123/);
+  assert.match(json.nota, /fbclid: IwAR0prueba12345/);
+  assert.match(json.nota, /Enviado desde: https:\/\/mercurial\.cl\/seguros\/responsabilidad-civil/);
+  assert.match(log, /\[Correo DRY-RUN\] → contacto@mercurial\.cl · \[Web\] Cotización Responsabilidad civil · Constructora Prueba SpA · ya está en Kommo/);
 });
 
 test('la validación rechaza un seguro desconocido y un celular fijo', async () => {
@@ -205,11 +205,11 @@ test('la validación rechaza un seguro desconocido y un celular fijo', async () 
   assert.deepEqual((await r.json()).fields, ['empresa']);
 });
 
-test('si el motor todavía no conoce «responsabilidad_civil» (422), el lead sale por el correo de respaldo', async () => {
-  const r = await enviar(conMotor422, leadRc());
+test('si Kommo rechaza el lead, sale por el correo de respaldo y el visitante ve el éxito', async () => {
+  const r = await enviar(conKommo400, leadRc());
   assert.equal(r.status, 200, 'el visitante ve el envío como recibido');
-  const log = await esperarLog(conMotor422, /RESPALDO/);
-  assert.equal(recibidosMotor.at(-1).producto, 'responsabilidad_civil');
-  assert.match(log, /\[Motor\] No se pudo registrar el lead \(responsabilidad_civil\): 422 .*Producto desconocido/);
-  assert.match(log, /\[Correo DRY-RUN\] → contacto@mercurial\.cl · \[RESPALDO: no llegó a Chatwoot\] \[Web\] Cotización Responsabilidad civil · Constructora Prueba SpA/);
+  const log = await esperarLog(conKommo400, /RESPALDO/);
+  assert.equal(recibidosKommo.at(-1).url, '/api/v4/leads/complex');
+  assert.match(log, /\[Kommo\] No se pudo crear el lead: 400/);
+  assert.match(log, /\[Correo DRY-RUN\] → contacto@mercurial\.cl · \[RESPALDO: no llegó a Kommo\] \[Web\] Cotización Responsabilidad civil · Constructora Prueba SpA/);
 });

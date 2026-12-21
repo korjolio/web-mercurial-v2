@@ -1,7 +1,7 @@
 // Póliza anual de transporte terrestre (rama «anual» de /cotizar-transporte; hasta el 16-12-2026 el formulario estaba en
 // /seguros/transporte/poliza-anual): clasificador en línea / suscripción, listas de ANS y BCI (módulo = HTML =
-// referencia), validación y lo que llega al motor de leads. Las otras ramas: tests/cotizar-transporte.test.js.
-// Todo contra server.js local con correo simulado y un motor falso: no sale nada afuera.
+// referencia), validación y lo que llega a Kommo. Las otras ramas: tests/cotizar-transporte.test.js.
+// Todo contra server.js local con correo simulado y un Kommo falso: no sale nada afuera.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { spawn } = require('node:child_process');
@@ -158,7 +158,7 @@ test('resumen: clasificación, compañías, líneas del correo y datos del motor
   assert.equal(ter.sumarMeses('2026-12-16', 12), '2027-12-16');
 });
 
-/* ---------- server.js: /api/contacto → motor de leads ---------- */
+/* ---------- server.js: /api/contacto → Kommo ---------- */
 
 const puertoLibre = () => new Promise((ok, mal) => {
   const s = net.createServer();
@@ -181,71 +181,83 @@ let ip = 0;
 const enviar = (srv, cuerpo) => fetch(srv.base + '/api/contacto', {
   method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Forwarded-For': `10.7.0.${++ip}` }, body: JSON.stringify(cuerpo)
 });
-let srvOk, srvCaido, motorFalso, motorRespuesta = 200;
+let srvOk, kommoFalso, kommoRespuesta = 200;
 const recibidos = [];
+// Kommo falso: /leads/complex responde como el real (arreglo con el id) o con error; /leads/notes, 200.
 test.before(async () => {
   const puerto = await puertoLibre();
-  motorFalso = http.createServer((req, res) => {
+  kommoFalso = http.createServer((req, res) => {
     let b = ''; req.on('data', c => { b += c; }); req.on('end', () => {
       recibidos.push({ auth: req.headers.authorization, url: req.url, cuerpo: JSON.parse(b || '{}') });
-      res.writeHead(motorRespuesta, { 'content-type': 'application/json' });
-      res.end(JSON.stringify(motorRespuesta === 200 ? { ok: true, chatwoot: true, codigo: 'L-PRUEBA', conversacion_id: 1 } : { detail: 'caído' }));
+      const lead = req.url === '/api/v4/leads/complex';
+      res.writeHead(lead ? kommoRespuesta : 200, { 'content-type': 'application/json' });
+      res.end(JSON.stringify(lead && kommoRespuesta === 200 ? [{ id: 4242, contact_id: 1, company_id: 2, merged: false }] : lead ? { title: 'caído' } : {}));
     });
   }).listen(puerto, '127.0.0.1');
-  const env = { MAIL_DRY_RUN: '1', MOTOR_LEADS_URL: `http://127.0.0.1:${puerto}`, MOTOR_LEADS_TOKEN: 'prueba' };
-  srvOk = await levantar(env);
-  srvCaido = await levantar(env);
+  srvOk = await levantar({ MAIL_DRY_RUN: '1', KOMMO_SUBDOMINIO: 'prueba', KOMMO_TOKEN: 'prueba', KOMMO_URL_PRUEBA: `http://127.0.0.1:${puerto}` });
 });
 test.after(() => {
-  for (const s of [srvOk, srvCaido]) if (s) s.proceso.kill();
-  if (motorFalso) motorFalso.close();
+  if (srvOk) srvOk.proceso.kill();
+  if (kommoFalso) kommoFalso.close();
 });
+const leadKommo = () => recibidos.find(r => r.url === '/api/v4/leads/complex');
+const notaKommo = () => (recibidos.find(r => r.url === '/api/v4/leads/notes') || { cuerpo: [{ params: {} }] }).cuerpo[0];
 
-test('/api/contacto: un envío en línea llega al motor como «transporte» con los campos nuevos y la atribución', async () => {
-  recibidos.length = 0; motorRespuesta = 200;
+test('/api/contacto: un envío en línea llega a Kommo como lead de transporte, con la ficha y la atribución en la nota', async () => {
+  recibidos.length = 0; kommoRespuesta = 200;
   const r = await enviar(srvOk, valido({
     envio_id: 'terrestre-prueba-0001',
     atribucion: { ultimo: { utm_source: 'google', utm_medium: 'cpc', utm_campaign: 'terrestre-dic', gclid: 'Cj0KCQiAprueba123', t: Date.now() - 60000, llegada: 'https://mercurial.cl/seguros/transporte/poliza-anual' } }
   }));
   assert.equal(r.status, 200);
   assert.deepEqual(await r.json(), { success: true, clasificacion: 'online' });
-  assert.equal(recibidos.length, 1);
-  const { cuerpo, auth, url } = recibidos[0];
-  assert.equal(url, '/leads');
+  assert.equal(recibidos.length, 2, 'lead + nota');
+  const { cuerpo, auth } = leadKommo();
   assert.equal(auth, 'Bearer prueba');
-  assert.equal(cuerpo.producto, 'transporte');
-  assert.equal(cuerpo.nombre, 'Cliente Prueba');
-  assert.equal(cuerpo.rut, '76.826.322-1');
-  assert.equal(cuerpo.procedencia, 'Página de póliza anual de transporte (/seguros/transporte/poliza-anual)');
-  assert.equal(cuerpo.fuente, 'google');
-  assert.equal(cuerpo.campana, 'terrestre-dic');
-  const d = cuerpo.datos;
-  assert.equal(d.empresa, 'Transportes Prueba SpA');
-  assert.equal(d.clasificacion, 'online');
-  assert.equal(d.companias, 'Chubb, Zurich, BCI');
-  assert.equal(d.materias, 'Alimentos; Textiles');
-  assert.equal(d.mercaderia, 'Alimentos; Textiles');
-  assert.equal(d.robo, 'No');
-  assert.equal(d.embalaje, 'Pallets');
-  assert.equal(d.coberturas, "Contenedor dry 20'/40'");
-  assert.equal(d.unidades, '2 × Camión Volvo 2019, UF 1.500 c/u; 1 × Rampla Randon 2015, UF 1.000 c/u');
-  assert.equal(d.monto_viaje, 'UF 3.000');
-  assert.equal(d.monto_anual, 'UF 120.000');
-  assert.equal(d.tipo_persona, 'Persona jurídica');
-  assert.equal(d.gclid, 'Cj0KCQiAprueba123');
-  // El motor exige Dict[str, str]: todo texto.
-  for (const [k, v] of Object.entries(d)) assert.equal(typeof v, 'string', k);
+  const lead = cuerpo[0];
+  assert.equal(lead.name, 'Póliza anual transporte terrestre (en línea) · Transportes Prueba SpA');
+  assert.deepEqual(lead._embedded.tags, [{ name: 'web' }, { name: 'transporte' }, { name: 'poliza-anual' }, { name: 'google' }]);
+  assert.deepEqual(lead._embedded.companies, [{ name: 'Transportes Prueba SpA' }]);
+  assert.deepEqual(lead._embedded.contacts[0], {
+    name: 'Cliente Prueba',
+    custom_fields_values: [
+      { field_code: 'PHONE', values: [{ value: '+56912345678', enum_code: 'MOB' }] },
+      { field_code: 'EMAIL', values: [{ value: 'prueba@example.com', enum_code: 'WORK' }] }
+    ]
+  });
+  const nota = notaKommo();
+  assert.equal(nota.entity_id, 4242);
+  assert.equal(nota.note_type, 'common');
+  const t = nota.params.text;
+  for (const linea of [
+    'RUT: 76.826.322-1',
+    'Procedencia: Página de póliza anual de transporte (/seguros/transporte/poliza-anual)',
+    'Clasificación: En línea (cotización automática)',
+    'Compañías que lo cotizan en línea: Chubb, Zurich, BCI',
+    'Materias aseguradas: Alimentos; Textiles',
+    'Embalaje: Pallets',
+    'Cobertura de robo: No',
+    "Coberturas adicionales: Contenedor dry 20'/40'",
+    '  · 2 × Camión Volvo 2019, UF 1.500 c/u',
+    '  · 1 × Rampla Randon 2015, UF 1.000 c/u',
+    'Monto máximo por viaje: UF 3.000',
+    'Monto estimado anual movilizado: UF 120.000',
+    'Contratante: Persona jurídica',
+    'gclid: Cj0KCQiAprueba123'
+  ]) assert.ok(t.split('\n').includes(linea), `falta en la nota: ${linea}\n${t}`);
   // Correo de siempre, con la clasificación en el asunto.
   const log = srvOk.proceso.log;
-  assert.match(log, /\[Correo DRY-RUN\] → contacto@mercurial\.cl · \[Web\] Póliza anual transporte terrestre \(en línea\) · Transportes Prueba SpA · ya está en Chatwoot/);
+  assert.match(log, /\[Correo DRY-RUN\] → contacto@mercurial\.cl · \[Web\] Póliza anual transporte terrestre \(en línea\) · Transportes Prueba SpA · ya está en Kommo/);
 });
 
 test('/api/contacto: «Otra» materia responde suscripción', async () => {
-  recibidos.length = 0; motorRespuesta = 200;
+  recibidos.length = 0; kommoRespuesta = 200;
   const r = await enviar(srvOk, valido({ materias: ['Alimentos'], materia_otra: 'Insumos agrícolas', telefono: '+56 9 8765 4321' }));
   assert.deepEqual(await r.json(), { success: true, clasificacion: 'suscripcion' });
-  assert.equal(recibidos[0].cuerpo.datos.clasificacion, 'suscripcion');
-  assert.equal(recibidos[0].cuerpo.datos.materias, 'Alimentos; Otra: Insumos agrícolas');
+  assert.match(leadKommo().cuerpo[0].name, /\(suscripción\)/);
+  const t = notaKommo().params.text;
+  assert.match(t, /Clasificación: Suscripción \(evaluación de la compañía\)/);
+  assert.match(t, /Materias aseguradas: Alimentos; Otra: Insumos agrícolas/);
 });
 
 test('/api/contacto: RUT, celular y correo obligatorios y validados; errores por campo', async () => {
@@ -257,13 +269,15 @@ test('/api/contacto: RUT, celular y correo obligatorios y validados; errores por
   assert.equal(recibidos.length, 0);
 });
 
-test('/api/contacto: si el motor falla, el lead sale por el correo de respaldo y el visitante ve el éxito', async () => {
-  recibidos.length = 0; motorRespuesta = 500;
-  const r = await enviar(srvCaido, valido({ telefono: '+56 9 5555 1111' }));
+test('/api/contacto: si Kommo falla, el lead sale por el correo de respaldo y el visitante ve el éxito', async () => {
+  recibidos.length = 0; kommoRespuesta = 500;
+  const r = await enviar(srvOk, valido({ telefono: '+56 9 5555 1111' }));
   assert.equal(r.status, 200);
   assert.deepEqual(await r.json(), { success: true, clasificacion: 'online' });
-  for (let i = 0; i < 40 && !/RESPALDO/.test(srvCaido.proceso.log); i++) await new Promise(ok => setTimeout(ok, 50));
-  assert.match(srvCaido.proceso.log, /\[Correo DRY-RUN\] → contacto@mercurial\.cl · \[RESPALDO: no llegó a Chatwoot\] \[Web\] Póliza anual transporte terrestre \(en línea\)/);
+  for (let i = 0; i < 40 && !/RESPALDO/.test(srvOk.proceso.log); i++) await new Promise(ok => setTimeout(ok, 50));
+  assert.match(srvOk.proceso.log, /\[Correo DRY-RUN\] → contacto@mercurial\.cl · \[RESPALDO: no llegó a Kommo\] \[Web\] Póliza anual transporte terrestre \(en línea\)/);
+  assert.equal(recibidos.filter(x => x.url === '/api/v4/leads/notes').length, 0, 'sin lead no hay nota');
+  kommoRespuesta = 200;
 });
 
 test('el módulo con la tabla de compañías no es público', async () => {

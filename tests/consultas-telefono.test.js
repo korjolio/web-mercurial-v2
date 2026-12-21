@@ -1,5 +1,5 @@
-// Consultas y reclamos: el WhatsApp es obligatorio y debe ser un celular chileno (mismo criterio que el motor de leads).
-// Levanta server.js en un puerto libre, sin enviar correo ni llamar al motor (MAIL_DRY_RUN, MOTOR_LEADS_DRY_RUN).
+// Consultas y reclamos: el WhatsApp es obligatorio y debe ser un celular chileno (la respuesta va por WhatsApp).
+// Levanta server.js en un puerto libre, sin enviar correo ni llamar a Kommo (MAIL_DRY_RUN, KOMMO_DRY_RUN).
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { spawn } = require('node:child_process');
@@ -16,7 +16,7 @@ let proceso, base;
 test.before(async () => {
   const puerto = await puertoLibre();
   base = `http://127.0.0.1:${puerto}`;
-  const env = { PATH: process.env.PATH, PORT: String(puerto), MAIL_DRY_RUN: '1', MOTOR_LEADS_DRY_RUN: '1' };
+  const env = { PATH: process.env.PATH, PORT: String(puerto), MAIL_DRY_RUN: '1', KOMMO_DRY_RUN: '1' };
   proceso = spawn(process.execPath, [path.join(__dirname, '..', 'server.js')], { env, stdio: 'ignore' });
   for (let i = 0; i < 50; i++) {
     try { await fetch(base + '/robots.txt'); return; } catch (e) { await new Promise(r => setTimeout(r, 100)); }

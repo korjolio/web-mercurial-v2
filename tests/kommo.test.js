@@ -2,7 +2,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const http = require('node:http');
-const { crearKommo, armar, telefonoE164, etiqueta, idLead } = require('../kommo.js');
+const { crearKommo, armar, baseKommo, telefonoE164, etiqueta, idLead } = require('../kommo.js');
 
 const ENV = { KOMMO_SUBDOMINIO: 'prueba', KOMMO_TOKEN: 'token-falso' };
 const leadFalso = (extra = {}) => ({
@@ -107,4 +107,19 @@ test('si Kommo no responde a tiempo, devuelve timeout', async () => {
     const r = await crearKommo(ENV, { ...silencio, plazoMs: 100, base: `http://127.0.0.1:${srv.address().port}/api/v4` }).enviar(leadFalso());
     assert.deepEqual(r, { enviado: false, status: 'timeout' });
   } finally { srv.closeAllConnections(); srv.close(); }
+});
+
+test('KOMMO_URL_PRUEBA solo vale para un Kommo falso en esta máquina', async () => {
+  const f = await servidorFalso(() => [200, [{ id: 9 }]]);
+  try {
+    const url = f.base.replace('/api/v4', '');
+    const r = await crearKommo({ ...ENV, KOMMO_URL_PRUEBA: url }, silencio).enviar(leadFalso({ nota: '' }));
+    assert.deepEqual(r, { enviado: true, leadId: 9, status: 200 });
+    assert.equal(f.llamadas.length, 1);
+  } finally { f.srv.close(); }
+  // Cualquier otra URL se ignora: el token solo viaja a {subdominio}.kommo.com.
+  for (const otra of ['https://otro.example.com', 'http://10.0.0.5:8080', 'http://127.0.0.1.example.com:80', 'http://localhost:3000/x']) {
+    assert.equal(baseKommo({ ...ENV, KOMMO_URL_PRUEBA: otra }), 'https://prueba.kommo.com/api/v4', otra);
+  }
+  assert.equal(baseKommo(ENV), 'https://prueba.kommo.com/api/v4');
 });
