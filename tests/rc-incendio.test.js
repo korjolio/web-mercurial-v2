@@ -82,8 +82,8 @@ test('la página de responsabilidad civil responde 200, es indexable y trae su S
   assert.equal(servicio.url, 'https://mercurial.cl/seguros/responsabilidad-civil');
   assert.equal(servicio.serviceType, 'Seguro de responsabilidad civil');
   assert.equal(ld['@graph'][3].mainEntity.length, (html.match(/<details class="pregunta">/g) || []).length, 'FAQ visible = FAQ del schema');
-  // Formulario genérico de cotización, con el seguro fijado (mismo camino que incendio, flotas…)
-  assert.match(html, /<form class="linea" data-envio="cotizacion"[^>]*>\s*<input type="hidden" name="seguro" value="Responsabilidad civil">/);
+  // Formulario por pasos con el seguro fijado (tests/cotizar-pasos.test.js); se envía por el mismo camino que las barras.
+  assert.match(html, /<form [^>]*data-envio="cotizacion" data-pasos[^>]*>\s*<input type="hidden" name="seguro" value="Responsabilidad civil">/);
   assert.match(html, /name="telefono"[^>]*required data-tipo="tel"/);
   assert.match(html, /name="sitio_web"/, 'campo trampa');
   // Créditos de la foto (obligatorios) y la foto existe

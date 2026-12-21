@@ -1,0 +1,38 @@
+/* Formularios por pasos de /seguros/flotas, /seguros/responsabilidad-civil y /seguros/colectivos-de-salud (21-12-2026).
+   Va después de sitio.css y cotizar-transporte.css (de ahí salen .pt-pasos, .pt-paso, .pt-chk, .op-cortas y .pt-botones). */
+.cotiza { position: relative; z-index: 2; margin-top: -72px; }
+.cotiza .wrap { max-width: 820px; }
+.cotiza .tarjeta-form { background: #fff; box-shadow: 0 24px 50px -24px rgba(13,35,64,.5); }
+.cz-tit { font-weight: 300; font-size: clamp(23px, 2.6vw, 30px); line-height: 1.15; letter-spacing: -.02em; color: var(--navy); }
+.cz-tit b { font-weight: 600; }
+.cz-sub { margin: 6px 0 18px; font-size: 16px; color: var(--tx2); }
+.cz-paso-tit { font-size: 20px; font-weight: 600; color: var(--navy); }
+.cotiza h3:focus { outline: none; }
+.pt-form .pt-pasos { margin-bottom: 4px; }
+.pt-form .op-cuatro { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.pt-form .op-tres { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.pt-form .op-dos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* Opciones de dos líneas: aire arriba y abajo */
+.cotiza .op span { padding: 6px 12px; line-height: 1.25; }
+.pt-form .op-cuatro .op span, .pt-form .op-tres .op span { justify-content: center; text-align: center; }
+.t-input-wrap.is-error .cz-uf .t-input { border-color: var(--error); }
+/* Aviso según lo elegido: informa, no frena el envío */
+.cz-pista { margin-top: -6px; padding: 10px 14px; border-radius: 10px; background: var(--celeste); color: var(--navy); font-size: 14px; line-height: 1.45; }
+/* Monto en UF con «No lo sé» al lado */
+.cz-monto { display: flex; align-items: center; gap: 12px; }
+.cz-uf { position: relative; flex: 1; max-width: 260px; }
+.cz-uf > span { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); font-weight: 600; color: var(--tx2); }
+.cz-uf .t-input { padding-left: 46px; }
+.cz-uf .t-input:disabled { background: var(--gris); color: var(--tx2); }
+
+@media (max-width: 560px) {
+  .cotiza { margin-top: -64px; }
+  .cotiza .wrap { width: calc(100% - 32px); }
+  .cz-sub { font-size: 15px; margin-bottom: 14px; }
+  .pt-form .op-cuatro { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cotiza .opciones { gap: 6px; }
+  .cotiza .op span { min-height: 44px; padding: 6px 8px; font-size: 14px; }
+  .cotiza .cz-uf .t-input { padding-left: 42px; }
+}
+/* Celulares muy angostos: «camionetas» no cabe en un tercio */
+@media (max-width: 359px) { .pt-form .op-tres { grid-template-columns: minmax(0, 1fr); } }
