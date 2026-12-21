@@ -120,10 +120,10 @@ function lineas(b) {
     return l;
 }
 
-/** Nombre del seguro en el asunto y en el título del lead: quien solo busca vida o accidentes no queda como «salud». */
+/** Nombre del seguro en el asunto y en el título del lead. El de colectivos lo eligió Pepa (21-12-2026). */
 function nombreSeguro(b) {
     const busca = b.seguro === 'Colectivo de salud' && Array.isArray(b.seguros_busca) ? b.seguros_busca : [];
-    return busca.length && !busca.includes('Salud') ? `Seguros colectivos (${busca.join(', ')})` : b.seguro;
+    return busca.length ? `Colectivos, Salud y Vida (${busca.join(', ')})` : b.seguro;
 }
 
 module.exports = { PREGUNTAS, CLAVES, MESES, SEGURO_ACTUAL, VEHICULOS, TIPOS_VEHICULOS, USOS, USOS_ESPECIALES, MOTIVOS_RC, SEGUROS_COLECTIVOS, TRABAJADORES,

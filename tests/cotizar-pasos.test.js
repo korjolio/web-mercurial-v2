@@ -118,10 +118,10 @@ test('RC → Kommo: el monto lleva su unidad y la fecha va en AAAA-MM-DD', async
   assert.match(k.nota, /Monto que necesita: UF 5\.000/);
 });
 
-test('colectivos sin salud: el título del lead nombra lo que busca y conserva la etiqueta del ramo', async () => {
+test('colectivos: el título del lead nombra lo que busca y conserva la etiqueta del ramo', async () => {
   assert.equal((await enviar(colectivo())).status, 200);
   const k = enviado();
-  assert.equal(k.cuerpo[0].name, 'Cotización Seguros colectivos (Accidentes personales) · Empresa Prueba SpA');
+  assert.equal(k.cuerpo[0].name, 'Cotización Colectivos, Salud y Vida (Accidentes personales) · Empresa Prueba SpA');
   assert.ok(k.cuerpo[0]._embedded.tags.some(t => t.name === 'colectivos'));
 });
 
