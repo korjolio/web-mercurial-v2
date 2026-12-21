@@ -16,8 +16,8 @@ from pathlib import Path
 from urllib.parse import quote
 
 RAIZ = Path(__file__).resolve().parent.parent
-WA = '56939319546'
-WA_VISIBLE = '+56 9 3931 9546'
+WA = '56934364934'
+WA_VISIBLE = '+56 9 3436 4934'
 
 # archivo: (ruta, destino de «Cotizar» o None, texto de WhatsApp, muestra horario en el pie)
 PAGINAS = {

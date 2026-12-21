@@ -116,7 +116,7 @@
   // con o sin +56. Mismo criterio que el servidor (server.js, celOk) y que el motor de leads, que rechaza los fijos.
   const telValido = v => /^9\d{8}$/.test(v.replace(/\D/g, '').replace(/^56(?=\d{9}$)/, ''));
   const MSG_CEL = 'Revisa el celular: 9 dígitos que empiezan con 9, por ejemplo +56 9 1234 5678.';
-  const WA = 'https://wa.me/56939319546';
+  const WA = 'https://wa.me/56934364934';
   const correoValido = v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
   // RUT chileno: 7 u 8 dígitos más el dígito verificador (módulo 11). Se acepta con o sin puntos y guion.
   const rutLimpio = v => v.replace(/[^0-9kK]/g, '').toUpperCase();
@@ -329,7 +329,7 @@
             + (datos.auto_nuevo === 'si'
               ? `. Aún no tengo la patente: ${[datos.marca, datos.modelo, datos.anio].map(v => String(v || '').trim()).join(' ').slice(0, 100)}.`
               : `. Patente: ${String(datos.patente || '').toUpperCase().replace(/[^A-Z0-9]/g, '')}.`) + (ref ? ` (ref: ${ref})` : '');
-          wa.href = 'https://wa.me/56939319546?text=' + encodeURIComponent(txt);
+          wa.href = 'https://wa.me/56934364934?text=' + encodeURIComponent(txt);
         }
         exito.hidden = false;
         const check = $('.t-success-check', exito); if (check) check.dataset.state = 'in';

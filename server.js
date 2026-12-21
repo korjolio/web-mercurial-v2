@@ -149,7 +149,7 @@ app.get('/desgravamen-rechazado', (req, res) => res.sendFile('desgravamen.html',
 
 // --- Botón final del formulario instantáneo de Meta: Meta no acepta enlaces wa.me, así que pasa por aquí.
 // El texto lleva "DH-META" para que la automatización de Chatwoot etiquete la conversación.
-app.get('/wa/desgravamen', (req, res) => res.redirect(302, 'https://wa.me/56939319546?text=' +
+app.get('/wa/desgravamen', (req, res) => res.redirect(302, 'https://wa.me/56934364934?text=' +
     encodeURIComponent('Hola, me rechazaron el seguro de desgravamen y quiero consultar por una alternativa (ref: DH-META)')));
 
 // --- Consultas y reclamos de clientes (formulario → correo) ---
@@ -453,7 +453,7 @@ const escHtml = v => String(v ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', 
 // Correo al cliente con la cotización (formato de los correos de cotización: botón verde de WhatsApp con ícono).
 function correoCotizacionCarga(b, c) {
     const nombre = String(b.nombre || '').trim().split(/\s+/)[0];
-    const wa = `https://wa.me/56939319546?text=${encodeURIComponent(`Hola Mercurial, soy ${nombre} de ${String(b.empresa || '').trim()}. Quiero emitir el certificado de mi embarque (cotización de US$${numCl(c.prima, 2)}).`)}`;
+    const wa = `https://wa.me/56934364934?text=${encodeURIComponent(`Hola Mercurial, soy ${nombre} de ${String(b.empresa || '').trim()}. Quiero emitir el certificado de mi embarque (cotización de US$${numCl(c.prima, 2)}).`)}`;
     const precio = c.primaClp ? `$${numCl(c.primaClp)}` : `US$${numCl(c.prima, 2)}`;
     const detalle = `${c.primaClp ? `US$${numCl(c.prima, 2)}, ` : ''}${ivaTxt(c)}`;
     const operacion = { Importación: 'importación', Exportación: 'exportación', Nacional: 'transporte nacional' }[b.operacion] || 'embarque';
