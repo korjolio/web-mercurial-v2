@@ -93,6 +93,7 @@ const RUTA_LIMPIA = {
     'consultas.html': '/consultas-y-reclamos',
     'privacidad.html': '/politica-privacidad',
     'terminos.html': '/terminos',
+    'quienes-somos.html': '/quienes-somos',
     'seguro-auto.html': '/seguro-auto',
     'seguro-responsabilidad-civil.html': '/seguros/responsabilidad-civil',
     'cotizar-incendio.html': '/cotizar-incendio',
@@ -179,6 +180,9 @@ app.get('/privacidad', (req, res) => res.redirect(301, conQuery(req, '/politica-
 
 // --- Términos y condiciones ---
 app.get('/terminos', (req, res) => res.sendFile('terminos.html', { root: __dirname }));
+
+// --- Quiénes somos: datos de la empresa y registro CMF (indexable, en sitemap.xml) ---
+app.get('/quienes-somos', (req, res) => res.sendFile('quienes-somos.html', { root: __dirname }));
 
 // --- Seguro de auto para personas: página de producto (indexable) ---
 app.get('/seguro-auto', (req, res) => res.sendFile('seguro-auto.html', { root: __dirname }));
