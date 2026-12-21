@@ -272,13 +272,13 @@
          valores deben calzar con cotizar-preguntas.js (tests/cotizar-pasos.test.js). -->
     <section class="cotiza" id="cotizar" aria-labelledby="cz-tit"><div class="wrap">
       <div class="tarjeta-form ct-tarjeta">
-        <h2 class="cz-tit" id="cz-tit">Cotiza el seguro <b>para tu equipo</b></h2>
+        <h2 class="cz-tit" id="cz-tit">Cotiza tu seguro <b>colectivo</b></h2>
         <p class="cz-sub">4 preguntas y tus datos. No pedimos datos de salud ni el listado de trabajadores.</p>
         <form class="form pt-form" data-envio="cotizacion" data-pasos novalidate>
           <input type="hidden" name="seguro" value="Colectivo de salud">
-          <ol class="pt-pasos" aria-label="Pasos del formulario"><li aria-current="step"><span class="n">1</span><span class="t">Tu equipo</span></li><li><span class="n">2</span><span class="t">Tus datos</span></li></ol>
+          <ol class="pt-pasos" aria-label="Pasos del formulario"><li aria-current="step"><span class="n">1</span><span class="t">Qué necesitas</span></li><li><span class="n">2</span><span class="t">Tus datos</span></li></ol>
           <div class="pt-paso" data-paso>
-            <h3 class="sr" tabindex="-1">Paso 1 de 2: Tu equipo</h3>
+            <h3 class="sr" tabindex="-1">Paso 1 de 2: Qué necesitas</h3>
             <fieldset class="campo t-input-wrap" data-pregunta="seguros_busca" data-msg="Elige al menos un seguro.">
               <legend>¿Qué seguros buscan? <small>(elige todas las que correspondan)</small></legend>
               <div class="pt-chips"><label class="pt-chk"><input type="checkbox" name="seguros_busca" value="Salud" data-varios><span>Salud</span></label><label class="pt-chk"><input type="checkbox" name="seguros_busca" value="Vida" data-varios><span>Vida</span></label><label class="pt-chk"><input type="checkbox" name="seguros_busca" value="Dental" data-varios><span>Dental</span></label><label class="pt-chk"><input type="checkbox" name="seguros_busca" value="Accidentes personales" data-varios><span>Accidentes personales</span></label><label class="pt-chk"><input type="checkbox" name="seguros_busca" value="Protección financiera" data-varios><span>Protección financiera</span></label></div>
@@ -294,7 +294,7 @@
             <p class="cz-pista" data-si="seguros_busca=Accidentes personales|Protección financiera;trabajadores=Menos de 5" hidden>Accidentes personales y protección financiera suelen pedir al menos 5 trabajadores. Déjanos tus datos igual y lo revisamos.</p>
             <div class="campo t-input-wrap"><label for="b-actividad">¿A qué se dedica la empresa?</label><input class="t-input" id="b-actividad" name="actividad" maxlength="160" placeholder="Ej.: distribución de alimentos" autocomplete="off" required aria-describedby="be-actividad" data-msg="Cuéntanos en una línea a qué se dedican."><span class="t-error-msg" id="be-actividad" role="alert"></span></div>
             <fieldset class="campo t-input-wrap" data-pregunta="seguro_actual" data-msg="Elige una opción.">
-              <legend>¿Tienen seguro para el equipo hoy?</legend>
+              <legend>¿Tienen seguro colectivo hoy?</legend>
               <div class="opciones op-cortas"><label class="op"><input type="radio" name="seguro_actual" value="Sí"><span>Sí</span></label><label class="op"><input type="radio" name="seguro_actual" value="No"><span>No</span></label><label class="op"><input type="radio" name="seguro_actual" value="No lo sé"><span>No lo sé</span></label></div>
               <span class="t-error-msg" role="alert"></span>
             </fieldset>

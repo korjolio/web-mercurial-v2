@@ -1,4 +1,4 @@
-// Formularios por pasos de flotas, responsabilidad civil y seguros para el equipo (21-12-2026): los valores de las
+// Formularios por pasos de flotas, responsabilidad civil y colectivos (21-12-2026): los valores de las
 // páginas calzan con cotizar-preguntas.js, server.js los valida y cada respuesta llega a su campo de Kommo.
 // server.js corre en simulación (MAIL_DRY_RUN, KOMMO_DRY_RUN): no sale nada afuera.
 const test = require('node:test');
@@ -17,14 +17,14 @@ const enDias = n => new Date(Date.now() + n * 86400000).toISOString().slice(0, 1
 const contacto = { empresa: 'Empresa Prueba SpA', nombre: 'Cliente Prueba', telefono: '+56 9 6000 0001' };
 const flota = x => ({ tipo: 'cotizacion', seguro: 'Flotas', ...contacto, cantidad_vehiculos: '5 a 9', tipo_vehiculos: 'Ambos', uso_vehiculos: ['Uso propio de la empresa', 'Arriendo'], seguro_actual: 'Sí', mes_vencimiento: 'Marzo', ...x });
 const rc = x => ({ tipo: 'cotizacion', seguro: 'Responsabilidad civil', ...contacto, motivo: 'Contrato o licitación', actividad: 'Mantención eléctrica', monto_rc: '5.000', fecha_limite: enDias(30), ...x });
-const equipo = x => ({ tipo: 'cotizacion', seguro: 'Colectivo de salud', ...contacto, seguros_busca: ['Accidentes personales'], trabajadores: '10 a 49', actividad: 'Distribución', seguro_actual: 'No', ...x });
+const colectivo = x => ({ tipo: 'cotizacion', seguro: 'Colectivo de salud', ...contacto, seguros_busca: ['Accidentes personales'], trabajadores: '10 a 49', actividad: 'Distribución', seguro_actual: 'No', ...x });
 
 for (const [f, seguro] of Object.entries(PAGINAS)) {
   test(`${f}: las opciones de cada pregunta son las de cotizar-preguntas.js`, () => {
     const form = leer(f).match(/<form [^>]*data-pasos[\s\S]*?<\/form>/)[0];
     assert.match(form, new RegExp(`name="seguro" value="${seguro}"`));
     const opciones = clave => [...form.matchAll(new RegExp(`<input type="(?:radio|checkbox)" name="${clave}" value="([^"]+)"`, 'g'))].map(m => m[1]);
-    const esperado = { cantidad_vehiculos: P.VEHICULOS, tipo_vehiculos: P.TIPOS_VEHICULOS, uso_vehiculos: P.USOS, seguro_actual: P.SEGURO_ACTUAL, motivo: P.MOTIVOS_RC, seguros_busca: P.SEGUROS_EQUIPO, trabajadores: P.TRABAJADORES, monto_rc: ['No lo sé'] };
+    const esperado = { cantidad_vehiculos: P.VEHICULOS, tipo_vehiculos: P.TIPOS_VEHICULOS, uso_vehiculos: P.USOS, seguro_actual: P.SEGURO_ACTUAL, motivo: P.MOTIVOS_RC, seguros_busca: P.SEGUROS_COLECTIVOS, trabajadores: P.TRABAJADORES, monto_rc: ['No lo sé'] };
     for (const clave of P.CLAVES[seguro]) {
       assert.ok(form.includes(`name="${clave}"`), `falta la pregunta ${clave}`);
       if (esperado[clave]) assert.deepEqual(opciones(clave), esperado[clave], clave);
@@ -53,7 +53,7 @@ test('cada pregunta tiene su campo en Kommo y va en CLAVES_FORMULARIO', () => {
 });
 
 test('validar: casos correctos', () => {
-  for (const b of [flota(), flota({ seguro_actual: 'No', mes_vencimiento: undefined }), rc(), rc({ monto_rc: 'No lo sé', fecha_limite: '' }), rc({ fecha_limite: enDias(0) }), equipo()]) assert.deepEqual(P.validar(b), []);
+  for (const b of [flota(), flota({ seguro_actual: 'No', mes_vencimiento: undefined }), rc(), rc({ monto_rc: 'No lo sé', fecha_limite: '' }), rc({ fecha_limite: enDias(0) }), colectivo()]) assert.deepEqual(P.validar(b), []);
 });
 
 test('validar: sin respuestas (barra de la portada o pestaña antigua) no exige nada', () => {
@@ -71,14 +71,14 @@ test('validar: nombra cada respuesta que falta o no está en la lista', () => {
   for (const monto_rc of ['0', '-5', 'mucho', '99.999.999', 5000, undefined]) assert.deepEqual(P.validar(rc({ monto_rc })), ['monto_rc'], String(monto_rc));
   for (const fecha_limite of ['2026-02-31', '31-12-2027', enDias(-5), enDias(900)]) assert.deepEqual(P.validar(rc({ fecha_limite })), ['fecha_limite'], fecha_limite);
   assert.deepEqual(P.validar(rc({ actividad: 'x'.repeat(161) })), ['actividad']);
-  assert.deepEqual(P.validar(equipo({ seguros_busca: ['Mascotas'], trabajadores: '' })), ['seguros_busca', 'trabajadores']);
+  assert.deepEqual(P.validar(colectivo({ seguros_busca: ['Mascotas'], trabajadores: '' })), ['seguros_busca', 'trabajadores']);
 });
 
 test('quien no calza no queda fuera: solo se avisa en el resumen', () => {
   assert.deepEqual(P.validar(flota({ uso_vehiculos: ['Pasajeros'], cantidad_vehiculos: '1 a 4' })), []);
   assert.match(P.lineas(flota({ uso_vehiculos: ['Pasajeros'], cantidad_vehiculos: '1 a 4' })).join('\n'), /Revisar: uso que no toman todas las compañías \(pasajeros\); menos de 5 vehículos/);
-  assert.match(P.lineas(equipo({ seguros_busca: ['Salud'], trabajadores: '5 a 9' })).join('\n'), /Revisar: salud se contrata desde 10 titulares/);
-  assert.doesNotMatch(P.lineas(equipo()).join('\n'), /Revisar/);
+  assert.match(P.lineas(colectivo({ seguros_busca: ['Salud'], trabajadores: '5 a 9' })).join('\n'), /Revisar: salud se contrata desde 10 titulares/);
+  assert.doesNotMatch(P.lineas(colectivo()).join('\n'), /Revisar/);
 });
 
 let proceso, base, log = '';
@@ -118,10 +118,10 @@ test('RC → Kommo: el monto lleva su unidad y la fecha va en AAAA-MM-DD', async
   assert.match(k.nota, /Monto que necesita: UF 5\.000/);
 });
 
-test('equipo sin salud: el título del lead nombra lo que busca y conserva la etiqueta del ramo', async () => {
-  assert.equal((await enviar(equipo())).status, 200);
+test('colectivos sin salud: el título del lead nombra lo que busca y conserva la etiqueta del ramo', async () => {
+  assert.equal((await enviar(colectivo())).status, 200);
   const k = enviado();
-  assert.equal(k.cuerpo[0].name, 'Cotización Seguros para el equipo (Accidentes personales) · Empresa Prueba SpA');
+  assert.equal(k.cuerpo[0].name, 'Cotización Seguros colectivos (Accidentes personales) · Empresa Prueba SpA');
   assert.ok(k.cuerpo[0]._embedded.tags.some(t => t.name === 'colectivos'));
 });
 
