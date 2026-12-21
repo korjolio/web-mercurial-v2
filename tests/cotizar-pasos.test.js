@@ -139,3 +139,7 @@ test('cotizar-preguntas.js no es público', async () => {
   assert.notEqual((await fetch(base + '/cotizar-preguntas.js')).status, 200);
   assert.equal((await fetch(base + '/src/js/cotizar-pasos.js')).status, 200);
 });
+
+test('el «UF» del monto queda por encima del campo (el will-change de .t-input lo tapaba)', () => {
+  assert.match(leer('src/css/cotizar-pasos.css'), /\.cz-uf > span \{[^}]*z-index: 1;/);
+});

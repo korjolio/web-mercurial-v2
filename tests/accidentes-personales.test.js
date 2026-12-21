@@ -45,3 +45,14 @@ test('accidentes personales: es el mismo formulario «Colectivos, Salud y Vida»
   assert.equal(aqui.replace(' checked>', '>'), form('seguro-colectivos-salud.html'));
   assert.ok(html.indexOf('/src/js/cotizar-pasos.js') > 0 && html.indexOf('/src/js/cotizar-pasos.js') < html.indexOf('/src/js/sitio.js'));
 });
+
+test('accidentes personales: está en el menú, el panel móvil y el pie de todas las páginas', () => {
+  for (const f of fs.readdirSync(raiz).filter(f => f.endsWith('.html'))) {
+    const h = leer(f), n = re => (h.match(re) || []).length;
+    const actual = f === 'seguro-accidentes-personales.html' ? ' aria-current="page"' : '';
+    const a = `<li><a href="/seguros/accidentes-personales"${actual}>`;
+    assert.equal(h.split('<main')[0].split(a).length - 1, 2, `${f}: menú y panel móvil`);
+    assert.equal(h.split('</main>')[1].split(a).length - 1, 1, `${f}: pie`);
+    assert.equal(n(/<symbol id="personas"/g), 1, `${f}: ícono`);
+  }
+});

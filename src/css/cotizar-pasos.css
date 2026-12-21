@@ -12,8 +12,10 @@
 .pt-form .op-cuatro { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .pt-form .op-tres { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .pt-form .op-dos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* El margen de .campo label no aplica a opciones: el espacio lo da el gap y todas las de una fila miden lo mismo */
+.cotiza .op, .cotiza .pt-chk { margin-bottom: 0; }
 /* Opciones de dos líneas: aire arriba y abajo */
-.cotiza .op span { padding: 6px 12px; line-height: 1.25; }
+.cotiza .op span { height: 100%; padding: 6px 12px; line-height: 1.25; }
 .pt-form .op-cuatro .op span, .pt-form .op-tres .op span { justify-content: center; text-align: center; }
 .t-input-wrap.is-error .cz-uf .t-input { border-color: var(--error); }
 /* Aviso según lo elegido: informa, no frena el envío */
@@ -21,7 +23,7 @@
 /* Monto en UF con «No lo sé» al lado */
 .cz-monto { display: flex; align-items: center; gap: 12px; }
 .cz-uf { position: relative; flex: 1; max-width: 260px; }
-.cz-uf > span { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); font-weight: 600; color: var(--tx2); }
+.cz-uf > span { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); font-weight: 600; color: var(--tx2); z-index: 1; pointer-events: none; } /* z-index: el will-change de .t-input lo tapaba */
 .cz-uf .t-input { padding-left: 46px; }
 .cz-uf .t-input:disabled { background: var(--gris); color: var(--tx2); }
 
