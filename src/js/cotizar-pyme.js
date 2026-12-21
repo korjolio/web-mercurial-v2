@@ -443,7 +443,7 @@ document.addEventListener('DOMContentLoaded', () => {
             actividadOtraInput.required = false;
             document.getElementById('detalles_coberturas').open = false;
             window.scrollTo({ top: 0, behavior: 'smooth' });
-            showModal(true, 'Antecedentes recibidos', 'Gracias. Te escribimos por WhatsApp desde el +56 9 3436 4934 en 3 a 5 horas hábiles, de lunes a viernes de 9:00 a 18:30, con la cotización o los próximos pasos.');
+            showModal(true, 'Antecedentes recibidos', 'Gracias. Te escribimos por WhatsApp desde el +56 9 3436 4934, de lunes a viernes de 9:00 a 18:30, con la cotización o los próximos pasos.');
             window.dataLayer = window.dataLayer || [];
             // El nombre del evento queda igual: GTM lo usa como activador de la conversión (regex form_submission|formulario_enviado|cotizacion_pyme_submit).
             window.dataLayer.push({ event: 'cotizacion_pyme_submit', form_cluster: 'pyme', form_type: 'cotizacion', insurance_type: 'Incendio' });

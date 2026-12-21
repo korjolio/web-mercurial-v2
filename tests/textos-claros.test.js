@@ -1,4 +1,4 @@
-// Un solo plazo de respuesta en todo el sitio, y carga nacional separada de la internacional en las preguntas de
+// Sin plazo de respuesta en ninguna página (Pepa, 21-12-2026), y carga nacional separada de la internacional en las preguntas de
 // transporte. Lee los archivos: no arranca el servidor.
 const test = require('node:test');
 const assert = require('node:assert');
@@ -10,11 +10,11 @@ const leer = f => fs.readFileSync(path.join(raiz, f), 'utf8');
 const paginas = fs.readdirSync(raiz).filter(f => f.endsWith('.html'));
 const texto = h => h.replace(/<\/p><p>/g, ' ').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
 
-test('ninguna página promete otro plazo de respuesta', () => {
-  const OTROS = [/WhatsApp en un minuto/i, /respondemos de inmediato/i, /en horario hábil/i, /lo antes posible/i, /apenas recibimos tus datos/i];
+test('ninguna página promete un plazo de respuesta', () => {
+  const PLAZOS = [/\d+ a \d+ horas/i, /respondemos en/i, /respuesta rápida/i, /WhatsApp en un minuto/i, /respondemos de inmediato/i, /en horario hábil/i, /lo antes posible/i, /apenas recibimos tus datos/i];
   // desgravamen.html se corrige aparte: sacar esta excepción cuando deje de decir «lo antes posible».
   for (const f of paginas.filter(f => f !== 'desgravamen.html')) {
-    for (const re of OTROS) assert.ok(!re.test(leer(f)), `${f} contiene ${re}`);
+    for (const re of PLAZOS) assert.ok(!re.test(leer(f)), `${f} contiene ${re}`);
   }
 });
 
