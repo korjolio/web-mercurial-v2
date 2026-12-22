@@ -32,7 +32,7 @@ const levantar = async env => {
   throw new Error('server.js no levantó: ' + proceso.log);
 };
 
-let kommo, recibidos = [], comun, propio, caido;
+let kommo, recibidos = [], comun, propio, conEtapa, caido;
 test.before(async () => {
   kommo = http.createServer((req, res) => {
     let cuerpo = '';
@@ -47,9 +47,10 @@ test.before(async () => {
   const conKommo = { KOMMO_SUBDOMINIO: 'prueba', KOMMO_TOKEN: 'x', KOMMO_URL_PRUEBA: `http://127.0.0.1:${kommo.address().port}`, KOMMO_PIPELINE_ID: '10', KOMMO_STATUS_ID: '11' };
   comun = await levantar(conKommo);
   propio = await levantar({ ...conKommo, KOMMO_PIPELINE_SINIESTROS: '20', MAIL_TO_SINIESTROS: 'siniestros@example.com' });
+  conEtapa = await levantar({ ...conKommo, KOMMO_PIPELINE_SINIESTROS: '20', KOMMO_STATUS_SINIESTROS: '21' });
   caido = await levantar({ ...conKommo, KOMMO_URL_PRUEBA: `http://127.0.0.1:${await puertoLibre()}` });
 });
-test.after(() => { for (const s of [comun, propio, caido]) if (s) s.proceso.kill(); if (kommo) kommo.close(); });
+test.after(() => { for (const s of [comun, propio, conEtapa, caido]) if (s) s.proceso.kill(); if (kommo) kommo.close(); });
 
 const hoy = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Santiago' });
 const aviso = extra => ({ tipo: 'siniestro', heridos: 'No', seguro: 'Vehículo o flota', que_paso: 'Choque por alcance a las 10.', lugar: 'Ruta 68, Curacaví',
@@ -93,6 +94,13 @@ test('con KOMMO_PIPELINE_SINIESTROS y MAIL_TO_SINIESTROS va a su propio embudo y
   assert.equal(siniestro.status_id, undefined);
   assert.deepEqual([consulta.pipeline_id, consulta.status_id], [10, 11]);
   assert.match(propio.proceso.log, /→ siniestros@example\.com · \[Web\] SINIESTRO/);
+});
+
+test('con KOMMO_STATUS_SINIESTROS entra además a la etapa elegida', async () => {
+  recibidos = [];
+  await enviar(conEtapa, aviso({}));
+  await enviar(conEtapa, { tipo: 'consulta', nombre: 'Prueba', correo: 'prueba@example.com', telefono: '912345678', mensaje: 'Hola' });
+  assert.deepEqual(leads().map(l => [l.pipeline_id, l.status_id]), [[20, 21], [10, 11]]);
 });
 
 test('si Kommo no responde, el aviso sale igual por correo, marcado como respaldo', async () => {

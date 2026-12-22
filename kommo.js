@@ -700,7 +700,10 @@ function crearKommo(env = process.env, { log = console.log, logError = console.e
         }
     }
 
-    return { configurado, dryRun, enviar, actualizar };
+    // Lectura simple para avisos-kommo.js: { ok, status, data }. Puede lanzar (sin red o sin respuesta a tiempo).
+    const leer = ruta => llamar(ruta, null, Math.min(plazoMs, PLAZO_BUSQUEDA_MS));
+
+    return { configurado, dryRun, enviar, actualizar, leer };
 }
 
 module.exports = { crearKommo, armar, armarEnContacto, armarCampos, esRepetido, esperaFormulario, calceWhatsapp, elegirWhatsapp, leerEtapas, faltaEnContacto, camposContacto, camposPyme, CAMPOS, RAMOS, CLAVES_FORMULARIO, baseKommo, telefonoE164, etiqueta, idLead, PLAZO_MS };

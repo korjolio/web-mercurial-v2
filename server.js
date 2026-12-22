@@ -25,7 +25,7 @@ app.use((err, req, res, next) => {
 // Bloquear acceso público a archivos internos del servidor antes de servir estáticos.
 // express.static(__dirname) sirve TODO el directorio por defecto (incluído él mismo), así
 // que cualquier archivo que no sea un asset público debe listarse acá explícitamente.
-const BLOCKED_STATIC_FILES = new Set(['server.js', 'package.json', 'package-lock.json', 'claude.md', 'product.md', 'skills-lock.json', 'atribucion.js', 'transporte-terrestre.js', 'transporte-cotizar.js', 'cotizar-preguntas.js', 'kommo.js', 'incendio.js']);
+const BLOCKED_STATIC_FILES = new Set(['server.js', 'package.json', 'package-lock.json', 'claude.md', 'product.md', 'skills-lock.json', 'atribucion.js', 'transporte-terrestre.js', 'transporte-cotizar.js', 'cotizar-preguntas.js', 'kommo.js', 'incendio.js', 'avisos-kommo.js']);
 app.use((req, res, next) => {
     let requestedPath;
     try {
@@ -850,6 +850,10 @@ require('./incendio.js').montar(app, {
     kommo, camposPyme, atribucion, paginaLimpia, mailer, correoDesde: `"Sitio Mercurial" <${MAIL_FROM}>`, correoPara: MAIL_TO,
     crearLimite, ipCliente, avisarTelegramRespaldo, enviarEventoMeta, metaFbcDesdeClic
 });
+
+// --- Aviso por Telegram cuando el agente de WhatsApp de Kommo pasa un cliente a una persona (avisos-kommo.js) ---
+// Kommo manda un formulario (x-www-form-urlencoded); solo esta ruta lo lee. Sin KOMMO_WEBHOOK_SECRETO queda apagada.
+require('./avisos-kommo.js').montar(app, { leer: kommo.leer, formulario: express.urlencoded({ extended: true, limit: '50kb' }) });
 
 // Página 404 del sitio; las rutas de la API conservan una respuesta sin HTML
 app.use((req, res) => {
