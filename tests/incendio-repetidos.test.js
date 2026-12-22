@@ -19,7 +19,8 @@ function kommoFalso(metodo, url, cuerpo) {
   if (caido) return [500, {}];
   if (url.startsWith('/leads/custom_fields')) return [200, { _embedded: { custom_fields: FIELDS } }];
   if (url.startsWith('/contacts?')) return contactos.length ? [200, { _embedded: { contacts: contactos.map(({ companies, ...c }) => ({ ...c, _embedded: { companies, leads: leads.filter(l => l.contacto === c.id).map(l => ({ id: l.id })) } })) } }] : [204, {}];
-  if (metodo === 'GET' && url.startsWith('/leads?')) return [200, { _embedded: { leads: structuredClone(leads) } }];
+  if (metodo === 'GET' && url.startsWith('/leads?')) return [200, { _embedded: { leads: leads.map(l => ({ ...structuredClone(l), _embedded: { tags: l.tags.map(name => ({ name })) } })) } }];
+  if (url.startsWith('/leads/pipelines')) return [200, { _embedded: { pipelines: [{ _embedded: { statuses: [{ id: 1, type: 0, sort: 20 }] } }] } }];
   if (url === '/leads/notes') { notas.push({ lead: cuerpo[0].entity_id, texto: cuerpo[0].params.text }); return [200, {}]; }
   if (url === '/companies') { empresas.push({ id: ++sig, name: cuerpo[0].name }); return [200, { _embedded: { companies: [{ id: sig }] } }]; }
   if (url.endsWith('/link')) {
@@ -36,6 +37,7 @@ function kommoFalso(metodo, url, cuerpo) {
   if (metodo === 'PATCH') {
     const l = leads.find(x => url === `/leads/${x.id}`);
     for (const f of cuerpo.custom_fields_values || []) l.custom_fields_values = l.custom_fields_values.filter(x => x.field_id !== f.field_id).concat(f);
+    if (cuerpo.name) l.name = cuerpo.name;
     l.tags.push(...(cuerpo.tags_to_add || []).map(t => t.name));
     return [200, {}];
   }
@@ -186,4 +188,20 @@ test('cliente que ya escribió por WhatsApp sin nombre: el paso 1 completa su co
   assert.equal(contactos.length, 1);
   assert.equal(empresas.length, 1);
   assert.deepEqual(contactos[0], antes);
+});
+
+test('quien partió por WhatsApp: los 4 pasos caen en el lead de la conversación, y otra propiedad tiene el suyo', async () => {
+  contactos.push({ id: 50, name: '', custom_fields_values: [{ field_code: 'PHONE', values: [{ value: '+56912345678' }] }], companies: [] });
+  const ahora = Date.now() / 1000;
+  leads.push({ id: 60, name: 'Lead #60', status_id: 1, created_by: 0, created_at: ahora, updated_at: ahora, contacto: 50, custom_fields_values: [], tags: [] });
+  await visita().completo(local('Calle Uno 100'), 1000);
+  assert.deepEqual(leads.map(l => l.id), [60]);
+  assert.equal(leads[0].name, 'Cotización Incendio · Prueba SpA');
+  assert.equal(valor(leads[0], 'direccion'), 'Calle Uno 100');
+  assert.equal(valor(leads[0], 'monto'), 'UF 1.000');
+  assert.ok(leads[0].tags.includes('formulario-completo'));
+  assert.ok(notas.every(n => n.lead === 60));
+  await visita().completo(local('Avenida Dos 200'), 2000);
+  assert.deepEqual(leads.map(l => valor(l, 'direccion')), ['Calle Uno 100', 'Avenida Dos 200']);
+  assert.ok(leads.every(l => l.contacto === 50));
 });

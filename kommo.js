@@ -16,6 +16,7 @@
 // Envíos repetidos: antes de crear se busca el celular en los contactos (GET /api/v4/contacts?query=). El control de
 // duplicados de Kommo no sirve aquí: marca esta integración como fuente que no lo admite (probado el 21-12-2026).
 //   - Mismo ramo y lead abierto (y no cotiza otra cosa, ver esRepetido): nota en ese lead y se llenan sus campos vacíos.
+//   - Lead que abrió una conversación de WhatsApp y todavía no recibe un formulario: el envío cae ahí (ver calceWhatsapp).
 //   - Otro ramo u otra cosa: lead nuevo en el mismo contacto (POST /api/v4/leads, .../reference/adding-leads).
 //   - Aviso de siniestro: siempre lead propio, nunca se junta con una venta ni con otro siniestro.
 //   - El contacto que ya existía se completa: nombre, correo y empresa, solo lo que esté vacío (ver completarContacto).
@@ -41,6 +42,8 @@ const VIGENCIA_CAMPOS_MS = 10 * 60 * 1000;
 // Búsqueda del celular en Kommo: plazo de cada lectura (son dos, a la par de la de los campos, porque el
 // navegador espera 15 s en total). Si falla, el lead se crea como siempre.
 const PLAZO_BUSQUEDA_MS = 2000;
+// Aceptar un lead entrante de WhatsApp y llenarlo: plazo de cada llamada. Si no se puede, se crea lead como siempre.
+const PLAZO_WHATSAPP_MS = 3000;
 
 // Celular chileno en E.164 (+569XXXXXXXX), así Kommo lo cruza con el chat de WhatsApp. Si no calza, va tal cual.
 const telefonoE164 = v => {
@@ -253,6 +256,79 @@ function esRepetido(lead, valores, existentes, abierto, ahoraS = Date.now() / 10
     return claves.every(k => sinDato(nuevo(k)) || sinDato(previo(k)) || mismoValor(nuevo(k), previo(k)));
 }
 
+// --- Lead que abrió una conversación de WhatsApp ---
+// Kommo lo crea con el título «Lead #<id>», sin campos ni etiquetas, creado por el sistema (created_by 0) y en la etapa de
+// entrada «Incoming leads»; updated_at se mueve con cada mensaje (leído en la API el 21-12-2026).
+const RECIENTE_S = 3 * DIA_S; // Sin seguro marcado, la conversación tiene que ser de estos días.
+const ENVIADO_S = 30 * DIA_S; // Con el link mandado desde ahí se espera más.
+// Etiqueta que pone el agente de WhatsApp al mandar el link. Al recibir el formulario se quita, así no manda el recordatorio.
+const ENVIADO = 'formulario-enviado';
+// Conversaciones que atiende una persona por otro motivo (las etiqueta el agente de WhatsApp): nunca reciben una cotización.
+const OTRO_MOTIVO = ['siniestro', 'reclamo', 'cliente-actual'];
+const etiquetasDe = l => ((l._embedded || {}).tags || []).map(t => etiqueta(t && t.name));
+const tituloAutomatico = l => /^lead #\d+$/i.test(String(l.name || '').trim());
+
+/** ¿Es un lead abierto por una conversación y que todavía no recibe un formulario del sitio (que siempre deja «web»)? */
+function esperaFormulario(abierto) {
+    const tags = etiquetasDe(abierto);
+    return abierto.created_by === 0 && !abierto.is_deleted && !CERRADOS.includes(abierto.status_id) && !tags.includes('web')
+        && !tags.some(t => OTRO_MOTIVO.includes(t)) && !plano(abierto.name).startsWith('siniestro ');
+}
+
+/**
+ * ¿El envío responde a la conversación que abrió este lead?
+ *   'seguro': el lead ya tiene marcado ese mismo seguro, o el agente mandó el link del formulario desde ahí.
+ *   'posible': no dice qué seguro es, pero la conversación es reciente. Vale solo si es la única (ver elegirWhatsapp).
+ *   null: es de otra cosa.
+ */
+function calceWhatsapp(lead, valores, existentes, abierto, ahoraS = Date.now() / 1000) {
+    const ramo = (lead.campos || {}).ramo;
+    if (!ramo || ramo === RAMOS.otro || (lead.etiquetas || []).includes('siniestro') || !esperaFormulario(abierto)) return null;
+    const idCampo = clave => ((existentes || []).find(f => f && etiqueta(f.name) === etiqueta(CAMPOS[clave].nombre)) || {}).id;
+    const valor = (lista, clave) => { const id = idCampo(clave); return id === undefined ? undefined : primero((lista || []).find(v => v.field_id === id)); };
+    const previo = clave => valor(abierto.custom_fields_values, clave), nuevo = clave => valor(valores, clave);
+    // El seguro marcado en el lead: el campo Ramo o, si está vacío, una etiqueta con el nombre de un ramo.
+    const tags = etiquetasDe(abierto);
+    const porEtiqueta = Object.entries(RAMOS).filter(([k, v]) => tags.includes(etiqueta(k)) || tags.includes(etiqueta(v))).map(([, v]) => v);
+    const conRamo = previo('ramo') !== undefined;
+    const mismoRamo = conRamo ? previo('ramo') === nuevo('ramo') : porEtiqueta.length === 1 && porEtiqueta[0] === ramo;
+    if (!mismoRamo && (conRamo || porEtiqueta.length)) return null;
+    // Un título que alguien escribió a mano y no nombra a esta empresa puede ser de otra.
+    if (!tituloAutomatico(abierto) && lead.empresa && !plano(abierto.name).includes(plano(lead.empresa))) return null;
+    const sinDato = v => v === undefined || plano(v) === 'no lo se';
+    const claves = [...IDENTIDAD, ...(ramo === RAMOS.obras ? IDENTIDAD_OBRAS : ramo === RAMOS.incendio ? IDENTIDAD_INCENDIO : [])];
+    if (!claves.every(k => sinDato(nuevo(k)) || sinDato(previo(k)) || mismoValor(nuevo(k), previo(k)))) return null;
+    const sinMoverse = ahoraS - Math.max(abierto.updated_at || 0, abierto.created_at || 0);
+    if (tags.includes(ENVIADO) && sinMoverse < ENVIADO_S) return 'seguro';
+    const reciente = sinMoverse < RECIENTE_S;
+    // Transporte: un cliente pide un certificado por embarque, así que una conversación antigua puede ser de otro.
+    if (mismoRamo) return ramo !== RAMOS.transporte || reciente ? 'seguro' : null;
+    return reciente ? 'posible' : null;
+}
+
+/**
+ * El lead de WhatsApp que recibe el envío, o undefined si no está claro. `inicial(lead)` dice si sigue en las primeras
+ * etapas del embudo: más adelante ya lo está trabajando una persona, y sin seguro marcado no se sabe por qué tema.
+ */
+function elegirWhatsapp(lead, valores, existentes, leads, inicial, ahoraS) {
+    const con = calce => leads.filter(l => calceWhatsapp(lead, valores, existentes, l, ahoraS) === calce);
+    const seguros = con('seguro');
+    if (seguros.length) return seguros.length === 1 ? seguros[0] : undefined;
+    const posibles = con('posible');
+    return posibles.length === 1 && inicial(posibles[0]) ? posibles[0] : undefined;
+}
+
+// Embudos de Kommo → etapas de entrada (type 1) e iniciales (la de entrada y las dos que siguen).
+function leerEtapas(embudos) {
+    const entrada = new Set(), iniciales = new Set();
+    for (const e of embudos || []) {
+        const etapas = ((e._embedded || {}).statuses || []).filter(s => !CERRADOS.includes(s.id)).sort((a, b) => a.sort - b.sort);
+        etapas.filter(s => s.type === 1).forEach(s => { entrada.add(s.id); iniciales.add(s.id); });
+        etapas.filter(s => s.type !== 1).slice(0, 2).forEach(s => iniciales.add(s.id));
+    }
+    return { entrada, iniciales };
+}
+
 // Claves de CAMPOS que un lead de Kommo ya trae con valor.
 const clavesLlenas = (abierto, existentes) => Object.keys(CAMPOS).filter(k => {
     const f = (existentes || []).find(x => x && etiqueta(x.name) === etiqueta(CAMPOS[k].nombre));
@@ -429,6 +505,58 @@ function crearKommo(env = process.env, { log = console.log, logError = console.e
         return true;
     }
 
+    // Etapas de los embudos. Nunca lanza: sin respuesta, ninguna.
+    async function etapas() {
+        try {
+            const r = await llamar('/leads/pipelines', null, Math.min(plazoMs, PLAZO_BUSQUEDA_MS));
+            if (!r.ok) throw new Error(r.status);
+            return leerEtapas(r.data && r.data._embedded && r.data._embedded.pipelines);
+        } catch (e) {
+            logError('[Kommo] No se pudieron leer las etapas del embudo');
+            return leerEtapas([]);
+        }
+    }
+
+    // Un lead en la etapa de entrada hay que aceptarlo para trabajarlo: queda donde entran los leads del sitio.
+    // https://developers.kommo.com/reference/accepting-incoming-leads. Si falla se sigue: decide el PATCH de sumarAWhatsapp.
+    async function aceptarEntrante(id) {
+        try {
+            const r = await llamar('/leads/unsorted?limit=250&order[created_at]=desc', null, Math.min(plazoMs, PLAZO_BUSQUEDA_MS));
+            const entrante = ((r.data && r.data._embedded && r.data._embedded.unsorted) || []).find(u => ((u._embedded || {}).leads || []).some(l => l.id === id));
+            if (!entrante) throw new Error(r.status);
+            const etapa = Number(env.KOMMO_STATUS_ID);
+            const a = await llamar(`/leads/unsorted/${encodeURIComponent(entrante.uid)}/accept`, Number.isInteger(etapa) && etapa > 0 ? { status_id: etapa } : {}, Math.min(plazoMs, PLAZO_WHATSAPP_MS));
+            if (!a.ok) throw new Error(a.status);
+        } catch (e) {
+            logError(`[Kommo] Lead ${id}: no se pudo aceptar el lead entrante de WhatsApp`);
+        }
+    }
+
+    // Deja el envío en el lead que abrió la conversación: título del formulario (si tenía el automático), etiquetas, campos
+    // vacíos y la nota. Falso si Kommo no dejó llenarlo o la nota no quedó: ahí se crea el lead como siempre.
+    async function sumarAWhatsapp(abierto, armado, valores, entrante) {
+        if (entrante) await aceptarEntrante(abierto.id);
+        const plazo = Math.min(plazoMs, PLAZO_WHATSAPP_MS);
+        const { name, _embedded: { tags } } = armado.cuerpo[0];
+        const llenos = new Set((abierto.custom_fields_values || []).map(f => f.field_id));
+        const vacios = valores.filter(v => !llenos.has(v.field_id));
+        const enviado = ((abierto._embedded || {}).tags || []).filter(t => etiqueta(t && t.name) === ENVIADO).map(t => ({ name: t.name }));
+        const datos = { ...(tituloAutomatico(abierto) ? { name } : {}), ...(tags ? { tags_to_add: tags } : {}), ...(enviado.length ? { tags_to_delete: enviado } : {}) };
+        try {
+            const ruta = `/leads/${abierto.id}`;
+            let p = await llamar(ruta, { ...datos, ...(vacios.length ? { custom_fields_values: vacios } : {}) }, plazo, 'PATCH');
+            if (vacios.length && (p.status === 400 || p.status === 422)) p = await llamar(ruta, datos, plazo, 'PATCH');
+            if (!p.ok) throw new Error(p.status);
+            const texto1 = 'Llenó el formulario del sitio después de escribir por WhatsApp.' + (armado.nota ? '\n\n' + armado.nota : '');
+            const n = await llamar('/leads/notes', [{ entity_id: abierto.id, note_type: 'common', params: { text: texto1 } }], plazo);
+            if (!n.ok) throw new Error(n.status);
+            return true;
+        } catch (e) {
+            logError(`[Kommo] Lead ${abierto.id}: no se pudo sumar el formulario a la conversación de WhatsApp; se crea otro lead`);
+            return false;
+        }
+    }
+
     // Llena en un contacto que ya existía lo que tenga vacío (faltaEnContacto). Va siempre después de guardar el lead y su
     // nota, con plazos cortos y sin lanzar: si falla, el lead y la nota ya están y los datos se leen ahí.
     //   nombre y correo: PATCH /api/v4/contacts/{id}, https://developers.kommo.com/reference/update-contact
@@ -488,9 +616,15 @@ function crearKommo(env = process.env, { log = console.log, logError = console.e
             const { valores, omitidos } = armarCampos(lead.campos, existentes);
             // Solo nombres de campos, nunca respuestas.
             if (existentes.length && omitidos.length) log(`[Kommo] Campos que no existen en Kommo o no calzan (van solo en la nota): ${omitidos.join(', ')}`);
-            const abierto = leads.find(l => esRepetido(lead, valores, existentes, l));
-            if (abierto && await sumarALead(abierto, armado.nota, valores)) {
-                log(`[Kommo] Envío repetido: nota en el lead ${abierto.id}`);
+            // Primero el que ya recibió un formulario del mismo seguro; si no, el que abrió la conversación de WhatsApp.
+            let abierto = leads.find(l => !esperaFormulario(l) && esRepetido(lead, valores, existentes, l));
+            let porWhatsapp = null;
+            if (!abierto && leads.some(l => calceWhatsapp(lead, valores, existentes, l))) {
+                porWhatsapp = await etapas();
+                abierto = elegirWhatsapp(lead, valores, existentes, leads, l => porWhatsapp.iniciales.has(l.status_id));
+            }
+            if (abierto && await (porWhatsapp ? sumarAWhatsapp(abierto, armado, valores, porWhatsapp.entrada.has(abierto.status_id)) : sumarALead(abierto, armado.nota, valores))) {
+                log(`[Kommo] ${porWhatsapp ? 'Formulario de una conversación de WhatsApp' : 'Envío repetido'}: nota en el lead ${abierto.id}`);
                 // Con varios contactos del mismo celular, el que se completa es el dueño de ese lead.
                 const suyo = contactos.find(c => ((c._embedded && c._embedded.leads) || []).some(l => l.id === abierto.id)) || contacto;
                 await completarContacto(suyo, lead, abierto.id, Boolean(((abierto._embedded || {}).companies || []).length));
@@ -569,4 +703,4 @@ function crearKommo(env = process.env, { log = console.log, logError = console.e
     return { configurado, dryRun, enviar, actualizar };
 }
 
-module.exports = { crearKommo, armar, armarEnContacto, armarCampos, esRepetido, faltaEnContacto, camposContacto, camposPyme, CAMPOS, RAMOS, CLAVES_FORMULARIO, baseKommo, telefonoE164, etiqueta, idLead, PLAZO_MS };
+module.exports = { crearKommo, armar, armarEnContacto, armarCampos, esRepetido, esperaFormulario, calceWhatsapp, elegirWhatsapp, leerEtapas, faltaEnContacto, camposContacto, camposPyme, CAMPOS, RAMOS, CLAVES_FORMULARIO, baseKommo, telefonoE164, etiqueta, idLead, PLAZO_MS };
