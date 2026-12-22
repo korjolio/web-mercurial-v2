@@ -852,8 +852,10 @@ require('./incendio.js').montar(app, {
 });
 
 // --- Aviso por Telegram cuando el agente de WhatsApp de Kommo pasa un cliente a una persona (avisos-kommo.js) ---
-// Kommo manda un formulario (x-www-form-urlencoded); solo esta ruta lo lee. Sin KOMMO_WEBHOOK_SECRETO queda apagada.
-require('./avisos-kommo.js').montar(app, { leer: kommo.leer, formulario: express.urlencoded({ extended: true, limit: '50kb' }) });
+// Kommo manda un formulario (x-www-form-urlencoded); solo esta ruta lo lee. El webhook se conecta solo al partir (abajo).
+const avisosKommo = require('./avisos-kommo.js').montar(app, {
+    leer: kommo.leer, pedir: kommo.pedir, formulario: express.urlencoded({ extended: true, limit: '50kb' })
+});
 
 // Página 404 del sitio; las rutas de la API conservan una respuesta sin HTML
 app.use((req, res) => {
@@ -878,4 +880,5 @@ process.on('uncaughtException', (err) => {
 
 app.listen(PORT, () => {
     console.log(`\n[OK] Backend Mercurial corriendo en http://localhost:${PORT}`);
+    avisosKommo.mantenerWebhook(); // Solo en producción; nunca lanza ni demora el arranque.
 });

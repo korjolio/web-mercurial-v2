@@ -8,21 +8,28 @@
 // allá, cambiarlo aquí: mientras tanto el aviso sale igual, con el motivo genérico.
 // Kommo no crea tarea cuando la conversación llega al tope de respuestas o de créditos: ese traspaso no avisa por aquí.
 //
-// Kommo llama a POST /api/kommo/tarea/<secreto> (webhook «tarea agregada», x-www-form-urlencoded, sin firma) y espera
+// Kommo llama a POST /api/kommo/tarea/<clave> (webhook «tarea agregada», x-www-form-urlencoded, sin firma) y espera
 // la respuesta 2 segundos: https://developers.kommo.com/docs/webhooks-general. Se contesta de inmediato y el resto va
 // después. Del cuerpo se usa solo el id: la tarea se vuelve a leer en Kommo con el token del sitio, así que un aviso
-// falso no llega a Telegram aunque alguien conozca el secreto. Si Kommo no deja leerla (token vencido, caída) se avisa
+// falso no llega a Telegram aunque alguien conozca la clave. Si Kommo no deja leerla (caída, por ejemplo) se avisa
 // igual con lo que mandó: motivo de la lista y link, nunca texto libre. Vale más un aviso escueto que perderlo.
+//
+// Nadie crea ni copia la clave (Pepa, 22-12-2026: «usala de esas variables»): sale de KOMMO_TOKEN con un HMAC, que no
+// deja volver al token. Al partir en producción, mantenerWebhook conecta el webhook por la API de Kommo
+// (https://developers.kommo.com/reference/add-webhooks; pide un token de administrador). Si ya está, no hace nada. Si se
+// cambia KOMMO_TOKEN cambia la clave: al volver a partir crea el nuevo y después borra el anterior. Toca solo los
+// webhooks que apuntan a esta ruta. La dirección lleva la clave: nunca va al registro.
 //
 // El mensaje lleva lo mínimo: nombre (o el final del celular si el contacto no tiene nombre), motivo y link al lead.
 // Nunca el texto de la conversación, datos de salud ni detalles del siniestro.
 //
-// Variables (solo en Railway, nunca en el repo; sin las tres primeras, la ruta responde 404 y no hace nada):
-//   KOMMO_WEBHOOK_SECRETO     al menos 32 letras o números al azar; va al final de la dirección que se pega en Kommo.
-//   TELEGRAM_BOT_TOKEN        el mismo bot del respaldo.
-//   TELEGRAM_CHAT_TRASPASOS   chat que recibe estos avisos; si falta, TELEGRAM_CHAT_ID (el del respaldo).
-//   TELEGRAM_URL_PRUEBA       solo pruebas: un Telegram falso en http://127.0.0.1:PUERTO (otra dirección se ignora).
-// Usa además KOMMO_SUBDOMINIO y KOMMO_TOKEN (kommo.js).
+// Variables (solo en Railway, nunca en el repo). Sin las dos de Kommo y las de Telegram la ruta responde 404:
+//   KOMMO_SUBDOMINIO, KOMMO_TOKEN   las de kommo.js.
+//   TELEGRAM_BOT_TOKEN              el mismo bot del respaldo.
+//   TELEGRAM_CHAT_TRASPASOS         chat que recibe estos avisos; si falta, TELEGRAM_CHAT_ID (el del respaldo).
+//   KOMMO_AVISOS_APAGADOS=1         apaga los avisos y saca el webhook de Kommo (borrarlo allá no basta: vuelve solo).
+//   RAILWAY_ENVIRONMENT_NAME        la pone Railway; solo «production» toca los webhooks de Kommo.
+//   TELEGRAM_URL_PRUEBA             solo pruebas: un Telegram falso en http://127.0.0.1:PUERTO (otra dirección se ignora).
 
 const crypto = require('crypto');
 const { telefonoE164 } = require('./kommo.js');
@@ -47,7 +54,11 @@ const RECIENTE_S = 3 * 60 * 60; // Kommo reintenta hasta cerca de 1 h 35 min des
 const RECORDAR_MS = 24 * 60 * 60 * 1000;
 const PLAZO_TELEGRAM_MS = 5000;
 const ESPERAS_MS = [0, 3000, 15000]; // Intentos de lectura en Kommo y de envío a Telegram.
-const LARGO_SECRETO = 32;
+const LARGO_TOKEN = 32; // Un token más corto que esto no es de Kommo y daría una clave adivinable.
+const DIRECCION = 'https://mercurial.cl/api/kommo/tarea/';
+const EVENTO = 'add_task';
+const ESPERAS_WEBHOOK_MS = [0, 30 * 1000, 5 * 60 * 1000];
+const REVISAR_WEBHOOK_MS = 12 * 60 * 60 * 1000; // Kommo desactiva un webhook tras muchas fallas seguidas.
 
 const plano = v => String(v == null ? '' : v).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
 const escHtml = v => String(v).replace(/[&<>]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[ch]));
@@ -87,24 +98,27 @@ function armarMensaje({ quien, motivo, lead, subdominio }) {
         `https://${subdominio}.kommo.com/leads/detail/${lead}`].join('\n');
 }
 
-const mismoSecreto = (a, b) => {
+const claveDe = token => crypto.createHmac('sha256', token).update('mercurial.cl webhook tarea agregada v1').digest('hex');
+const mismaClave = (a, b) => {
     const h = v => crypto.createHash('sha256').update(String(v)).digest();
     return crypto.timingSafeEqual(h(a), h(b));
 };
 
 /**
- * `leer(ruta)` es kommo.leer: { ok, status, data }. `esperas` y los registros se cambian solo en las pruebas.
+ * `leer(ruta)` y `pedir(metodo, ruta, cuerpo)` son los de kommo.js: { ok, status, data }. Las esperas y los registros se
+ * cambian solo en las pruebas.
  * recibir(cuerpo) devuelve una promesa que nunca rechaza (un rechazo sin atender botaría el sitio).
  */
-function crearAvisos({ leer, env = process.env, log = console.log, logError = console.error, esperas = ESPERAS_MS } = {}) {
-    const secreto = String(env.KOMMO_WEBHOOK_SECRETO || '').trim();
+function crearAvisos({ leer, pedir, env = process.env, log = console.log, logError = console.error, esperas = ESPERAS_MS, esperasWebhook = ESPERAS_WEBHOOK_MS } = {}) {
+    const tokenKommo = String(env.KOMMO_TOKEN || '');
+    const clave = tokenKommo.length >= LARGO_TOKEN ? claveDe(tokenKommo) : '';
     const token = env.TELEGRAM_BOT_TOKEN;
     const chat = env.TELEGRAM_CHAT_TRASPASOS || env.TELEGRAM_CHAT_ID;
     const subdominio = String(env.KOMMO_SUBDOMINIO || '').trim().toLowerCase();
     const urlPrueba = String(env.TELEGRAM_URL_PRUEBA || '').trim();
     const telegram = /^http:\/\/127\.0\.0\.1:\d{2,5}$/.test(urlPrueba) ? urlPrueba : 'https://api.telegram.org';
-    const secretoOk = new RegExp(`^[A-Za-z0-9_-]{${LARGO_SECRETO},200}$`).test(secreto);
-    const activo = Boolean(secretoOk && token && chat && /^[a-z0-9][a-z0-9-]{0,62}$/.test(subdominio));
+    const apagado = env.KOMMO_AVISOS_APAGADOS === '1';
+    const activo = Boolean(!apagado && clave && token && chat && /^[a-z0-9][a-z0-9-]{0,62}$/.test(subdominio));
 
     const vistas = new Map(); // id de tarea → cuándo se recibió. Evita el doble aviso si Kommo repite el envío.
     const esperar = ms => new Promise(ok => { const r = setTimeout(ok, ms); if (r.unref) r.unref(); });
@@ -171,15 +185,57 @@ function crearAvisos({ leer, env = process.env, log = console.log, logError = co
         await Promise.all(nuevas.map(t => avisar(t).catch(() => logError(`[Traspaso] No se pudo avisar la tarea ${t.id}`))));
     }
 
-    return { activo, secretoOk, autorizado: clave => activo && mismoSecreto(clave, secreto), recibir };
+    // Deja en Kommo un solo webhook hacia esta ruta, con la clave vigente; con los avisos apagados, ninguno. Lanza si falla.
+    async function ajustarWebhook() {
+        const llamar = async (metodo, cuerpo) => {
+            const r = await pedir(metodo, '/webhooks', cuerpo);
+            if (!r.ok && !(metodo === 'DELETE' && r.status === 404)) throw new Error(`${metodo} ${r.status}`);
+            return r;
+        };
+        const { status, data } = await llamar('GET');
+        const lista = status === 204 ? [] : data && data._embedded && data._embedded.webhooks;
+        if (!Array.isArray(lista)) throw new Error('GET sin lista');
+        const nuestros = lista.filter(w => w && typeof w.destination === 'string' && w.destination.startsWith(DIRECCION));
+        const vigente = activo ? DIRECCION + clave : null;
+        const actuales = nuestros.filter(w => w.destination === vigente);
+        const sano = actuales.length === 1 && !actuales[0].disabled && String(actuales[0].settings) === EVENTO;
+        if (vigente && !sano) {
+            if (actuales.length) await llamar('DELETE', { destination: vigente });
+            await llamar('POST', { destination: vigente, settings: [EVENTO] });
+            log('[Traspaso] Webhook de Kommo conectado');
+        }
+        // Los anteriores se borran al final, para no quedar sin ninguno si Kommo rechaza el nuevo.
+        const viejos = [...new Set(nuestros.map(w => w.destination))].filter(d => d !== vigente);
+        for (const destination of viejos) await llamar('DELETE', { destination });
+        if (viejos.length) log(`[Traspaso] Webhooks anteriores borrados de Kommo: ${viejos.length}`);
+    }
+
+    // Nunca lanza. Solo en producción, y si hay algo que hacer: conectar, o sacar el webhook si se apagaron los avisos.
+    async function conectarWebhook() {
+        if (env.RAILWAY_ENVIRONMENT_NAME !== 'production' || !(activo || (apagado && clave && subdominio))) return false;
+        let motivo;
+        for (const ms of esperasWebhook) {
+            if (ms) await esperar(ms);
+            try { await ajustarWebhook(); return true; } catch (e) {
+                // Solo método y estado: cualquier otro mensaje podría traer la dirección.
+                motivo = /^(GET|POST|DELETE) (\d{3}|sin lista)$/.test(e && e.message) ? e.message : 'sin respuesta';
+            }
+        }
+        logError(`[Traspaso] No se pudo ajustar el webhook de Kommo: ${motivo}`);
+        return false;
+    }
+
+    function mantenerWebhook() {
+        conectarWebhook();
+        setInterval(conectarWebhook, REVISAR_WEBHOOK_MS).unref();
+    }
+
+    return { activo, autorizado: v => activo && mismaClave(v, clave), recibir, conectarWebhook, mantenerWebhook };
 }
 
-/** Ruta del webhook. Un secreto malo responde el mismo 404 que cualquier ruta de API que no existe, sin leer el cuerpo. */
-function montar(app, { leer, formulario, env = process.env }) {
-    const avisos = crearAvisos({ leer, env });
-    if (!avisos.activo && env.KOMMO_WEBHOOK_SECRETO) {
-        console.warn(`[AVISO] Traspasos por Telegram apagados: ${avisos.secretoOk ? 'falta TELEGRAM_BOT_TOKEN, el chat o KOMMO_SUBDOMINIO' : `KOMMO_WEBHOOK_SECRETO necesita al menos ${LARGO_SECRETO} letras o números`}.`);
-    }
+/** Ruta del webhook. Una clave mala responde el mismo 404 que cualquier ruta de API que no existe, sin leer el cuerpo. */
+function montar(app, { leer, pedir, formulario, env = process.env }) {
+    const avisos = crearAvisos({ leer, pedir, env });
     app.post('/api/kommo/tarea/:clave', (req, res, next) => (avisos.autorizado(req.params.clave) ? next() : next('route')), formulario, (req, res) => {
         res.status(200).json({ success: true });
         avisos.recibir(req.body);
@@ -187,4 +243,4 @@ function montar(app, { leer, formulario, env = process.env }) {
     return avisos;
 }
 
-module.exports = { crearAvisos, montar, motivoDe, tareasDe, quienEs, armarMensaje, MOTIVOS, MOTIVO_GENERICO };
+module.exports = { crearAvisos, montar, motivoDe, tareasDe, quienEs, armarMensaje, claveDe, DIRECCION, MOTIVOS, MOTIVO_GENERICO };
