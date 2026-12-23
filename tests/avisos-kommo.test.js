@@ -7,9 +7,10 @@ const http = require('node:http');
 const net = require('node:net');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
-const { crearAvisos, motivoDe, tareasDe, quienEs, MOTIVOS, MOTIVO_GENERICO } = require('../avisos-kommo.js');
+const { crearAvisos, motivoDe, tareasDe, quienEs, claveDe, DIRECCION, MOTIVOS, MOTIVO_GENERICO } = require('../avisos-kommo.js');
 
-const SECRETO = 'secretodeprueba0123456789abcdefgh';
+const TOKEN = 'token-falso-de-kommo-0123456789-abcdefgh';
+const CLAVE = claveDe(TOKEN);
 const RECLAMO = 'Reclamo por WhatsApp. Revisar el resumen y contactar al cliente.';
 const ahora = () => Math.floor(Date.now() / 1000);
 const plazo = ms => new Promise(ok => setTimeout(ok, ms));
@@ -54,7 +55,7 @@ async function probar({ kommo, telegram = () => [200, { ok: true }], env = {}, e
   const responder = datosKommo(kommo);
   const a = crearAvisos({
     leer: async ruta => { leidas.push(ruta); return responder(ruta); }, log: anotar, logError: anotar, esperas: [0, 1, 1],
-    env: { KOMMO_SUBDOMINIO: 'prueba', KOMMO_WEBHOOK_SECRETO: SECRETO, TELEGRAM_BOT_TOKEN: 'bot-falso', TELEGRAM_CHAT_ID: '11', TELEGRAM_URL_PRUEBA: tg.url, ...env }
+    env: { KOMMO_SUBDOMINIO: 'prueba', KOMMO_TOKEN: TOKEN, TELEGRAM_BOT_TOKEN: 'bot-falso', TELEGRAM_CHAT_ID: '11', TELEGRAM_URL_PRUEBA: tg.url, ...env }
   });
   for (const e of envios) await a.recibir(e);
   tg.srv.close();
@@ -140,16 +141,100 @@ test('Telegram caído: reintenta, nunca lanza y no deja el token ni el nombre en
   for (const r of [recupera, chatMalo, sinRed]) assert.doesNotMatch(r.registro, /bot-falso|Clienta/);
 });
 
-test('chat propio para los traspasos; apagado si falta algo o el secreto es corto', async () => {
+test('chat propio para los traspasos; apagado si falta una variable o se pide', async () => {
   assert.equal((await probar({ env: { TELEGRAM_CHAT_TRASPASOS: '22' } })).mensajes[0].chat_id, '22');
-  const activo = extra => crearAvisos({ env: { KOMMO_SUBDOMINIO: 'prueba', KOMMO_WEBHOOK_SECRETO: SECRETO, TELEGRAM_BOT_TOKEN: 'x', TELEGRAM_CHAT_ID: '1', ...extra } });
-  assert.equal(activo({}).activo, true);
-  assert.equal(activo({}).autorizado(SECRETO), true);
-  assert.equal(activo({}).autorizado(SECRETO + 'x'), false);
-  for (const falta of [{ KOMMO_WEBHOOK_SECRETO: '' }, { KOMMO_WEBHOOK_SECRETO: 'corto' }, { TELEGRAM_BOT_TOKEN: '' }, { TELEGRAM_CHAT_ID: '' }, { KOMMO_SUBDOMINIO: '' }]) {
-    assert.equal(activo(falta).activo, false, JSON.stringify(falta));
-    assert.equal(activo(falta).autorizado(falta.KOMMO_WEBHOOK_SECRETO ?? SECRETO), false);
+  const avisos = extra => crearAvisos({ env: { KOMMO_SUBDOMINIO: 'prueba', KOMMO_TOKEN: TOKEN, TELEGRAM_BOT_TOKEN: 'x', TELEGRAM_CHAT_ID: '1', ...extra } });
+  assert.equal(avisos({}).activo, true);
+  assert.equal(avisos({}).autorizado(CLAVE), true);
+  assert.equal(avisos({}).autorizado(CLAVE + '0'), false);
+  assert.equal(avisos({}).autorizado(claveDe(TOKEN + 'x')), false);
+  for (const falta of [{ KOMMO_TOKEN: '' }, { KOMMO_TOKEN: 'corto' }, { TELEGRAM_BOT_TOKEN: '' }, { TELEGRAM_CHAT_ID: '' }, { KOMMO_SUBDOMINIO: '' }, { KOMMO_AVISOS_APAGADOS: '1' }]) {
+    assert.equal(avisos(falta).activo, false, JSON.stringify(falta));
+    for (const v of [CLAVE, claveDe('corto'), claveDe(''), '', undefined]) assert.equal(avisos(falta).autorizado(v), false);
   }
+});
+
+test('la clave sale del token, sirve en una dirección y no lo deja ver', () => {
+  assert.match(CLAVE, /^[0-9a-f]{64}$/);
+  assert.equal(claveDe(TOKEN), CLAVE);
+  assert.notEqual(claveDe(TOKEN + '2'), CLAVE);
+});
+
+// --- Webhook en Kommo ---
+// Kommo falso con su lista de webhooks. `fallas`: { 'POST': [500, 500] } responde esos estados antes de funcionar.
+async function conectar({ hay = [], env = {}, fallas = {}, veces = 1, vacio } = {}) {
+  let lista = hay.map(w => ({ disabled: false, settings: ['add_task'], ...w }));
+  const pedidos = [], registro = [];
+  const pedir = async (metodo, ruta, cuerpo) => {
+    assert.equal(ruta, '/webhooks');
+    pedidos.push(cuerpo ? [metodo, cuerpo.destination, ...(cuerpo.settings || [])] : [metodo]);
+    const falla = (fallas[metodo] || []).shift();
+    if (falla === 'red') throw new Error('fetch failed ' + (cuerpo || {}).destination);
+    if (falla) return { ok: false, status: falla, data: { detail: (cuerpo || {}).destination } };
+    if (metodo === 'GET') return !lista.length && vacio ? { ok: true, status: 204, data: null } : { ok: true, status: 200, data: { _embedded: { webhooks: lista } } };
+    if (metodo === 'POST') { lista.push({ destination: cuerpo.destination, settings: cuerpo.settings, disabled: false }); return { ok: true, status: 201, data: {} }; }
+    const antes = lista.length;
+    lista = lista.filter(w => w.destination !== cuerpo.destination);
+    return lista.length < antes ? { ok: true, status: 204, data: null } : { ok: false, status: 404, data: null };
+  };
+  const anotar = m => registro.push(m);
+  const a = crearAvisos({ pedir, log: anotar, logError: anotar, esperasWebhook: [0, 1, 1],
+    env: { RAILWAY_ENVIRONMENT_NAME: 'production', KOMMO_SUBDOMINIO: 'prueba', KOMMO_TOKEN: TOKEN, TELEGRAM_BOT_TOKEN: 'x', TELEGRAM_CHAT_ID: '1', ...env } });
+  let ok;
+  for (let i = 0; i < veces; i++) ok = await a.conectarWebhook();
+  const texto = registro.join('\n');
+  // Ni la clave ni la dirección quedan nunca en el registro.
+  assert.doesNotMatch(texto, /[0-9a-f]{64}|https?:|token-falso/);
+  return { ok, pedidos, registro: texto, lista: lista.map(w => w.destination), escritos: pedidos.filter(([m]) => m !== 'GET') };
+}
+const URL_VIGENTE = DIRECCION + CLAVE;
+const URL_VIEJA = DIRECCION + claveDe('otro-token-de-kommo-que-ya-no-se-usa-000');
+
+test('webhook: se conecta una vez y al volver a partir no se repite', async () => {
+  for (const vacio of [false, true]) {
+    const r = await conectar({ veces: 3, vacio });
+    assert.equal(r.ok, true);
+    assert.deepEqual(r.escritos, [['POST', URL_VIGENTE, 'add_task']]);
+  }
+});
+
+test('webhook: con otro token crea el nuevo y después borra el anterior; los ajenos no se tocan', async () => {
+  const ajenos = ['https://otro.example.com/kommo', 'https://mercurial.cl/api/otra-cosa'];
+  const r = await conectar({ hay: [...ajenos, URL_VIEJA].map(destination => ({ destination })) });
+  assert.deepEqual(r.escritos, [['POST', URL_VIGENTE, 'add_task'], ['DELETE', URL_VIEJA]]);
+  assert.deepEqual(r.lista, [...ajenos, URL_VIGENTE]);
+});
+
+test('webhook: si Kommo rechaza el nuevo, el anterior queda', async () => {
+  const r = await conectar({ hay: [{ destination: URL_VIEJA }], fallas: { POST: [422, 422, 422] } });
+  assert.equal(r.ok, false);
+  assert.deepEqual(r.lista, [URL_VIEJA]);
+  assert.match(r.registro, /No se pudo ajustar el webhook de Kommo: POST 422/);
+});
+
+test('webhook: desactivado, repetido o con otros eventos se rehace', async () => {
+  for (const hay of [[{ destination: URL_VIGENTE, disabled: true }], [{ destination: URL_VIGENTE }, { destination: URL_VIGENTE }], [{ destination: URL_VIGENTE, settings: ['add_task', 'add_lead'] }]]) {
+    const r = await conectar({ hay });
+    assert.deepEqual(r.escritos, [['DELETE', URL_VIGENTE], ['POST', URL_VIGENTE, 'add_task']]);
+    assert.deepEqual(r.lista, [URL_VIGENTE]);
+  }
+});
+
+test('webhook: reintenta, nunca lanza y dice solo el estado', async () => {
+  assert.equal((await conectar({ fallas: { GET: ['red', 500] } })).ok, true);
+  const sinPermiso = await conectar({ fallas: { GET: [403, 403, 403] } });
+  assert.equal(sinPermiso.ok, false);
+  assert.equal(sinPermiso.escritos.length, 0);
+  assert.match(sinPermiso.registro, /: GET 403$/);
+  assert.match((await conectar({ fallas: { POST: ['red', 'red', 'red'] } })).registro, /: sin respuesta$/);
+});
+
+test('webhook: fuera de producción, o si falta una variable, no llama a Kommo; apagado, lo saca', async () => {
+  for (const env of [{ RAILWAY_ENVIRONMENT_NAME: undefined }, { RAILWAY_ENVIRONMENT_NAME: 'pr-43' }, { TELEGRAM_BOT_TOKEN: '' }, { KOMMO_TOKEN: '' }]) {
+    assert.equal((await conectar({ env })).pedidos.length, 0, JSON.stringify(env));
+  }
+  const r = await conectar({ hay: [{ destination: URL_VIGENTE }, { destination: 'https://otro.example.com/' }], env: { KOMMO_AVISOS_APAGADOS: '1' }, veces: 2 });
+  assert.deepEqual(r.escritos, [['DELETE', URL_VIGENTE]]);
 });
 
 test('un cuerpo raro no rompe nada', async () => {
@@ -180,20 +265,35 @@ const levantar = async env => {
 };
 const postear = (base, clave, datos) => fetch(`${base}/api/kommo/tarea/${clave}`, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: datos });
 
-let kommoFalso, telegramFalso, encendido, apagado;
+let kommoFalso, telegramFalso, encendido, apagado, sinKommo;
 test.before(async () => {
   const responder = datosKommo();
-  kommoFalso = await servidor(l => { const r = responder(l.ruta.replace('/api/v4', '')); return [r.status, r.data]; });
+  kommoFalso = await servidor(l => {
+    const ruta = l.ruta.replace('/api/v4', '');
+    if (ruta === '/webhooks') return l.metodo === 'GET' ? [200, { _embedded: { webhooks: [] } }] : [201, { id: 1 }];
+    const r = responder(ruta);
+    return [r.status, r.data];
+  });
   telegramFalso = await servidor(() => [500]);
-  const env = { KOMMO_SUBDOMINIO: 'prueba', KOMMO_TOKEN: 'x', KOMMO_URL_PRUEBA: kommoFalso.url, TELEGRAM_BOT_TOKEN: 'bot-falso', TELEGRAM_CHAT_ID: '11', TELEGRAM_URL_PRUEBA: telegramFalso.url };
-  encendido = await levantar({ ...env, KOMMO_WEBHOOK_SECRETO: SECRETO });
-  apagado = await levantar(env);
+  const env = { KOMMO_SUBDOMINIO: 'prueba', KOMMO_TOKEN: TOKEN, KOMMO_URL_PRUEBA: kommoFalso.url, TELEGRAM_BOT_TOKEN: 'bot-falso', TELEGRAM_CHAT_ID: '11', TELEGRAM_URL_PRUEBA: telegramFalso.url };
+  encendido = await levantar({ ...env, RAILWAY_ENVIRONMENT_NAME: 'production' });
+  apagado = await levantar({ ...env, KOMMO_AVISOS_APAGADOS: '1' });
+  sinKommo = await levantar({ ...env, KOMMO_URL_PRUEBA: `http://127.0.0.1:${await puertoLibre()}`, RAILWAY_ENVIRONMENT_NAME: 'production' });
 });
 test.after(() => { procesos.forEach(p => p.kill()); for (const s of [kommoFalso, telegramFalso]) if (s) s.srv.close(); });
 
-test('ruta: con el secreto responde de inmediato y avisa; el sitio sigue en pie aunque Telegram falle', async () => {
+test('al partir en producción el sitio conecta el webhook, y parte igual si Kommo no responde', async () => {
+  const webhooks = () => kommoFalso.llamadas.filter(l => l.ruta === '/api/v4/webhooks');
+  for (let i = 0; i < 40 && webhooks().length < 2; i++) await plazo(50);
+  assert.deepEqual(webhooks().map(l => [l.metodo, l.cuerpo && l.cuerpo.settings]), [['GET', ''], ['POST', ['add_task']]]);
+  assert.equal(webhooks()[1].cuerpo.destination, URL_VIGENTE);
+  assert.equal((await fetch(sinKommo.base + '/')).status, 200);
+  assert.doesNotMatch(encendido.p.registro + sinKommo.p.registro, new RegExp(`${CLAVE}|api/kommo`));
+});
+
+test('ruta: con la clave responde de inmediato y avisa; el sitio sigue en pie aunque Telegram falle', async () => {
   const inicio = Date.now();
-  const r = await postear(encendido.base, SECRETO, formulario({}));
+  const r = await postear(encendido.base, CLAVE, formulario({}));
   assert.equal(r.status, 200);
   assert.ok(Date.now() - inicio < 1500); // Kommo espera 2 s
   for (let i = 0; i < 40 && !telegramFalso.llamadas.length; i++) await plazo(50);
@@ -201,18 +301,18 @@ test('ruta: con el secreto responde de inmediato y avisa; el sitio sigue en pie 
   assert.equal((await fetch(encendido.base + '/')).status, 200);
 });
 
-test('ruta: sin el secreto correcto, o apagada, es un 404 y no lee Kommo ni avisa', async () => {
+test('ruta: sin la clave correcta, o apagada, es un 404 y no lee Kommo ni avisa', async () => {
   const antes = [kommoFalso.llamadas.length, telegramFalso.llamadas.length];
-  for (const [base, clave] of [[encendido.base, 'x'.repeat(33)], [encendido.base, 'corto'], [apagado.base, SECRETO], [apagado.base, 'undefined']]) {
+  for (const [base, clave] of [[encendido.base, 'x'.repeat(33)], [encendido.base, 'corto'], [apagado.base, CLAVE], [apagado.base, 'undefined']]) {
     const r = await postear(base, clave, formulario({ id: 777 }));
     assert.equal(r.status, 404, clave);
     assert.deepEqual(await r.json(), { success: false, message: 'No encontrado.' });
   }
-  assert.equal((await fetch(`${encendido.base}/api/kommo/tarea/${SECRETO}`)).status, 404);
+  assert.equal((await fetch(`${encendido.base}/api/kommo/tarea/${CLAVE}`)).status, 404);
   await plazo(150);
   assert.equal(kommoFalso.llamadas.length, antes[0]);
   assert.ok(telegramFalso.llamadas.every(l => !l.cuerpo.text.includes('777')));
-  assert.doesNotMatch(encendido.p.registro, new RegExp(SECRETO));
+  assert.doesNotMatch(encendido.p.registro, new RegExp(CLAVE));
 });
 
 test('avisos-kommo.js no se sirve y el repo no lleva secretos', async () => {
