@@ -221,7 +221,7 @@ function abrir(sello, llave, ahora = Date.now()) {
 
 // ---------- Rutas ----------
 /** deps: lo que ya existe en server.js. */
-function montar(app, { kommo, camposPyme, atribucion, paginaLimpia, mailer, correoDesde, correoPara, crearLimite, ipCliente,
+function montar(app, { kommo, arm, camposPyme, atribucion, paginaLimpia, mailer, correoDesde, correoPara, crearLimite, ipCliente,
     avisarTelegramRespaldo, enviarEventoMeta, metaFbcDesdeClic, llave = llaveDe(process.env.KOMMO_TOKEN) }) {
     const VENTANA = 10 * 60 * 1000;
     const contactoPermitido = crearLimite(5, VENTANA);
@@ -291,6 +291,8 @@ function montar(app, { kommo, camposPyme, atribucion, paginaLimpia, mailer, corr
         });
     };
 
+    const paso1 = b => ({ contact: b.contact, company: b.company, holder: b.holder });
+    // El ARM (arm.js) recibe una copia de cada paso, sin esperarla. Si no está configurado, no hace nada.
     async function guardarContacto(req, b, envio, previo) {
         const at = atribucion.leerAtribucion(b);
         const contacto = [...lineasContacto(b), lineaContratante(b)].filter(Boolean);
@@ -298,7 +300,10 @@ function montar(app, { kommo, camposPyme, atribucion, paginaLimpia, mailer, corr
         // puede ser uno que ya existía con otras conversaciones.
         if (previo && previo.l) {
             const r = await kommo.actualizar(previo.l, { campos: sinPisar({ rut: limpio(objeto(b.holder).rut) }, previo), nota: ['CONTACTO CORREGIDO por el visitante. Usar estos datos:', ...contacto].join('\n') });
-            if (r.enviado) return { status: 200, lead: previo.l, llenas: previo.x };
+            if (r.enviado) {
+                arm.pasoIncendio(envio, 1, paso1(b));
+                return { status: 200, lead: previo.l, llenas: previo.x };
+            }
         }
         const lineas = ['Tipo: Cotización Incendio, paso 1 de 4 (contacto)', ...contacto,
             'Todavía está completando el formulario. Si no lo termina, este es su contacto. Si cotiza otra propiedad, queda en un lead aparte.', ...pie(b, at)].filter(Boolean);
@@ -310,6 +315,7 @@ function montar(app, { kommo, camposPyme, atribucion, paginaLimpia, mailer, corr
         if (conKommo() && !r.enviado) avisarTelegramRespaldo(asunto, lineas, 'Lead de incendio que NO llegó a Kommo');
         if (!r.enviado && !salio) return { status: 502 };
         leadMeta(req, b, at, envio);
+        arm.pasoIncendio(envio, 1, paso1(b));
         return { status: 200, lead: porDecidir ? null : r.leadId || null, porDecidir, llenas: r.llenas };
     }
 
@@ -344,6 +350,7 @@ function montar(app, { kommo, camposPyme, atribucion, paginaLimpia, mailer, corr
                     const at = atribucion.leerAtribucion(b);
                     const lineas = [`Tipo: Cotización Incendio, paso 2 de 4 (${PASOS[2]})`, ...lineasContacto(b), lineaContratante(b), ...lineasLocal(b), lineaPorConfirmar(b), ...pie(b, at)].filter(Boolean);
                     const k = await kommo.enviar(nuevoLead(b, at, lineas));
+                    arm.pasoIncendio(envio, 2, { ...paso1(b), location: b.location, building: b.building });
                     return { status: k.enviado ? 200 : 502, lead: k.leadId, llenas: k.llenas };
                 });
                 if (r.status !== 200) return res.json({ success: true, guardado: false });
@@ -356,6 +363,7 @@ function montar(app, { kommo, camposPyme, atribucion, paginaLimpia, mailer, corr
             const parcial = paso === 2 ? { location: b.location, building: b.building } : { amounts: b.amounts };
             const lineas = [`Incendio, paso ${paso} de 4 (${PASOS[paso]})`, ...(paso === 2 ? lineasLocal(b) : lineasMontos(b)), lineaPorConfirmar(parcial)].filter(Boolean);
             const r = await unaVez(envio, [paso, parcial], async () => {
+                arm.pasoIncendio(envio, paso, parcial);
                 const k = await kommo.actualizar(previo.l, { campos: sinPisar(camposPyme(parcial), previo), nota: lineas.join('\n') });
                 return { status: k.enviado ? 200 : 502 };
             });
@@ -381,6 +389,7 @@ function montar(app, { kommo, camposPyme, atribucion, paginaLimpia, mailer, corr
             if (conKommo()) avisarTelegramRespaldo(asunto, lineas, 'Formulario de incendio que NO llegó a Kommo');
             if (!await correo(b, conKommo() ? `[RESPALDO: no llegó a Kommo] ${asunto}` : `${asunto} · formulario completo`, lineas)) return { status: 502 };
         }
+        arm.incendioCompleto(envio, b);
         // Con paso 1 guardado, el Lead de Meta ya salió ahí.
         if (!previo) leadMeta(req, b, at, envio);
         return { status: 200 };
