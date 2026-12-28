@@ -260,7 +260,18 @@
   };
   const elegida = $('#ct-elegida'), elegidaTxt = $('#ct-elegida-txt'), sub = $('#ct-sub');
   $('#g-frecuencia', form).addEventListener('change', pintarFrecuencia);
+  // La salida corta tiene sus propios campos: al pasar de ella a otra rama, o al revés, lo ya escrito se copia para no
+  // pedir dos veces razón social, RUT y celular.
+  const traspasar = r => {
+    if (!rama || rama === r || (rama !== 'contacto' && r !== 'contacto')) return;
+    ['empresa', 'rut', 'telefono'].forEach(n => {
+      const [de, a] = r === 'contacto' ? [n, `k_${n}`] : [`k_${n}`, n];
+      const v = form.elements[de].value.trim(), destino = form.elements[a];
+      if (v) { destino.value = v; if (valido(destino)) limpiar(destino); }
+    });
+  };
   const aplicarRama = r => {
+    traspasar(r);
     rama = r;
     const cfg = RAMAS[r];
     pasos = cfg.pasos;
@@ -350,9 +361,6 @@
   const corto = $('#ct-corto', form);
   const elegirRama = r => { $(`input[name="rama"][value="${r}"]`, form).checked = true; aplicarRama(r); limpiar($('#g-rama', form)); };
   $('#ct-corto-btn', form).addEventListener('click', () => {
-    const el = form.elements;
-    if (!el.k_empresa.value.trim() && el.empresa.value.trim()) el.k_empresa.value = el.empresa.value.trim();
-    if (!el.k_telefono.value.trim() && el.telefono.value.trim()) el.k_telefono.value = el.telefono.value.trim();
     elegirRama('contacto');
     ir(1);
   });

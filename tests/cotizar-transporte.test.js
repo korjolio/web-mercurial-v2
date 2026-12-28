@@ -509,3 +509,11 @@ test('cotizador: el subtítulo cuenta los mismos pasos que el contador, y correo
   assert.deepEqual(cot.validar(IMPO({ transbordo: 'No' })), []);
   assert.deepEqual(cot.validar(IMPO({ transbordo: 'Quizás' })), ['transbordo']);
 });
+
+test('el RUT se pide una sola vez por recorrido', () => {
+  // Salida corta y las demás ramas tienen campos distintos: lo escrito pasa de una a otra.
+  assert.match(JS, /\['empresa', 'rut', 'telefono'\]\.forEach\(n => \{\s*const \[de, a\] = r === 'contacto'/);
+  for (const f of fs.readdirSync(RAIZ).filter(x => x.endsWith('.html') && x !== 'cotizar-transporte.html')) {
+    assert.ok([...leer(f).matchAll(/<input [^>]*name="rut"/g)].length <= 1, f);
+  }
+});
