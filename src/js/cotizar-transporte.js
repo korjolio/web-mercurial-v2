@@ -4,7 +4,7 @@
  *   viaje        un viaje o envío puntual en Chile:                tipo → carga → viaje → contratante
  *   importacion  carga de importación:                             tipo → mercadería → embarque → contratante
  *   exportacion  igual, con país de destino e Incoterm
- *   contacto     salida corta «prefiero que me escriban» (revisión UX, 16-12-2026): tipo → empresa y celular
+ *   contacto     salida corta «prefiero que me escriban» (revisión UX, 16-12-2026): tipo → razón social, RUT y celular
  * → POST /api/contacto con tipo «carga» y ref POLIZA-ANUAL | VIAJE-ESPECIFICO | IMPORTACION | EXPORTACION | TRANSPORTE-CONTACTO
  * (server.js valida con transporte-terrestre.js y transporte-cotizar.js, manda al motor de leads con respaldo por
  * correo y Telegram). Solo la póliza anual responde una clasificación (en línea / suscripción).
@@ -14,7 +14,7 @@
  * utm_campaign/utm_content/utm_term que lo sugiera solo marca la tarjeta.
  *
  * Único formulario de carga desde el 21-12-2026: /seguros/transporte/certificado redirige aquí (server.js). Con un solo
- * viaje o embarque, RUT y correo son opcionales (el servidor usa la misma regla: transporte-cotizar.js, unSoloEnvio).
+ * viaje o embarque el correo es opcional (el servidor usa la misma regla: transporte-cotizar.js, unSoloEnvio).
  *
  * «¿Qué transportas?» y «Embalaje» usan el buscador con selector múltiple de src/js/buscador.js (16-12-2026): mismo
  * payload que con los chips (materias = lista, materia_otra = texto libre); embalaje viaja como texto con los elegidos
@@ -58,7 +58,7 @@
     viaje: 'Cotiza el seguro de tu viaje en 4 pasos. Te respondemos por WhatsApp.',
     importacion: 'Cotiza el seguro de tu importación en 4 pasos. Te respondemos por WhatsApp.',
     exportacion: 'Cotiza el seguro de tu exportación en 4 pasos. Te respondemos por WhatsApp.',
-    contacto: 'Déjanos tu empresa y tu celular, y te ayudamos a elegir el seguro.',
+    contacto: 'Déjanos tus datos y te ayudamos a elegir el seguro.',
     comex: '¿Importas o exportas? Elige y cotiza en 4 pasos. Te respondemos por WhatsApp.'
   };
   const rotulo = (id, r) => (id === 'carga' ? (r && !RAMAS[r].nacional ? 'Mercadería' : 'Carga') : ROTULOS[id]);
@@ -244,12 +244,12 @@
     $$('.pt-paso', form).forEach(p => { const n = pasos.indexOf(p.dataset.paso); $('.pt-n', p).textContent = n >= 0 ? `Paso ${n + 1} de ${pasos.length}` : ''; });
   };
   const frecuencia = () => (form.elements.frecuencia.value || '');
-  // Un solo viaje o embarque: RUT y correo opcionales (si los escriben, se validan igual). Póliza anual y «Varios al año»
-  // los siguen pidiendo.
+  // Un solo viaje o embarque: correo opcional (si lo escriben, se valida igual). El RUT es obligatorio en todas las ramas
+  // desde el 28-12-2026.
   const unSoloEnvio = () => rama === 'viaje' || (!!rama && !RAMAS[rama].nacional && frecuencia() === 'uno');
   const pintarOpcionales = () => {
     const opcional = unSoloEnvio();
-    ['#c-rut', '#c-correo'].forEach(s => { const i = $(s, form); i.required = !opcional; if (valido(i)) limpiar(i); });
+    const i = $('#c-correo', form); i.required = !opcional; if (valido(i)) limpiar(i);
     $$('[data-opcional]', form).forEach(e => { e.hidden = !opcional; });
   };
   const pintarFrecuencia = () => {
@@ -346,7 +346,7 @@
   volver.addEventListener('click', () => ir(actual - 1));
   $('#ct-cambiar').addEventListener('click', () => ir(0));
 
-  // Salida corta: desde cualquier paso, «Deja empresa y celular» (lo ya escrito se aprovecha).
+  // Salida corta: desde cualquier paso, «Deja tus datos» (lo ya escrito se aprovecha).
   const corto = $('#ct-corto', form);
   const elegirRama = r => { $(`input[name="rama"][value="${r}"]`, form).checked = true; aplicarRama(r); limpiar($('#g-rama', form)); };
   $('#ct-corto-btn', form).addEventListener('click', () => {
@@ -387,6 +387,7 @@
     const el = form.elements;
     if (rama === 'contacto') return {
       tipo: 'carga', ref: RAMAS.contacto.ref, empresa: el.k_empresa.value.trim(), telefono: el.k_telefono.value.trim(),
+      rut: rutValido(el.k_rut.value) ? rutConFormato(el.k_rut.value) : el.k_rut.value.trim(),
       necesidad: el.necesidad.value, sitio_web: el.sitio_web.value
     };
     const d = {
@@ -434,7 +435,7 @@
   // Error del servidor en un campo: se marca y se vuelve al paso donde está.
   const GRUPOS = { materias: '#g-materias', materia_otra: '#g-materias', embalaje: '#g-embalaje', robo: '#g-robo', tipo_persona: '#g-persona', medio: '#g-medio', frecuencia: '#g-frecuencia', transbordo: '#g-transbordo', ref: '#g-rama' };
   const campoServidor = nombre => {
-    if (rama === 'contacto' && ['empresa', 'telefono'].includes(nombre)) return form.elements[`k_${nombre}`];
+    if (rama === 'contacto' && ['empresa', 'rut', 'telefono'].includes(nombre)) return form.elements[`k_${nombre}`];
     if (nombre === 'nombre' && natural()) return form.elements.empresa;
     if (GRUPOS[nombre]) return $(GRUPOS[nombre], form);
     if (nombre === 'unidades' || nombre === 'monto_viaje_uf') return pasoEl('camiones');

@@ -159,6 +159,16 @@ test('una pestaña abierta desde antes, sin el campo RUT, no pierde el lead', as
   assert.doesNotMatch(enviado().nota, /RUT/);
 });
 
+test('barra de la portada: exige razón social y RUT, y el RUT llega a Kommo', async () => {
+  const html = leer('index.html');
+  assert.match(html, /<label for="b-empresa">Razón social<\/label>/);
+  assert.match(html, /name="rut"[^>]* required data-tipo="rut"/);
+  const barra = { tipo: 'cotizacion', seguro: 'Otro', empresa: 'Prueba SpA', rut: '768263221', telefono: '912345678' };
+  assert.equal((await enviar(barra)).status, 200);
+  assert.equal(enviado().campos.rut, '76.826.322-1');
+  assert.deepEqual((await enviar({ ...barra, rut: '1-1' })).body.fields, ['rut']);
+});
+
 test('una respuesta fuera de lista → 400 con el nombre del campo', async () => {
   const r = await enviar(rc({ motivo: 'Otro' }));
   assert.equal(r.status, 400);

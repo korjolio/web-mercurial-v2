@@ -257,7 +257,7 @@ test('salida corta (TRANSPORTE-CONTACTO): necesidad de la lista y resumen sin RU
 
 test('página: rama visible arriba, salida corta, «No estoy seguro» y horario sin plazo', () => {
   assert.match(HTML, /<p class="ct-elegida" id="ct-elegida" hidden>/);
-  assert.match(HTML, /¿Prefieres que te escribamos\? <button type="button" class="ct-corto-btn" id="ct-corto-btn">Deja empresa y celular<\/button>/);
+  assert.match(HTML, /¿Prefieres que te escribamos\? <button type="button" class="ct-corto-btn" id="ct-corto-btn">Deja tus datos<\/button>/);
   assert.match(HTML, /name="rama" value="contacto"><span>[\s\S]*?<b>No estoy seguro<\/b>/);
   assert.match(HTML, /transportistas externos/);
   assert.match(JS, /contacto: \{ ref: 'TRANSPORTE-CONTACTO', pasos: \['tipo', 'contacto'\]/);
@@ -363,9 +363,9 @@ test('/api/contacto: importación y exportación llegan con su ref y los datos d
   assert.match(srv.proceso.log, /\[Web\] Seguro de carga de exportación \(exportación, varios embarques\) · Comercial Prueba SpA/);
 });
 
-test('/api/contacto: la salida corta llega a Kommo con empresa, celular y necesidad, sin RUT ni correo', async () => {
+test('/api/contacto: la salida corta llega a Kommo con razón social, RUT, celular y necesidad', async () => {
   recibidos.length = 0; kommoRespuesta = 200;
-  const r = await enviar({ tipo: 'carga', ref: 'TRANSPORTE-CONTACTO', empresa: 'Distribuidora Corta SpA', telefono: '+56 9 3333 4444',
+  const r = await enviar({ tipo: 'carga', ref: 'TRANSPORTE-CONTACTO', empresa: 'Distribuidora Corta SpA', rut: '76826322-1', telefono: '+56 9 3333 4444',
     necesidad: 'Despacho seguido con transportistas externos', pagina: 'https://mercurial.cl/cotizar-transporte', envio_id: 'corto-prueba-0001' });
   assert.equal(r.status, 200);
   assert.deepEqual(await r.json(), { success: true });
@@ -377,23 +377,26 @@ test('/api/contacto: la salida corta llega a Kommo con empresa, celular y necesi
     custom_fields_values: [{ field_code: 'PHONE', values: [{ value: '+56933334444', enum_code: 'MOB' }] }]
   });
   assert.ok(lineasDe(nota).includes('Qué le gustaría asegurar: Despacho seguido con transportistas externos'), nota);
-  assert.doesNotMatch(nota, /RUT:/);
+  assert.match(nota, /RUT: 76\.826\.322-1/);
   assert.match(srv.proceso.log, /\[Web\] Seguro de transporte: pidió que le escribamos \(despacho seguido con transportistas externos\) · Distribuidora Corta SpA/);
-  const mal = await enviar({ tipo: 'carga', ref: 'TRANSPORTE-CONTACTO', empresa: '', telefono: '22 123 4567', necesidad: 'Otra cosa' });
+  const mal = await enviar({ tipo: 'carga', ref: 'TRANSPORTE-CONTACTO', empresa: '', rut: '1-1', telefono: '22 123 4567', necesidad: 'Otra cosa' });
   assert.equal(mal.status, 400);
-  assert.deepEqual((await mal.json()).fields.sort(), ['empresa', 'necesidad', 'telefono']);
+  assert.deepEqual((await mal.json()).fields.sort(), ['empresa', 'necesidad', 'rut', 'telefono']);
+  const antes = await enviar({ tipo: 'carga', ref: 'TRANSPORTE-CONTACTO', empresa: 'Pestaña Antigua SpA', telefono: '912345678' });
+  assert.equal(antes.status, 200, 'pestaña abierta de antes, sin el campo RUT');
 });
 
-test('/api/contacto: un solo viaje o embarque se recibe sin RUT ni correo, y el transbordo llega en la nota', async () => {
+test('/api/contacto: un solo viaje o embarque se recibe sin correo, con RUT, y el transbordo llega en la nota', async () => {
   recibidos.length = 0; kommoRespuesta = 200;
-  for (const cuerpo of [VIAJE({ rut: '', correo: '' }), IMPO({ rut: undefined, correo: undefined, transbordo: 'Sí' }),
-    EXPO({ rut: '', correo: '', frecuencia: 'uno', fecha_embarque: enDias(20) })]) {
+  for (const cuerpo of [VIAJE({ correo: '' }), IMPO({ correo: undefined, transbordo: 'Sí' }),
+    EXPO({ correo: '', frecuencia: 'uno', fecha_embarque: enDias(20) })]) {
     const r = await enviar(cuerpo);
     assert.equal(r.status, 200, cuerpo.ref);
   }
   assert.equal(recibidos.length, 3);
   for (const { lead, nota } of recibidos) {
-    assert.doesNotMatch(nota, /RUT:|Correo:/);
+    assert.doesNotMatch(nota, /Correo:/);
+    assert.match(nota, /RUT: 76\.826\.322-1/);
     assert.deepEqual(lead._embedded.contacts[0].custom_fields_values.map(c => c.field_code), ['PHONE']);
   }
   assert.ok(lineasDe(recibidos[1].nota).includes('Transbordo: Sí'), recibidos[1].nota);
@@ -404,7 +407,8 @@ test('/api/contacto: errores por campo de cada rama, y contacto obligatorio', as
   recibidos.length = 0;
   const r1 = await enviar(VIAJE({ origen_region: 'Marte', rut: '76.826.322-2', correo: 'sin-arroba' }));
   assert.equal(r1.status, 400);
-  assert.deepEqual((await r1.json()).fields.sort(), ['correo', 'origen_region', 'rut'], 'opcionales, pero si vienen se validan');
+  assert.deepEqual((await r1.json()).fields.sort(), ['correo', 'origen_region', 'rut'], 'el correo opcional se valida si viene');
+  for (const c of [VIAJE({ rut: '' }), IMPO({ rut: undefined })]) assert.deepEqual((await (await enviar(c)).json()).fields, ['rut'], 'un solo envío también exige RUT');
   const r4 = await enviar(EXPO({ rut: '', correo: '' }));
   assert.deepEqual((await r4.json()).fields.sort(), ['correo', 'rut'], 'varios al año: obligatorios');
   const r2 = await enviar(EXPO({ incoterm: 'XYZ', asegura_hoy: 'Banco' }));
@@ -485,7 +489,7 @@ test('un solo formulario de carga: ninguna página enlaza el certificado ni ofre
     assert.doesNotMatch(leer(f), /todo riesgo(?! construcción)/i, f); // el menú nombra el seguro de obras
 });
 
-test('cotizador: el subtítulo cuenta los mismos pasos que el contador, y RUT, correo y transbordo son opcionales con un solo envío', () => {
+test('cotizador: el subtítulo cuenta los mismos pasos que el contador, y correo y transbordo son opcionales con un solo envío', () => {
   // Las 4 ramas largas tienen 4 pasos (el contador dice «Paso 2 de 4»).
   const ramas = [...JS.matchAll(/^    (anual|viaje|importacion|exportacion): \{ ref: '[^']+', pasos: \[([^\]]+)\]/gm)];
   assert.equal(ramas.length, 4);
@@ -498,7 +502,9 @@ test('cotizador: el subtítulo cuenta los mismos pasos que el contador, y RUT, c
   assert.equal(cot.unSoloEnvio(IMPO()), true);
   assert.equal(cot.unSoloEnvio(EXPO()), false);
   assert.equal(cot.unSoloEnvio({ ref: 'POLIZA-ANUAL' }), false);
-  assert.equal([...HTML.matchAll(/<small data-opcional hidden>\(opcional\)<\/small>/g)].length, 2);
+  assert.equal([...HTML.matchAll(/<small data-opcional hidden>\(opcional\)<\/small>/g)].length, 1, 'solo el correo');
+  assert.match(HTML, /name="rut"[^>]* required /);
+  assert.match(HTML, /name="k_rut"[^>]* required data-tipo="rut"/);
   assert.match(HTML, /id="g-transbordo" data-frecuencia="uno" hidden>/);
   assert.deepEqual(cot.validar(IMPO({ transbordo: 'No' })), []);
   assert.deepEqual(cot.validar(IMPO({ transbordo: 'Quizás' })), ['transbordo']);

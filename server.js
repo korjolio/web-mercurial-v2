@@ -519,12 +519,12 @@ function validarContacto(b) {
         if (!SEGUROS_CONTACTO.includes(b.seguro)) errors.push('seguro');
         if (!txt(b.empresa, 160)) errors.push('empresa');
         if (!celOk(b.telefono)) errors.push('telefono');
-        // La barra de la portada pide solo seguro, empresa y teléfono; el formulario completo suma nombre y correo.
+        // La barra de la portada pide solo seguro, razón social, RUT y teléfono; el formulario completo suma nombre y correo.
         if (!optTxt(b.nombre, 120)) errors.push('nombre');
         if (b.correo && !correoOk(b.correo)) errors.push('correo');
         // Formularios por pasos (flotas, RC, colectivos). Sin respuestas (barra de la portada) no agrega errores.
         errors.push(...preguntas.validar(b));
-        // Formularios por pasos: la página exige el RUT (28-12-2026). Sin el campo (pestaña abierta desde antes, que no
+        // Portada y formularios por pasos: la página exige el RUT (28-12-2026). Sin el campo (pestaña abierta desde antes, que no
         // tiene dónde escribirlo) el lead no se pierde; vacío o inválido, sí se rechaza.
         if (b.rut !== undefined && !rutOk(b.rut)) errors.push('rut');
     } else if (b.tipo === 'carga' && b.ref === 'POLIZA-ANUAL') {
@@ -537,20 +537,22 @@ function validarContacto(b) {
         if (!cotTransporte.aseguraHoyOk(b.asegura_hoy)) errors.push('asegura_hoy');
         errors.push(...terrestre.validar(b));
     } else if (b.tipo === 'carga' && b.ref === 'TRANSPORTE-CONTACTO') {
-        // Salida corta del cotizador (revisión UX, 16-12-2026): empresa y celular; nombre y «qué necesitas» opcionales.
+        // Salida corta del cotizador (revisión UX, 16-12-2026): razón social, RUT y celular; nombre y «qué necesitas»
+        // opcionales. Sin el campo RUT (pestaña abierta de antes) el lead no se pierde.
         if (!txt(b.empresa, 160)) errors.push('empresa');
         if (!celOk(b.telefono)) errors.push('telefono');
         if (b.correo && !correoOk(b.correo)) errors.push('correo');
+        if (b.rut !== undefined && !rutOk(b.rut)) errors.push('rut');
         errors.push(...cotTransporte.validarContacto(b));
     } else if (b.tipo === 'carga' && cotTransporte.RAMAS[b.ref]) {
         // Cotizador de transporte (/cotizar-transporte): viaje específico, importación y exportación.
         if (!txt(b.empresa, 160)) errors.push('empresa');
         if (!txt(b.nombre, 120)) errors.push('nombre');
         if (!celOk(b.telefono)) errors.push('telefono');
-        // Un solo viaje o embarque: correo y RUT opcionales; si vienen, tienen que ser válidos.
+        // Un solo viaje o embarque: correo opcional; si viene, tiene que ser válido.
         const opcional = v => cotTransporte.unSoloEnvio(b) && (v === undefined || v === '');
         if (!opcional(b.correo) && !correoOk(b.correo)) errors.push('correo');
-        if (!opcional(b.rut) && !rutOk(b.rut)) errors.push('rut');
+        if (!rutOk(b.rut)) errors.push('rut');
         if (!cotTransporte.aseguraHoyOk(b.asegura_hoy)) errors.push('asegura_hoy');
         errors.push(...cotTransporte.validar(b));
     } else if (b.tipo === 'carga') {
@@ -602,6 +604,7 @@ function validarContacto(b) {
         if (!txt(b.nombre, 120)) errors.push('nombre');
         if (!celOk(b.telefono)) errors.push('telefono');
         if (b.correo && !correoOk(b.correo)) errors.push('correo');
+        if (b.rut !== undefined && !rutOk(b.rut)) errors.push('rut'); // sin el campo: pestaña abierta de antes
         if (!SITUACIONES_CREDITO.includes(b.situacion)) errors.push('situacion');
         if (!RECHAZOS_DESGRAVAMEN.includes(b.rechazo)) errors.push('rechazo');
         if (!BANCOS_DESGRAVAMEN.includes(b.banco)) errors.push('banco');
@@ -724,7 +727,7 @@ async function procesarContacto(req, b, at) {
             ? `[Web] Certificado de carga – ${b.operacion}, US$${numCl(valorUsd(b.valor_mercaderia))} · ${enLinea(b.empresa)}`
             : `[Web] ${tipo}${motivosFuera.length ? ' (fuera de alcance)' : ''} · ${enLinea(b.nombre)}`;
     // Solo los formularios que validan el RUT (validarContacto).
-    const conRut = b.tipo === 'auto' || Boolean((ter || b.tipo === 'cotizacion') && b.rut);
+    const conRut = b.tipo === 'auto' || Boolean((ter || ['cotizacion', 'desgravamen'].includes(b.tipo)) && b.rut);
     const lineas = [
         `Tipo: ${tipo}`,
         b.seguro && `Seguro: ${b.seguro}`,

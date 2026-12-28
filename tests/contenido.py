@@ -115,6 +115,7 @@ def llenar(page, tipo):
     f = 'main form'
     if tipo == 'barra':
         page.fill(f'{f} [name=empresa]', EMPRESA)
+        page.fill(f'{f} [name=rut]', RUT)
         page.fill(f'{f} [name=telefono]', TEL)
     elif tipo == 'pasos':
         # Flotas, responsabilidad civil y colectivos (src/js/cotizar-pasos.js): la primera opción de cada pregunta.
@@ -170,6 +171,7 @@ def llenar(page, tipo):
         elegir(page, f'{f} [name=banco]', 'Santander')
         elegir(page, f'{f} [name=edad]', '18 a 55 años')
         elegir(page, f'{f} [name=plazo_credito]', '20 años')
+        page.fill(f'{f} [name=rut]', RUT)
         page.fill(f'{f} [name=nombre]', NOMBRE)
         page.fill(f'{f} [name=telefono]', TEL)
         page.fill(f'{f} [name=correo]', CORREO)
@@ -183,7 +185,8 @@ def llenar(page, tipo):
         page.fill('#i-nombre', NOMBRE)
         page.fill('#i-tel', TEL)
         page.fill('#i-correo', CORREO)
-        page.fill('#i-empresa', EMPRESA)
+        page.fill('#i-razon', EMPRESA)
+        page.fill('#i-rut', RUT)
         seguir(2)
         page.fill('#i-dir', 'Calle Prueba 123')
         for campo, texto in (('#i-comuna', 'Providencia'), ('#i-act', 'oficina')):
@@ -199,7 +202,6 @@ def llenar(page, tipo):
         page.fill('#m_contenido', '1.000')
         seguir(4)
         page.check('[name=siniestros][value=No]', force=True)
-        page.fill('#i-rut', RUT)
 
 
 def enviar(page, tipo):

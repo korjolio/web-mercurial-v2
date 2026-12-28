@@ -153,6 +153,21 @@ test('corregir el contacto avisa en el mismo lead', async () => {
   assert.match(notas().at(-1).params.text, /CONTACTO CORREGIDO[\s\S]*Celular: 9 8765 4321/);
 });
 
+test('el contratante va en el paso 1: el lead nace con razón social y RUT aunque no termine', async () => {
+  const html = fs.readFileSync(path.join(RAIZ, 'seguro-incendio.html'), 'utf8');
+  const paso1 = html.slice(html.indexOf('data-paso="1"'), html.indexOf('data-paso="2"'));
+  for (const n of ['razon_social', 'rut', 'p_nombres', 'tipo_persona']) assert.ok(paso1.includes(`name="${n}"`), n);
+  const v = visitante(), { holder } = P4, contact = P1.contact;
+  assert.deepEqual((await v.paso(1, { contact, holder: { ...holder, rut: '76.826.322-2' } })).body.fields, ['holder.rut']);
+  assert.equal((await v.paso(1, { contact, holder })).body.guardado, true);
+  assert.equal(creados()[0].cuerpo[0].name, 'Cotización Incendio · Prueba SpA');
+  assert.match(notas()[0].params.text, /Contratante: Prueba SpA \(empresa\) · RUT 76\.826\.322-1/);
+  // Corregir el RUT avisa en el mismo lead.
+  assert.equal((await v.paso(1, { contact, holder: { ...holder, rut: '11.111.111-1' } })).body.guardado, true);
+  assert.equal(creados().length, 1);
+  assert.match(notas().at(-1).params.text, /CONTACTO CORREGIDO[\s\S]*RUT 11\.111\.111-1/);
+});
+
 test('sin paso 1 guardado, el último paso crea el lead con todo', async () => {
   const v = visitante();
   assert.equal((await v.final(TODO)).status, 200);
