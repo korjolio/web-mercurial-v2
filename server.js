@@ -524,6 +524,9 @@ function validarContacto(b) {
         if (b.correo && !correoOk(b.correo)) errors.push('correo');
         // Formularios por pasos (flotas, RC, colectivos). Sin respuestas (barra de la portada) no agrega errores.
         errors.push(...preguntas.validar(b));
+        // Formularios por pasos: la página exige el RUT (28-12-2026). Sin el campo (pestaña abierta desde antes, que no
+        // tiene dónde escribirlo) el lead no se pierde; vacío o inválido, sí se rechaza.
+        if (b.rut !== undefined && !rutOk(b.rut)) errors.push('rut');
     } else if (b.tipo === 'carga' && b.ref === 'POLIZA-ANUAL') {
         // Póliza anual de transporte terrestre (16-12-2026): carga, camiones y contratante (transporte-terrestre.js).
         if (!txt(b.empresa, 160)) errors.push('empresa');
@@ -720,12 +723,14 @@ async function procesarContacto(req, b, at) {
         : b.tipo === 'certificado'
             ? `[Web] Certificado de carga – ${b.operacion}, US$${numCl(valorUsd(b.valor_mercaderia))} · ${enLinea(b.empresa)}`
             : `[Web] ${tipo}${motivosFuera.length ? ' (fuera de alcance)' : ''} · ${enLinea(b.nombre)}`;
+    // Solo los formularios que validan el RUT (validarContacto).
+    const conRut = b.tipo === 'auto' || Boolean((ter || b.tipo === 'cotizacion') && b.rut);
     const lineas = [
         `Tipo: ${tipo}`,
         b.seguro && `Seguro: ${b.seguro}`,
         b.empresa && `Empresa: ${limpio(b.empresa)}`,
         b.nombre && `Nombre: ${limpio(b.nombre)}`,
-        (b.tipo === 'auto' || (ter && b.rut)) && `RUT: ${rutConFormato(b.rut)}`,
+        conRut && `RUT: ${rutConFormato(b.rut)}`,
         b.tipo === 'auto' && `Comuna: ${comunaOficial(b.comuna)}`,
         b.correo && `Correo: ${limpio(b.correo)}`,
         b.telefono && `Teléfono: ${limpio(b.telefono)}`,
@@ -789,7 +794,7 @@ async function procesarContacto(req, b, at) {
             campos: camposContacto(b, {
                 ramo: esCarga ? 'transporte' : b.tipo === 'auto' ? 'auto' : otroRamo,
                 ter,
-                rut: (b.tipo === 'auto' || (ter && b.rut)) ? rutConFormato(b.rut) : '',
+                rut: conRut ? rutConFormato(b.rut) : '',
                 comuna: b.tipo === 'auto' ? comunaOficial(b.comuna) : '',
                 vehiculo: b.tipo !== 'auto' ? '' : b.auto_nuevo === 'si' ? `${autoNuevoTxt(b)} (0 km)` : patenteLimpia(b.patente),
                 fueraDeAlcance: b.tipo === 'desgravamen' && fueraDeAlcanceDesgravamen(b)

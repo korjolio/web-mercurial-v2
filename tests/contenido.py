@@ -126,6 +126,7 @@ def llenar(page, tipo):
             page.fill(f'{f} [name=actividad]', 'Actividad de prueba')
         page.click(f'{f} [data-siguiente]')
         page.fill(f'{f} [name=empresa]', EMPRESA)
+        page.fill(f'{f} [name=rut]', RUT)
         page.fill(f'{f} [name=nombre]', NOMBRE)
         page.fill(f'{f} [name=telefono]', TEL)
     elif tipo == 'poliza':
