@@ -14,7 +14,7 @@ const RAIZ = path.join(__dirname, '..');
 const leer = f => fs.readFileSync(path.join(RAIZ, f), 'utf8');
 const PAGINAS = { 'seguro-flotas.html': 'Flotas', 'seguro-responsabilidad-civil.html': 'Responsabilidad civil', 'seguro-colectivos-salud.html': 'Colectivo de salud' };
 const enDias = n => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
-const contacto = { empresa: 'Empresa Prueba SpA', nombre: 'Cliente Prueba', telefono: '+56 9 6000 0001' };
+const contacto = { empresa: 'Empresa Prueba SpA', rut: '76826322-1', nombre: 'Cliente Prueba', telefono: '+56 9 6000 0001' };
 const flota = x => ({ tipo: 'cotizacion', seguro: 'Flotas', ...contacto, cantidad_vehiculos: '5 a 9', tipo_vehiculos: 'Ambos', uso_vehiculos: ['Uso propio de la empresa', 'Arriendo'], seguro_actual: 'Sí', mes_vencimiento: 'Marzo', ...x });
 const rc = x => ({ tipo: 'cotizacion', seguro: 'Responsabilidad civil', ...contacto, motivo: 'Contrato o licitación', actividad: 'Mantención eléctrica', monto_rc: '5.000', fecha_limite: enDias(30), ...x });
 const colectivo = x => ({ tipo: 'cotizacion', seguro: 'Colectivo de salud', ...contacto, seguros_busca: ['Accidentes personales'], trabajadores: '10 a 49', actividad: 'Distribución', seguro_actual: 'No', ...x });
@@ -127,6 +127,46 @@ test('colectivos: el título del lead nombra lo que busca y conserva la etiqueta
 
 test('barra de la portada: sigue entrando con seguro, empresa y celular', async () => {
   for (const seguro of Object.values(PAGINAS)) assert.equal((await enviar({ tipo: 'cotizacion', seguro, empresa: 'Prueba SpA', telefono: '912345678' })).status, 200);
+});
+
+test('los cinco formularios exigen razón social y RUT', () => {
+  for (const f of [...Object.keys(PAGINAS), 'seguro-obras.html', 'seguro-accidentes-personales.html']) {
+    const form = leer(f).match(/<form [^>]*data-pasos[\s\S]*?<\/form>/)[0];
+    assert.match(form, /<label for="b-empresa">Razón social/, f);
+    assert.match(form.match(/<input [^>]*name="empresa"[^>]*>/)[0], / required /, f);
+    const rut = form.match(/<input [^>]*name="rut"[^>]*>/)[0];
+    assert.match(rut, / required /, f);
+    assert.match(rut, /data-tipo="rut"/, f);
+  }
+});
+
+test('el RUT llega con formato al campo de Kommo y a la nota; inválido o vacío → 400', async () => {
+  for (const b of [flota(), rc(), colectivo()]) {
+    assert.equal((await enviar(b)).status, 200);
+    const k = enviado();
+    assert.equal(k.campos.rut, '76.826.322-1');
+    assert.match(k.nota, /RUT: 76\.826\.322-1/);
+  }
+  for (const rut of ['76.826.322-2', '', 'abc', 768263221]) {
+    const r = await enviar(rc({ rut }));
+    assert.equal(r.status, 400);
+    assert.deepEqual(r.body.fields, ['rut']);
+  }
+});
+
+test('una pestaña abierta desde antes, sin el campo RUT, no pierde el lead', async () => {
+  assert.equal((await enviar(rc({ rut: undefined }))).status, 200);
+  assert.doesNotMatch(enviado().nota, /RUT/);
+});
+
+test('barra de la portada: exige razón social y RUT, y el RUT llega a Kommo', async () => {
+  const html = leer('index.html');
+  assert.match(html, /<label for="b-empresa">Razón social<\/label>/);
+  assert.match(html, /name="rut"[^>]* required data-tipo="rut"/);
+  const barra = { tipo: 'cotizacion', seguro: 'Otro', empresa: 'Prueba SpA', rut: '768263221', telefono: '912345678' };
+  assert.equal((await enviar(barra)).status, 200);
+  assert.equal(enviado().campos.rut, '76.826.322-1');
+  assert.deepEqual((await enviar({ ...barra, rut: '1-1' })).body.fields, ['rut']);
 });
 
 test('una respuesta fuera de lista → 400 con el nombre del campo', async () => {

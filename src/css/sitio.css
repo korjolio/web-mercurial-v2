@@ -30,7 +30,7 @@ h1 b { font-weight: 600; }
 .barra { position: relative; z-index: 2; margin-top: -72px; }
 .barra .wrap > div { margin: 0 32px; }
 .barra .caja { background: #fff; border-radius: 18px; box-shadow: 0 24px 50px -24px rgba(13,35,64,.5), 0 0 0 1px var(--borde); padding: 10px; }
-.barra form { display: grid; grid-template-columns: 1.3fr 1fr 1fr auto; }
+.barra form { display: grid; grid-template-columns: 1.15fr 1.1fr .95fr 1fr auto; }
 .barra .celda { display: flex; flex-direction: column; justify-content: center; gap: 2px; padding: 8px 20px; border-right: 1px solid var(--borde); min-height: 68px; border-radius: 10px; transition: box-shadow var(--duration-quick) ease-out; }
 .barra .celda label { font-size: 13px; font-weight: 600; color: var(--tx2); }
 .barra select, .barra input { width: 100%; border: 0; font: 600 17px var(--sans); color: var(--tx); background: transparent; padding: 2px 0; min-width: 0; }
@@ -204,8 +204,7 @@ fieldset { border: 0; min-width: 0; }
   .panel::before { background: linear-gradient(90deg, rgba(13,35,64,.95) 0%, rgba(13,35,64,.75) 60%, rgba(13,35,64,.45) 100%); }
   .barra form { grid-template-columns: 1fr 1fr; }
   .barra .celda { border-bottom: 1px solid var(--borde); }
-  .barra .celda:nth-child(2) { border-right: 0; }
-  .barra .celda:first-child { grid-column: 1 / -1; border-right: 0; }
+  .barra .celda:nth-child(even) { border-right: 0; }
   .barra .btn { grid-column: 1 / -1; margin: 10px 0 0; min-height: 56px; }
   .tarjetas { grid-template-columns: 1fr 1fr; }
   .rapidos .wrap { grid-template-columns: 1fr 1fr; }

@@ -240,7 +240,12 @@
   const cercania = n => (el[n].value === NO_SE ? NO_SE : el[n].value === 'Sí');
   const marcadas = n => $$(`input[name="${n}"]:checked`, form).map(i => i.value);
   const PARTES = {
-    1: () => ({ contact: { name: v('nombre'), email: v('correo'), phone: v('telefono') }, company: opc('empresa') }),
+    1: () => ({
+      contact: { name: v('nombre'), email: v('correo'), phone: v('telefono') },
+      holder: el.tipo_persona.value === 'natural'
+        ? { personType: 'natural', rut: rutConFormato(v('rut')), firstName: v('p_nombres'), lastName: v('p_apellido1'), secondLastName: opc('p_apellido2') }
+        : { personType: 'juridica', rut: rutConFormato(v('rut')), businessName: v('razon_social') }
+    }),
     2: () => ({
       location: { locationType: v('tipo_ubicacion'), address: v('direccion'), unit: opc('unidad'), comuna: v('comuna'), region: comuna.region() || undefined },
       building: {
@@ -258,11 +263,8 @@
       }
     }),
     4: () => {
-      const natural = el.tipo_persona.value === 'natural', interesa = n => (el[n].checked ? 'SI' : 'NO');
+      const interesa = n => (el[n].checked ? 'SI' : 'NO');
       return {
-        holder: natural
-          ? { personType: 'natural', rut: rutConFormato(v('rut')), firstName: v('p_nombres'), lastName: v('p_apellido1'), secondLastName: opc('p_apellido2') }
-          : { personType: 'juridica', rut: rutConFormato(v('rut')), businessName: v('razon_social') },
         claims: { last5Years: el.siniestros.value, detail: el.siniestros.value === 'Sí' ? v('siniestros_detalle') : undefined },
         security: { fire: marcadas('seg_incendio'), theft: marcadas('seg_robo') },
         extras: {
@@ -303,15 +305,17 @@
   /* ---- Guardado de los pasos 1 a 3 ----
      Van en fila (cada uno espera al anterior), porque los pasos 2 y 3 necesitan el lead que crea el 1. Un paso sin cambios no
      se manda de nuevo. Si uno falla se sigue adelante: el último paso manda todo. */
-  let fila = Promise.resolve();
+  let fila = Promise.resolve(), rutEnviado = '';
   const guardarPaso = n => {
-    const parte = PARTES[n](), firma = JSON.stringify(parte);
-    if (est.enviado[n] === firma) return Promise.resolve();
+    // La firma queda en sessionStorage: va sin el RUT, que se compara aparte y solo en memoria.
+    const parte = PARTES[n](), rut = n === 1 ? parte.holder.rut : '';
+    const firma = JSON.stringify(parte, (k, x) => (k === 'rut' ? undefined : x));
+    if (est.enviado[n] === firma && (n !== 1 || rutEnviado === rut)) return Promise.resolve();
     const tarea = fila.then(async () => {
       const r = await mandar('/api/cotizaciones/incendio/paso', { paso: n, envio_id: est.id, ...PARTES[1](), ...parte, ...origen() }, 20000);
       if (!r.guardado) return;
       est.enviado[n] = firma;
-      if (n === 1) { recibido.hidden = est.paso === 1; medir(); }
+      if (n === 1) { rutEnviado = rut; recibido.hidden = est.paso === 1; medir(); }
       guardar();
     });
     fila = tarea;
@@ -351,8 +355,6 @@
     $$('[data-solo-paso]', form).forEach(p => { p.hidden = p.dataset.soloPaso !== String(n); });
     recibido.hidden = n === 1 || !est.enviado[1];
     aviso.hidden = true;
-    // La razón social parte con la empresa del paso 1.
-    if (n === ULTIMO && !v('razon_social')) el.razon_social.value = v('empresa');
     guardar();
     if (!enfocar) return;
     if (caja.getBoundingClientRect().top < 0) $('#cotizar').scrollIntoView({ behavior: reducido ? 'auto' : 'smooth', block: 'start' });
@@ -364,7 +366,7 @@
   const ocupado = (si, texto) => { enviar.disabled = si; volver.disabled = si; if (texto) etiqueta.textContent = texto; };
   // Campo del servidor → control de la página, para marcarlo y volver a su paso.
   const CONTROL = {
-    'contact.name': 'nombre', 'contact.email': 'correo', 'contact.phone': 'telefono', company: 'empresa', 'location.locationType': 'tipo_ubicacion',
+    'contact.name': 'nombre', 'contact.email': 'correo', 'contact.phone': 'telefono', 'location.locationType': 'tipo_ubicacion',
     'location.address': 'direccion', 'location.unit': 'unidad', 'location.comuna': 'comuna', 'building.wallMaterial': 'muro', 'building.roofMaterial': 'techo',
     'building.buildingAge': 'antiguedad', 'building.floors': 'pisos', 'building.activity': 'actividad', 'building.activityOther': 'actividad_otra',
     'amounts.building': 'm_edificio', 'amounts.contents': 'm_contenido', 'amounts.goods': 'm_mercaderias', 'amounts.electronics': 'm_electronicos',
@@ -415,6 +417,8 @@
   });
 
   restaurar();
+  // El RUT se pide en el paso 1 y no queda guardado: tras recargar se parte de ahí, con el resto ya escrito.
+  if (!v('rut')) est.paso = 1;
   mostrar();
   ir(est.paso, false);
 })();

@@ -3,7 +3,7 @@
 //   VIAJE-ESPECIFICO  un viaje o envío puntual dentro de Chile (BCI «Viaje Específico»)
 //   IMPORTACION       seguro de carga de importación (un embarque o póliza flotante)
 //   EXPORTACION       igual, con país de destino e Incoterm
-//   TRANSPORTE-CONTACTO salida corta (revisión UX, 16-12-2026): solo empresa y celular, más «qué necesitas» opcional,
+//   TRANSPORTE-CONTACTO salida corta (revisión UX, 16-12-2026): razón social, RUT y celular, más «qué necesitas» opcional,
 //                     para quien no sabe qué póliza elegir o despacha con transportistas externos. La valida server.js.
 // Todas llegan a /api/contacto con tipo «carga» y la ref de la rama; aquí se validan y resumen las tres nuevas.
 // Archivo del servidor (bloqueado en BLOCKED_STATIC_FILES). Las listas deben calzar con cotizar-transporte.html
@@ -46,8 +46,8 @@ const corto = (v, n = 300) => (v.length > n ? v.slice(0, n - 1) + '…' : v);
 
 const vacio = v => v === undefined || v === '';
 /**
- * Un solo viaje o embarque: RUT y correo son opcionales (21-12-2026), porque la respuesta va por WhatsApp. La póliza
- * anual y «Varios al año» los siguen exigiendo. Si vienen, server.js los valida.
+ * Un solo viaje o embarque: el correo es opcional (21-12-2026), porque la respuesta va por WhatsApp. La póliza anual y
+ * «Varios al año» lo siguen exigiendo. Si viene, server.js lo valida. El RUT es obligatorio siempre (28-12-2026).
  */
 const unSoloEnvio = b => b.ref === 'VIAJE-ESPECIFICO' || ((b.ref === 'IMPORTACION' || b.ref === 'EXPORTACION') && b.frecuencia === 'uno');
 
@@ -97,7 +97,7 @@ function validar(b, ahora = new Date()) {
     return errors;
 }
 
-/** Salida corta (TRANSPORTE-CONTACTO): empresa y celular los valida server.js; aquí, lo opcional. */
+/** Salida corta (TRANSPORTE-CONTACTO): razón social, RUT y celular los valida server.js; aquí, lo opcional. */
 function validarContacto(b) {
     const errors = [];
     if (b.necesidad !== undefined && b.necesidad !== '' && !NECESIDADES.includes(b.necesidad)) errors.push('necesidad');

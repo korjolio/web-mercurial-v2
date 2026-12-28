@@ -233,7 +233,8 @@
       const sinSeguro = grupo && !$('input[name="seguro"]:checked', form);
       if (sinSeguro) { grupo.classList.add('is-error'); $('.t-error-msg', grupo).textContent = 'Elige el seguro que te interesa.'; sacudir($('.opciones', grupo)); }
       // Barras: el aviso nombra los campos y, si es el celular, explica el formato.
-      if (errBarra) errBarra.textContent = malos.length ? 'Revisa los campos marcados: ' + malos.map(i => $(`label[for="${i.id}"]`).textContent.toLowerCase()).join(' y ') + '.'
+      if (errBarra) errBarra.textContent = malos.length ? 'Revisa los campos marcados: ' + malos.map(i => $(`label[for="${i.id}"]`).textContent.toLowerCase().replace('rut', 'RUT')).join(', ').replace(/, ([^,]*)$/, ' y $1') + '.'
+        + (malos.some(i => i.dataset.tipo === 'rut' && i.value.trim()) ? ' ' + malos.find(i => i.dataset.tipo === 'rut').dataset.msg : '')
         + (malos.some(i => i.type === 'tel') ? ' ' + MSG_CEL : '') : '';
       if (malos.length || sinSeguro) {
         (malos[0] || $('input[name="seguro"]', form)).focus();

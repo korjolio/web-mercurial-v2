@@ -87,15 +87,22 @@ function erroresMontos(b) {
     return e;
 }
 
-function erroresCierre(b) {
-    const e = [], h = objeto(b.holder), x = objeto(b.extras), s = objeto(b.security);
+// Contratante: se pide en el paso 1 desde el 28-12-2026 (antes, en el último).
+function erroresContratante(b) {
+    const e = [], h = objeto(b.holder);
     if (!inList(h.personType, CAT.tipoPersona)) e.push('holder.personType');
     if (!rutOk(h.rut)) e.push('holder.rut');
     if (h.personType === 'juridica' && !str(h.businessName, 160)) e.push('holder.businessName');
     if (h.personType === 'natural' && !str(h.firstName, 80)) e.push('holder.firstName');
     if (h.personType === 'natural' && !str(h.lastName, 80)) e.push('holder.lastName');
     if (!optStr(h.secondLastName, 80)) e.push('holder.secondLastName');
+    return e;
+}
+// Una página abierta antes del cambio no manda el contratante en el paso 1: el contacto no se pierde.
+const erroresPaso1 = b => erroresContacto(b).concat(b.holder === undefined ? [] : erroresContratante(b));
 
+function erroresCierre(b) {
+    const e = [], x = objeto(b.extras), s = objeto(b.security);
     if (x.cashInSafe !== undefined && !inList(x.cashInSafe, CAT.dineroEnCajaUF)) e.push('extras.cashInSafe');
     if (x.valuesTransit !== undefined && !inList(x.valuesTransit, CAT.remesaValoresUF)) e.push('extras.valuesTransit');
     if (x.indemnityPeriod !== undefined && !inList(x.indemnityPeriod, CAT.periodoIndemnizable)) e.push('extras.indemnityPeriod');
@@ -116,8 +123,8 @@ function erroresCierre(b) {
     return e;
 }
 
-const erroresTodo = b => (b.product !== 'pyme' ? ['product'] : []).concat(erroresContacto(b), erroresLocal(b), erroresMontos(b), erroresCierre(b));
-const ERRORES_PASO = { 1: erroresContacto, 2: erroresLocal, 3: erroresMontos };
+const erroresTodo = b => (b.product !== 'pyme' ? ['product'] : []).concat(erroresContacto(b), erroresLocal(b), erroresMontos(b), erroresContratante(b), erroresCierre(b));
+const ERRORES_PASO = { 1: erroresPaso1, 2: erroresLocal, 3: erroresMontos };
 
 // ---------- Resúmenes para la nota de Kommo y el correo ----------
 const limpio = v => (typeof v === 'string' ? v.trim() : '');
@@ -128,6 +135,11 @@ function lineasContacto(b) {
     const c = objeto(b.contact);
     return [`Contacto: ${nombreDe(c)}`, limpio(b.company) && `Empresa: ${limpio(b.company)}`, `Celular: ${limpio(c.phone)}`, `Correo: ${limpio(c.email)}`];
 }
+
+const lineaContratante = b => {
+    const h = objeto(b.holder);
+    return h.rut ? `Contratante: ${h.personType === 'juridica' ? `${limpio(h.businessName)} (empresa)` : [h.firstName, h.lastName, h.secondLastName].map(limpio).filter(Boolean).join(' ')} · RUT ${limpio(h.rut)}` : '';
+};
 
 function lineasLocal(b) {
     const l = objeto(b.location), k = objeto(b.building);
@@ -150,7 +162,7 @@ function lineasMontos(b) {
 }
 
 function lineasCierre(b) {
-    const h = objeto(b.holder), x = objeto(b.extras), s = objeto(b.security), c = objeto(b.claims);
+    const x = objeto(b.extras), s = objeto(b.security), c = objeto(b.claims);
     const adicionales = [
         Number(x.cashInSafe) > 0 && `dinero en caja fuerte ${uf(x.cashInSafe)}`,
         Number(x.valuesTransit) > 0 && `remesa de valores ${uf(x.valuesTransit)}`,
@@ -163,7 +175,7 @@ function lineasCierre(b) {
     ].filter(Boolean);
     const lista = v => (Array.isArray(v) && v.length ? v.join('; ') : 'no marcó ninguna');
     return [
-        `Contratante: ${h.personType === 'juridica' ? `${limpio(h.businessName)} (empresa)` : [h.firstName, h.lastName, h.secondLastName].map(limpio).filter(Boolean).join(' ')} · RUT ${limpio(h.rut)}`,
+        lineaContratante(b),
         `Siniestros en los últimos 5 años: ${c.last5Years || 'no se le preguntó'}${limpio(c.detail) && c.last5Years === 'Sí' ? '. ' + limpio(c.detail) : ''}`,
         `Seguridad contra incendio: ${lista(s.fire)}`,
         `Seguridad contra robo: ${lista(s.theft)}`,
@@ -281,11 +293,11 @@ function montar(app, { kommo, camposPyme, atribucion, paginaLimpia, mailer, corr
 
     async function guardarContacto(req, b, envio, previo) {
         const at = atribucion.leerAtribucion(b);
-        const contacto = lineasContacto(b).filter(Boolean);
+        const contacto = [...lineasContacto(b), lineaContratante(b)].filter(Boolean);
         // Volvió al paso 1 y corrigió sus datos: se avisa en el mismo lead. El contacto de Kommo no se toca, porque
         // puede ser uno que ya existía con otras conversaciones.
         if (previo && previo.l) {
-            const r = await kommo.actualizar(previo.l, { nota: ['CONTACTO CORREGIDO por el visitante. Usar estos datos:', ...contacto].join('\n') });
+            const r = await kommo.actualizar(previo.l, { campos: sinPisar({ rut: limpio(objeto(b.holder).rut) }, previo), nota: ['CONTACTO CORREGIDO por el visitante. Usar estos datos:', ...contacto].join('\n') });
             if (r.enviado) return { status: 200, lead: previo.l, llenas: previo.x };
         }
         const lineas = ['Tipo: Cotización Incendio, paso 1 de 4 (contacto)', ...contacto,
@@ -313,7 +325,7 @@ function montar(app, { kommo, camposPyme, atribucion, paginaLimpia, mailer, corr
 
             if (paso === 1) {
                 if (!conKommo() && !mailer) return res.status(503).json({ success: false, message: 'El formulario no está disponible en este momento.' });
-                const datos = [nombreDe(b.contact), b.contact.phone, b.contact.email, limpio(b.company)];
+                const datos = [nombreDe(b.contact), b.contact.phone, b.contact.email, limpio(b.company), objeto(b.holder)];
                 const c = huella(JSON.stringify(datos));
                 if (previo && previo.c === c) return res.json({ success: true, guardado: true });
                 if (!contactoPermitido(ipCliente(req))) return res.status(429).json(OCUPADO);
@@ -325,12 +337,12 @@ function montar(app, { kommo, camposPyme, atribucion, paginaLimpia, mailer, corr
 
             // Paso 2 con el lead por decidir: con la dirección, kommo.js encuentra el de esa propiedad o crea uno nuevo.
             if (paso === 2 && previo && previo.d) {
-                const falta = erroresContacto(b);
+                const falta = erroresPaso1(b);
                 if (falta.length) return res.status(400).json(INCOMPLETO(falta));
                 if (!avancePermitido(ipCliente(req))) return res.status(429).json(OCUPADO);
-                const r = await unaVez(envio, [paso, b.contact, b.company, b.location, b.building], async () => {
+                const r = await unaVez(envio, [paso, b.contact, b.company, b.holder, b.location, b.building], async () => {
                     const at = atribucion.leerAtribucion(b);
-                    const lineas = [`Tipo: Cotización Incendio, paso 2 de 4 (${PASOS[2]})`, ...lineasContacto(b), ...lineasLocal(b), lineaPorConfirmar(b), ...pie(b, at)].filter(Boolean);
+                    const lineas = [`Tipo: Cotización Incendio, paso 2 de 4 (${PASOS[2]})`, ...lineasContacto(b), lineaContratante(b), ...lineasLocal(b), lineaPorConfirmar(b), ...pie(b, at)].filter(Boolean);
                     const k = await kommo.enviar(nuevoLead(b, at, lineas));
                     return { status: k.enviado ? 200 : 502, lead: k.leadId, llenas: k.llenas };
                 });

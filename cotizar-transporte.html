@@ -185,7 +185,7 @@
                 <label class="ct-rama"><input type="radio" name="rama" value="viaje"><span><svg class="ico" aria-hidden="true"><use href="#caja"/></svg><b>Un viaje o envío puntual en Chile</b><small>Un traslado específico, de un origen a un destino.</small></span></label>
                 <label class="ct-rama"><input type="radio" name="rama" value="importacion"><span><svg class="ico" aria-hidden="true"><use href="#barco"/></svg><b>Importación</b><small>Carga que llega a Chile por mar, aire o tierra.</small></span></label>
                 <label class="ct-rama"><input type="radio" name="rama" value="exportacion"><span><svg class="ico" aria-hidden="true"><use href="#avion"/></svg><b>Exportación</b><small>Carga que sale de Chile hacia otro país.</small></span></label>
-                <label class="ct-rama ct-rama-nose"><input type="radio" name="rama" value="contacto"><span><svg class="ico" aria-hidden="true"><use href="#mensaje"/></svg><b>No estoy seguro</b><small>Despachas seguido con transportistas externos, o no sabes cuál te sirve: deja empresa y celular y te ayudamos.</small></span></label>
+                <label class="ct-rama ct-rama-nose"><input type="radio" name="rama" value="contacto"><span><svg class="ico" aria-hidden="true"><use href="#mensaje"/></svg><b>No estoy seguro</b><small>Despachas seguido con transportistas externos, o no sabes cuál te sirve: deja tus datos y te ayudamos.</small></span></label>
               </div>
               <button type="button" class="ct-ver-todos" id="ct-ver-todos" hidden>Ver otros tipos de seguro de transporte</button>
               <span class="t-error-msg"></span>
@@ -365,7 +365,7 @@
               <span class="t-error-msg"></span>
             </fieldset>
             <div class="dos pt-dos pt-una-movil">
-              <div class="campo t-input-wrap"><label for="c-rut"><span data-juridica="RUT de la empresa" data-natural="RUT">RUT de la empresa</span> <small data-opcional hidden>(opcional)</small></label><input class="t-input" id="c-rut" name="rut" inputmode="text" autocomplete="off" maxlength="12" placeholder="76.123.456-7" required data-tipo="rut" data-vacio="Escribe el RUT." data-msg="Revisa el RUT: el dígito verificador no calza."><span class="pt-ayuda" data-juridica="Para cotizar a nombre de tu empresa." data-natural="Para cotizar a tu nombre.">Para cotizar a nombre de tu empresa.</span><span class="t-error-msg"></span></div>
+              <div class="campo t-input-wrap"><label for="c-rut"><span data-juridica="RUT de la empresa" data-natural="RUT">RUT de la empresa</span></label><input class="t-input" id="c-rut" name="rut" inputmode="text" autocomplete="off" maxlength="12" placeholder="76.123.456-7" required data-tipo="rut" data-vacio="Escribe el RUT." data-msg="Revisa el RUT: el dígito verificador no calza."><span class="pt-ayuda" data-juridica="Para cotizar a nombre de tu empresa." data-natural="Para cotizar a tu nombre.">Para cotizar a nombre de tu empresa.</span><span class="t-error-msg"></span></div>
               <div class="campo t-input-wrap"><label for="c-empresa" data-juridica="Razón social" data-natural="Nombre completo">Razón social</label><input class="t-input" id="c-empresa" name="empresa" autocomplete="organization" maxlength="160" required data-msg="Escribe la razón social o tu nombre completo."><span class="t-error-msg"></span></div>
             </div>
             <div class="dos pt-dos pt-una-movil">
@@ -377,11 +377,12 @@
             <div class="trampa" aria-hidden="true"><label for="c-sitio">No llenar</label><input id="c-sitio" name="sitio_web" tabindex="-1" autocomplete="off"></div>
           </div>
 
-          <!-- Paso: salida corta «prefiero que me escriban» (ref TRANSPORTE-CONTACTO): empresa y celular -->
+          <!-- Paso: salida corta «prefiero que me escriban» (ref TRANSPORTE-CONTACTO): razón social, RUT y celular -->
           <div class="pt-paso" data-paso="contacto" hidden>
             <p class="pt-tit" tabindex="-1"><span class="pt-n"></span> <b>Te escribimos y te ayudamos</b></p>
-            <p class="pt-ayuda pt-intro">Déjanos tu empresa y tu celular. Te escribimos por WhatsApp desde el +56 9 3436 4934, de lunes a viernes de 9:00 a 18:30, para ver qué seguro te sirve.</p>
-            <div class="campo t-input-wrap"><label for="k-empresa">Empresa</label><input class="t-input" id="k-empresa" name="k_empresa" autocomplete="organization" maxlength="160" required data-msg="Escribe el nombre de tu empresa."><span class="t-error-msg"></span></div>
+            <p class="pt-ayuda pt-intro">Déjanos tus datos. Te escribimos por WhatsApp desde el +56 9 3436 4934, de lunes a viernes de 9:00 a 18:30, para ver qué seguro te sirve.</p>
+            <div class="campo t-input-wrap"><label for="k-empresa">Razón social o nombre completo</label><input class="t-input" id="k-empresa" name="k_empresa" autocomplete="organization" maxlength="160" required data-msg="Escribe la razón social o tu nombre completo."><span class="t-error-msg"></span></div>
+            <div class="campo t-input-wrap"><label for="k-rut">RUT</label><input class="t-input" id="k-rut" name="k_rut" inputmode="text" autocomplete="off" maxlength="12" placeholder="76.123.456-0" required data-tipo="rut" data-vacio="Escribe el RUT." data-msg="Revisa el RUT: el dígito verificador no calza."><span class="t-error-msg"></span></div>
             <div class="campo t-input-wrap"><label for="k-tel">Celular</label><input class="t-input" id="k-tel" name="k_telefono" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="+56 9 1234 5678" required data-tipo="tel" data-vacio="Escribe tu celular." data-msg="Revisa el celular: 9 dígitos que empiezan con 9, por ejemplo +56 9 1234 5678."><span class="t-error-msg"></span></div>
             <div class="campo t-input-wrap"><label for="k-necesidad">¿Qué te gustaría asegurar? <small>(opcional)</small></label><select class="t-input" id="k-necesidad" name="necesidad"><option value="">Elegir</option><option>Despacho seguido con transportistas externos</option><option>La carga de mis camiones</option><option>Un viaje o envío puntual</option><option>Importación o exportación</option><option>No estoy seguro</option></select><span class="t-error-msg"></span></div>
           </div>
@@ -391,7 +392,7 @@
             <button class="btn btn-borde pt-volver" type="button" hidden>Volver</button>
             <button class="btn btn-azul enviar" type="submit"><span class="letra">Continuar</span></button>
           </div>
-          <p class="ct-corto" id="ct-corto">¿Prefieres que te escribamos? <button type="button" class="ct-corto-btn" id="ct-corto-btn">Deja empresa y celular</button></p>
+          <p class="ct-corto" id="ct-corto">¿Prefieres que te escribamos? <button type="button" class="ct-corto-btn" id="ct-corto-btn">Deja tus datos</button></p>
           <p class="nota" data-solo-paso="contratante contacto" hidden>Al enviar, aceptas que te respondamos por WhatsApp al número que indiques. Usamos tus datos para preparar esta cotización y contactarte, y compartimos tu solicitud de forma cifrada con Meta para medir nuestros anuncios. <a href="/politica-privacidad">Política de privacidad</a>.</p>
         </form>
         <template id="tpl-unidad">
@@ -443,7 +444,7 @@
   <!-- Antes de sitio.js: arma las filas de camiones para que sitio.js les ponga el desplegable del sitio.
        buscador.js (componente de los campos «¿Qué transportas?» y «Embalaje») va antes de cotizar-transporte.js. -->
   <script src="/src/js/buscador.js?v=1"></script>
-  <script src="/src/js/cotizar-transporte.js?v=6"></script>
+  <script src="/src/js/cotizar-transporte.js?v=7"></script>
   <script src="/src/js/sitio.js?v=20261221"></script>
 </body>
 

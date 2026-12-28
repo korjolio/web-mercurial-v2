@@ -121,3 +121,13 @@ test('la página dice que es únicamente para hipotecarios rechazados en los ban
   assert.match(html, /Banco donde te rechazaron el seguro/);
   assert.doesNotMatch(html, /Banco donde quedará|en tu mismo banco o en otro/);
 });
+
+test('pide el RUT: obligatorio en la página, llega con formato, y sin el campo (pestaña antigua) no se pierde el lead', async () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'desgravamen.html'), 'utf8');
+  assert.match(html, /name="rut"[^>]* required [^>]*data-tipo="rut"/);
+  const r = await enviar({ rut: '123456785' });
+  assert.equal(r.status, 200);
+  assert.match(log, /RUT: 12\.345\.678-5/);
+  assert.deepEqual((await enviar({ rut: '12.345.678-9' })).body.fields, ['rut']);
+  assert.equal((await enviar({})).status, 200);
+});
