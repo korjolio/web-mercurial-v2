@@ -25,7 +25,7 @@ app.use((err, req, res, next) => {
 // Bloquear acceso público a archivos internos del servidor antes de servir estáticos.
 // express.static(__dirname) sirve TODO el directorio por defecto (incluído él mismo), así
 // que cualquier archivo que no sea un asset público debe listarse acá explícitamente.
-const BLOCKED_STATIC_FILES = new Set(['server.js', 'package.json', 'package-lock.json', 'claude.md', 'product.md', 'skills-lock.json', 'atribucion.js', 'transporte-terrestre.js', 'transporte-cotizar.js', 'cotizar-preguntas.js', 'kommo.js', 'incendio.js', 'avisos-kommo.js']);
+const BLOCKED_STATIC_FILES = new Set(['server.js', 'package.json', 'package-lock.json', 'claude.md', 'product.md', 'skills-lock.json', 'atribucion.js', 'transporte-terrestre.js', 'transporte-cotizar.js', 'cotizar-preguntas.js', 'kommo.js', 'incendio.js', 'avisos-kommo.js', 'arm.js']);
 app.use((req, res, next) => {
     let requestedPath;
     try {
@@ -367,6 +367,11 @@ if (!kommo.configurado && !kommo.dryRun) {
 // quiere, KOMMO_STATUS_SINIESTROS). Sin esas variables entran al embudo de siempre, separados solo por la etiqueta.
 const kommoSiniestros = !process.env.KOMMO_PIPELINE_SINIESTROS ? kommo : require('./kommo.js').crearKommo({
     ...process.env, KOMMO_PIPELINE_ID: process.env.KOMMO_PIPELINE_SINIESTROS, KOMMO_STATUS_ID: process.env.KOMMO_STATUS_SINIESTROS || ''
+});
+// Copia de cada formulario al ARM (arm.js), en paralelo con Kommo. Sin ARM_FORMULARIO_URL/ARM_FORMULARIO_TOKEN no hace nada.
+const { crearArm, armarContacto } = require('./arm.js');
+const arm = crearArm({
+    avisar: titulo => avisarTelegramRespaldo(titulo, ['Está en Kommo o en el correo, como siempre. Solo falta en el ARM.'], 'Formulario web que NO llegó al ARM')
 });
 // Etiquetas de Kommo por formulario: «web», el ramo y la fuente de la visita (utm_source o la deducida).
 function etiquetasKommo(b, otroRamo, fuente) {
@@ -818,6 +823,8 @@ async function procesarContacto(req, b, at) {
         }
         // Respaldo también por Telegram. Sin variables no hace nada.
         if (conKommo && !enKommo) avisarTelegramRespaldo(asunto, lineas, `${esSiniestro ? 'Aviso de siniestro' : 'Lead web'} que NO llegó a Kommo`);
+        // Copia al ARM, sin esperarla: no demora ni cambia la respuesta al visitante.
+        arm.enviar(envioIdValido(b.envio_id) ? b.envio_id : null, () => armarContacto(conRut ? { ...b, rut: rutConFormato(b.rut) } : b));
         // Lead hacia Meta (API de conversiones) para toda cotización y consulta; los reclamos no son leads.
         // - Auto y carga: SIEMPRE, con o sin cookies: el formulario lo avisa bajo el botón y la política de privacidad
         //   lo explica (decisión de Pepa, nov 2026; carga desde el 19-nov).
@@ -855,7 +862,7 @@ async function procesarContacto(req, b, at) {
 // --- Formulario de incendio por pasos (/seguros/incendio) → Kommo, con correo y Telegram de respaldo ---
 // Guarda el contacto al terminar el paso 1 y los pasos siguientes completan el mismo lead: todo en incendio.js.
 require('./incendio.js').montar(app, {
-    kommo, camposPyme, atribucion, paginaLimpia, mailer, correoDesde: `"Sitio Mercurial" <${MAIL_FROM}>`, correoPara: MAIL_TO,
+    kommo, arm, camposPyme, atribucion, paginaLimpia, mailer, correoDesde: `"Sitio Mercurial" <${MAIL_FROM}>`, correoPara: MAIL_TO,
     crearLimite, ipCliente, avisarTelegramRespaldo, enviarEventoMeta, metaFbcDesdeClic
 });
 
