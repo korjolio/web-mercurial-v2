@@ -1,7 +1,7 @@
 // Copia de cada formulario del sitio al ARM (app.mercurial.cl, repo studio, docs/ARM.md). No es público.
 //
-// Va en paralelo con Kommo (28-12-2026): Kommo, el correo y
-// Telegram siguen igual, y el ARM nunca demora ni cambia la respuesta al visitante. Los reclamos no van, igual que en Kommo.
+// Va en paralelo con el correo. El ARM solo se espera si el correo falla: si lo recibió, el visitante ve su envío como
+// recibido (31-12-2026, al dejar Kommo). Los reclamos no van.
 //
 //   ARM_FORMULARIO_URL    dirección completa: https://…/api/arm/formulario
 //   ARM_FORMULARIO_TOKEN  la misma clave que tiene el ARM
@@ -16,6 +16,7 @@ const BIENES = [['building', 'Edificio'], ['contents', 'Instalaciones y contenid
 
 const PLAZO_MS = 8000;
 const ESPERAS_MS = [2000, 15000]; // Reintentos si el ARM no responde o falla (5xx, 429).
+const PLAZO_CONFIRMAR_MS = 4000; // Lo que se espera al ARM cuando falló el correo.
 const VIGENCIA_MS = 24 * 60 * 60 * 1000;
 
 // ---------- Textos ----------
@@ -255,7 +256,13 @@ function crearArm({ env = process.env, pedir = fetch, esperas = ESPERAS_MS, avis
         return enviar(envioId, () => armarIncendio(b));
     }
 
-    return { configurado, enviar, pasoIncendio, incendioCompleto };
+    /** ¿Llegó al ARM? Con plazo, porque el visitante está esperando. `envio` es lo que devolvió enviar(). Nunca lanza. */
+    function recibido(envio) {
+        let reloj;
+        return Promise.race([envio, new Promise(r => { reloj = setTimeout(r, PLAZO_CONFIRMAR_MS, false); })]).finally(() => clearTimeout(reloj));
+    }
+
+    return { configurado, recibido, enviar, pasoIncendio, incendioCompleto };
 }
 
 module.exports = { crearArm, armarContacto, armarIncendio };
