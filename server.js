@@ -343,7 +343,9 @@ const mailer = MAIL_DRY_RUN
             host: process.env.SMTP_HOST || 'smtp.gmail.com',
             port: Number(process.env.SMTP_PORT || 465),
             secure: Number(process.env.SMTP_PORT || 465) === 465,
-            auth: { user: SMTP_USER, pass: SMTP_PASS }
+            auth: { user: SMTP_USER, pass: SMTP_PASS },
+            // Un correo que no responde falla antes de los 15 s que espera el navegador (por defecto serían minutos).
+            connectionTimeout: 6000, greetingTimeout: 6000, socketTimeout: 10000
         })
         : null;
 
@@ -371,7 +373,7 @@ const kommoSiniestros = !process.env.KOMMO_PIPELINE_SINIESTROS ? kommo : require
 // Copia de cada formulario al ARM (arm.js), en paralelo con Kommo. Sin ARM_FORMULARIO_URL/ARM_FORMULARIO_TOKEN no hace nada.
 const { crearArm, armarContacto } = require('./arm.js');
 const arm = crearArm({
-    avisar: titulo => avisarTelegramRespaldo(titulo, ['Está en Kommo o en el correo, como siempre. Solo falta en el ARM.'], 'Formulario web que NO llegó al ARM')
+    avisar: titulo => avisarTelegramRespaldo(titulo, ['Revisa el correo de los formularios. Solo falta en el ARM.'], 'Formulario web que NO llegó al ARM')
 });
 // Etiquetas de Kommo por formulario: «web», el ramo y la fuente de la visita (utm_source o la deducida).
 function etiquetasKommo(b, otroRamo, fuente) {
@@ -809,22 +811,28 @@ async function procesarContacto(req, b, at) {
             }),
             nota: lineas.join('\n')
         })).enviado : false;
+        // Copia al ARM, en paralelo con el correo: no demora la respuesta. Solo se espera si el correo falla (abajo).
+        const enArm = arm.enviar(envioIdValido(b.envio_id) ? b.envio_id : null, () => armarContacto(conRut ? { ...b, rut: rutConFormato(b.rut) } : b));
         // Auto con el lead en Kommo: el correo sobra (igual que antes con el motor). El resto manda siempre el correo,
         // porque nadie los cotiza en automático y el aviso es lo que hace responder rápido.
         if (!enKommo || b.tipo !== 'auto') {
-            await mailer.sendMail({
+            const correo = {
                 from: `"Sitio Mercurial" <${MAIL_FROM}>`,
                 to: b.tipo === 'auto' ? MAIL_TO_AUTO : b.tipo === 'reclamo' ? MAIL_TO_RECLAMOS : esSiniestro ? MAIL_TO_SINIESTROS : MAIL_TO,
                 replyTo: b.correo ? limpio(b.correo) : undefined,
                 subject: conKommo && !enKommo ? `[RESPALDO: no llegó a Kommo] ${asunto}`
                     : enKommo ? `${asunto} · ya está en Kommo` : asunto,
                 text: lineas.join('\n')
-            });
+            };
+            // Si el correo falla pero el envío ya quedó en Kommo o en el ARM, el visitante lo ve recibido: no se perdió.
+            try { await mailer.sendMail(correo); } catch (e) {
+                if (!enKommo && !await arm.recibido(enArm)) throw e;
+                console.error(`[Contacto] No salió el correo (${b.tipo}), pero el envío quedó guardado:`, e.code || e.responseCode || 'ERROR_SMTP');
+                if (!conKommo || enKommo) avisarTelegramRespaldo(asunto, lineas, 'Formulario web sin correo de aviso');
+            }
         }
         // Respaldo también por Telegram. Sin variables no hace nada.
         if (conKommo && !enKommo) avisarTelegramRespaldo(asunto, lineas, `${esSiniestro ? 'Aviso de siniestro' : 'Lead web'} que NO llegó a Kommo`);
-        // Copia al ARM, sin esperarla: no demora ni cambia la respuesta al visitante.
-        arm.enviar(envioIdValido(b.envio_id) ? b.envio_id : null, () => armarContacto(conRut ? { ...b, rut: rutConFormato(b.rut) } : b));
         // Lead hacia Meta (API de conversiones) para toda cotización y consulta; los reclamos no son leads.
         // - Auto y carga: SIEMPRE, con o sin cookies: el formulario lo avisa bajo el botón y la política de privacidad
         //   lo explica (decisión de Pepa, nov 2026; carga desde el 19-nov).

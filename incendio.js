@@ -292,7 +292,7 @@ function montar(app, { kommo, arm, camposPyme, atribucion, paginaLimpia, mailer,
     };
 
     const paso1 = b => ({ contact: b.contact, company: b.company, holder: b.holder });
-    // El ARM (arm.js) recibe una copia de cada paso, sin esperarla. Si no está configurado, no hace nada.
+    // El ARM (arm.js) recibe una copia de cada paso. Solo se espera si falló el correo. Si no está configurado, no hace nada.
     async function guardarContacto(req, b, envio, previo) {
         const at = atribucion.leerAtribucion(b);
         const contacto = [...lineasContacto(b), lineaContratante(b)].filter(Boolean);
@@ -311,11 +311,11 @@ function montar(app, { kommo, arm, camposPyme, atribucion, paginaLimpia, mailer,
         // Ya tenía un lead de incendio con dirección: puede ser esa propiedad u otra. Se decide en el paso 2.
         const porDecidir = Boolean(r.repetido && r.llenas.includes('direccion'));
         const asunto = `[Web] Cotización Incendio · ${quien(b)}`;
+        const enArm = arm.pasoIncendio(envio, 1, paso1(b));
         const salio = await correo(b, r.enviado ? `${asunto} · ya está en Kommo` : conKommo() ? `[RESPALDO: no llegó a Kommo] ${asunto}` : asunto, lineas);
         if (conKommo() && !r.enviado) avisarTelegramRespaldo(asunto, lineas, 'Lead de incendio que NO llegó a Kommo');
-        if (!r.enviado && !salio) return { status: 502 };
+        if (!r.enviado && !salio && !await arm.recibido(enArm)) return { status: 502 };
         leadMeta(req, b, at, envio);
-        arm.pasoIncendio(envio, 1, paso1(b));
         return { status: 200, lead: porDecidir ? null : r.leadId || null, porDecidir, llenas: r.llenas };
     }
 
@@ -357,10 +357,14 @@ function montar(app, { kommo, arm, camposPyme, atribucion, paginaLimpia, mailer,
                 dejarCookie(req, res, { l: r.lead, x: r.llenas, e: previo.e, c: previo.c });
                 return res.json({ success: true, guardado: true });
             }
-            // Pasos 2 y 3: solo completan un lead que ya existe. Sin él, todo llega con el último paso.
-            if (!previo || !previo.l) return res.json({ success: true, guardado: false });
+            // Pasos 2 y 3: completan lo que dejó el paso 1. Sin lead en Kommo van solo al ARM; el correo sale con el último.
+            if (!previo) return res.json({ success: true, guardado: false });
             if (!avancePermitido(ipCliente(req))) return res.status(429).json(OCUPADO);
             const parcial = paso === 2 ? { location: b.location, building: b.building } : { amounts: b.amounts };
+            if (!previo.l) {
+                await unaVez(envio, [paso, parcial], async () => { arm.pasoIncendio(envio, paso, parcial); return { status: 200 }; });
+                return res.json({ success: true, guardado: false });
+            }
             const lineas = [`Incendio, paso ${paso} de 4 (${PASOS[paso]})`, ...(paso === 2 ? lineasLocal(b) : lineasMontos(b)), lineaPorConfirmar(parcial)].filter(Boolean);
             const r = await unaVez(envio, [paso, parcial], async () => {
                 arm.pasoIncendio(envio, paso, parcial);
@@ -385,11 +389,11 @@ function montar(app, { kommo, arm, camposPyme, atribucion, paginaLimpia, mailer,
             // Quedó como nota en un lead que ya existía: falta marcarlo como completo.
             if (r.repetido) await kommo.actualizar(r.leadId, { etiquetas: ['formulario-completo'] });
         }
+        const enArm = arm.incendioCompleto(envio, b);
         if (!r.enviado) {
             if (conKommo()) avisarTelegramRespaldo(asunto, lineas, 'Formulario de incendio que NO llegó a Kommo');
-            if (!await correo(b, conKommo() ? `[RESPALDO: no llegó a Kommo] ${asunto}` : `${asunto} · formulario completo`, lineas)) return { status: 502 };
+            if (!await correo(b, conKommo() ? `[RESPALDO: no llegó a Kommo] ${asunto}` : `${asunto} · formulario completo`, lineas) && !await arm.recibido(enArm)) return { status: 502 };
         }
-        arm.incendioCompleto(envio, b);
         // Con paso 1 guardado, el Lead de Meta ya salió ahí.
         if (!previo) leadMeta(req, b, at, envio);
         return { status: 200 };
